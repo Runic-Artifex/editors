@@ -41,9 +41,15 @@ public sealed class ManifestTool
 public static class RunicTools
 {
     public static readonly RunicToolId Core = new("RunicArtifex.Tool", "rax", "rax", former: false);
-    public static readonly RunicToolId FormerCore = new("dotnet-runic", "dotnet-runic", "runic", former: true);
+    public static readonly RunicToolId FormerCore = new("dotnet-runic", "dotnet-runic", "runic", former: true);  // rax-rename: keep
     public static readonly RunicToolId Translations = new("RunicArtifex.Translations.Tool", "rax-translations", "rax-translations", former: false);
-    public static readonly RunicToolId FormerTranslations = new("dotnet-runic-translations", "runic-translations", "runic-translations", former: true);
+    public static readonly RunicToolId FormerTranslations = new("dotnet-runic-translations", "runic-translations", "runic-translations", former: true);  // rax-rename: keep
+
+    /// <summary>
+    /// The core tool of a project whose tool manifests list none: <c>dotnet-runic</c> in 0.24. The rename of 0.25 makes
+    /// it <see cref="Core"/> (rename plan P11), as it makes the new IDs current.
+    /// </summary>
+    public static readonly RunicToolId DefaultCore = FormerCore;
 
     /// <summary>Newest first: the order in which a manifest's tools are looked up.</summary>
     public static readonly IReadOnlyList<RunicToolId> CoreTools = new[] { Core, FormerCore };
@@ -107,7 +113,7 @@ public static class RunicTools
     }
 
     /// <summary>The project's core tool verb: <c>rax</c> for <c>RunicArtifex.Tool</c>, else <c>runic</c>.</summary>
-    public static string VerbFor(string project) => (ProjectCoreTool(project)?.Tool ?? FormerCore).Verb;
+    public static string VerbFor(string project) => (ProjectCoreTool(project)?.Tool ?? DefaultCore).Verb;
 
     /// <summary>The Translations command a manifest's text declares in a tool's <c>commands</c>: <c>rax-translations</c> before <c>runic-translations</c>.</summary>
     public static string? TranslationsCommand(string manifestText)
@@ -183,7 +189,7 @@ public sealed class MigrationOffer
         get
         {
             var names = FormerIds.Select(id => id == RunicTools.FormerCore.Id
-                ? "dotnet-runic → RunicArtifex.Tool (rax)" : "dotnet-runic-translations → RunicArtifex.Translations.Tool (rax-translations)");
+                ? "dotnet-runic → RunicArtifex.Tool (rax)" : "dotnet-runic-translations → RunicArtifex.Translations.Tool (rax-translations)");  // rax-rename: keep
             return "This solution's tool manifest uses the former Runic tool IDs. Runic Artifex renames them: " + string.Join("; ", names)
                 + ". rax migrate rewrites the project; DevKit shows its dry run first.";
         }

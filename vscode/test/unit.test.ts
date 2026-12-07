@@ -31,8 +31,8 @@ test("local tool resolution respects a root manifest and preserves argument boun
     mkdirSync(join(root, ".config"));
     writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: {} }));
     expect(() => serverLaunch(root, "dotnet", "")).toThrow("No project-local");
-    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));
-    expect(serverLaunch(root, "dotnet custom", "")).toEqual({ command: "dotnet custom", args: ["tool", "run", "runic-translations", "--", "lsp"], cwd: root });
+    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));  // rax-rename: keep
+    expect(serverLaunch(root, "dotnet custom", "")).toEqual({ command: "dotnet custom", args: ["tool", "run", "runic-translations", "--", "lsp"], cwd: root });  // rax-rename: keep
     writeFileSync(join(root, "server with spaces.dll"), "fixture");
     expect(serverLaunch(root, "dotnet", "server with spaces.dll").args).toEqual([join(root, "server with spaces.dll"), "lsp"]);
   } finally { rmSync(root, { recursive: true }); }
@@ -40,8 +40,8 @@ test("local tool resolution respects a root manifest and preserves argument boun
 test("the Translations tool runs as rax-translations or runic-translations, from either manifest location", () => {
   const root = mkdtempSync(join(tmpdir(), "runic-vscode-rax-"));
   try {
-    expect(translationsCommand(JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }))).toBe("runic-translations");
-    expect(translationsCommand(JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] }, "runicartifex.translations.tool": { commands: ["rax-translations"] } } }))).toBe("rax-translations");
+    expect(translationsCommand(JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }))).toBe("runic-translations");  // rax-rename: keep
+    expect(translationsCommand(JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] }, "runicartifex.translations.tool": { commands: ["rax-translations"] } } }))).toBe("rax-translations");  // rax-rename: keep
     expect(translationsCommand(JSON.stringify({ tools: { "dotnet-ef": { commands: ["dotnet-ef"] } } }))).toBeUndefined();
     expect(translationsCommand("not json")).toBeUndefined();
     // The root dotnet-tools.json of .NET 10.
@@ -50,8 +50,8 @@ test("the Translations tool runs as rax-translations or runic-translations, from
     expect(serverLaunch(join(root, "src"), "dotnet", "")).toEqual({ command: "dotnet", args: ["tool", "run", "rax-translations", "--", "lsp"], cwd: root });
     // .config/dotnet-tools.json of the same directory is read first.
     mkdirSync(join(root, ".config"));
-    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));
-    expect(serverLaunch(root, "dotnet", "").args).toEqual(["tool", "run", "runic-translations", "--", "lsp"]);
+    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));  // rax-rename: keep
+    expect(serverLaunch(root, "dotnet", "").args).toEqual(["tool", "run", "runic-translations", "--", "lsp"]);  // rax-rename: keep
     // A nearer root manifest without the tool ends the search.
     writeFileSync(join(root, "src", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: {} }));
     expect(() => serverLaunch(join(root, "src"), "dotnet", "")).toThrow("No project-local");
@@ -61,16 +61,16 @@ test("XLIFF commands run the same local tool with the project's manifest and kee
   const root = mkdtempSync(join(tmpdir(), "runic-vscode-xliff-"));
   try {
     mkdirSync(join(root, ".config"));
-    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));
+    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));  // rax-rename: keep
     expect(projectManifest(root)).toBeUndefined();
     mkdirSync(join(root, "translations"));
     writeFileSync(join(root, "translations", "runic.json"), "{}");
     const project = projectManifest(root)!;
     expect(project).toBe(join(root, "translations", "runic.json"));
     expect(toolLaunch(root, "dotnet", "", xliffExportArguments(project, join(root, "out dir"))).args)
-      .toEqual(["tool", "run", "runic-translations", "--", "xliff", "export", "--project", project, "--output", join(root, "out dir")]);
+      .toEqual(["tool", "run", "runic-translations", "--", "xliff", "export", "--project", project, "--output", join(root, "out dir")]);  // rax-rename: keep
     expect(toolLaunch(root, "dotnet", "", xliffImportDryRunArguments(project, "de file.xliff")).args)
-      .toEqual(["tool", "run", "runic-translations", "--", "xliff", "import", "--project", project, "--source", "de file.xliff", "--dry-run"]);
+      .toEqual(["tool", "run", "runic-translations", "--", "xliff", "import", "--project", project, "--source", "de file.xliff", "--dry-run"]);  // rax-rename: keep
     writeFileSync(join(root, "runic.json"), "{}");
     expect(projectManifest(root)).toBe(join(root, "runic.json"));
   } finally { rmSync(root, { recursive: true }); }

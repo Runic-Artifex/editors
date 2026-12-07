@@ -9,7 +9,10 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// <summary>When the package loads: the rule context, the probe's file rules (VS Code's workspace.ts) and their wiring.</summary>
 public class ActivationTests
 {
-    private const string TranslationsManifest = """{ "version": 1, "isRoot": true, "tools": { "dotnet-runic-translations": { "version": "0.13.0", "commands": [ "runic-translations" ] } } }""";
+    // The former tool IDs and command come from RunicTools, whose lines the rename keeps (rename plan P11).
+    private static readonly string FormerCore = RunicTools.FormerCore.Id;
+    private static readonly string FormerTranslations = RunicTools.FormerTranslations.Id;
+    private static readonly string TranslationsManifest = $$"""{ "version": 1, "isRoot": true, "tools": { "{{FormerTranslations}}": { "version": "0.13.0", "commands": [ "{{RunicTools.FormerTranslations.Command}}" ] } } }""";
 
     [Test]
     public void Sdk_projects_are_window_projects_or_reference_the_runic_sdk()
@@ -38,12 +41,12 @@ public class ActivationTests
     public void The_core_tool_is_RunicArtifex_Tool_or_dotnet_runic_in_either_manifest_location()
     {
         Check.Equal("rax", RunicTools.Find("""{ "tools": { "runicartifex.tool": { "version": "0.25.0", "commands": [ "rax" ] } } }""")?.Tool.Verb);
-        Check.Equal("runic", RunicTools.Find("""{ "tools": { "dotnet-runic": { "version": "0.24.0" } } }""")?.Tool.Verb);
-        Check.Equal("0.25.0", RunicTools.Find("""{ "tools": { "dotnet-runic": { "version": "0.24.0" }, "RunicArtifex.Tool": { "version": "0.25.0" } } }""")?.Version, "the new ID wins mid-migration");
+        Check.Equal("runic", RunicTools.Find($$"""{ "tools": { "{{FormerCore}}": { "version": "0.24.0" } } }""")?.Tool.Verb);  // rax-rename: keep
+        Check.Equal("0.25.0", RunicTools.Find($$"""{ "tools": { "{{FormerCore}}": { "version": "0.24.0" }, "RunicArtifex.Tool": { "version": "0.25.0" } } }""")?.Version, "the new ID wins mid-migration");
         Check.Equal(null, RunicTools.Find("""{ "tools": { "dotnet-ef": {} } }"""));
         Check.Equal(null, RunicTools.Find("not json"));
-        Check.Equal("rax-translations", RunicTools.TranslationsCommand("""{ "tools": { "a": { "commands": [ "runic-translations" ] }, "b": { "commands": [ "rax-translations" ] } } }"""));
-        Check.Equal("runic-translations", RunicTools.TranslationsCommand(TranslationsManifest));
+        Check.Equal("rax-translations", RunicTools.TranslationsCommand($$"""{ "tools": { "a": { "commands": [ "{{RunicTools.FormerTranslations.Command}}" ] }, "b": { "commands": [ "rax-translations" ] } } }"""));
+        Check.Equal("runic-translations", RunicTools.TranslationsCommand(TranslationsManifest));  // rax-rename: keep
 
         using var root = new TempDirectory();
         root.Write("src/App/App.csproj", "<Project />");
@@ -51,7 +54,7 @@ public class ActivationTests
         root.Write("dotnet-tools.json", """{ "isRoot": true, "tools": { "runicartifex.tool": { "version": "0.25.0" } } }""");
         Check.Equal("0.25.0", RunicSdkProjects.ProjectToolVersion(project), "the root dotnet-tools.json of .NET 10");
         Check.Equal(root.Full("dotnet-tools.json"), RunicTools.ProjectCoreTool(project)?.Manifest);
-        root.Write(".config/dotnet-tools.json", """{ "tools": { "dotnet-runic": { "version": "0.24.0" } } }""");
+        root.Write(".config/dotnet-tools.json", $$"""{ "tools": { "{{FormerCore}}": { "version": "0.24.0" } } }""");
         Check.Equal("0.24.0", RunicSdkProjects.ProjectToolVersion(project), ".config/dotnet-tools.json is read first");
         root.Write("src/dotnet-tools.json", """{ "isRoot": true, "tools": {} }""");
         Check.Equal(null, RunicSdkProjects.ProjectToolVersion(project), "a nearer root manifest ends the search");
@@ -64,7 +67,7 @@ public class ActivationTests
     {
         using (var root = new TempDirectory())
         {
-            root.Write("dotnet-tools.json", """{ "tools": { "dotnet-runic": { "version": "0.24.0" }, "Dotnet-Runic-Translations": { "version": "0.16.0" } } }""");
+            root.Write("dotnet-tools.json", $$"""{ "tools": { "{{FormerCore}}": { "version": "0.24.0" }, "{{FormerTranslations.ToUpperInvariant()}}": { "version": "0.16.0" } } }""");
             var workspace = RunicWorkspace.Detect(root.Path);
             Check.Same(new[] { root.Full("dotnet-tools.json") }, workspace.ToolManifests);
             var manifests = MigrationOffer.SolutionManifests(workspace, root.Path);
@@ -73,17 +76,17 @@ public class ActivationTests
             Check.Equal(null, MigrationOffer.For(manifests), "old IDs only");
             // An old ID and a rax that resolves (here a global rax --version): the offer runs it.
             var offer = MigrationOffer.For(manifests, new MigrateRunner(root.Path, globalRax: true))!;
-            Check.Same(new[] { "dotnet-runic", "dotnet-runic-translations" }, offer.FormerIds);
+            Check.Same(new[] { "dotnet-runic", "dotnet-runic-translations" }, offer.FormerIds);  // rax-rename: keep
             Check.True(offer.Runner.GlobalRax && offer.Runner.Directory == root.Path, "the resolved global rax");
-            Check.True(offer.Message.Contains("dotnet-runic → RunicArtifex.Tool (rax)"), offer.Message);
+            Check.True(offer.Message.Contains("dotnet-runic → RunicArtifex.Tool (rax)"), offer.Message);  // rax-rename: keep
         }
         using (var root = new TempDirectory())
         {
-            root.Write("web/.config/dotnet-tools.json", """{ "tools": { "RunicArtifex.Tool": { "version": "0.25.0" }, "dotnet-runic-translations": {} } }""");
+            root.Write("web/.config/dotnet-tools.json", $$"""{ "tools": { "RunicArtifex.Tool": { "version": "0.25.0" }, "{{FormerTranslations}}": {} } }""");
             var manifests = MigrationOffer.SolutionManifests(RunicWorkspace.Detect(root.Path), root.Path);
             Check.Equal(null, MigrationOffer.ProbeDirectory(manifests), "listed: no probe");
             var offer = MigrationOffer.For(manifests)!;
-            Check.Same(new[] { "dotnet-runic-translations" }, offer.FormerIds);
+            Check.Same(new[] { "dotnet-runic-translations" }, offer.FormerIds);  // rax-rename: keep
             Check.True(!offer.Runner.GlobalRax && offer.Runner.Directory == root.Full("web"), "dotnet rax from the manifest's folder");
         }
         using (var root = new TempDirectory())

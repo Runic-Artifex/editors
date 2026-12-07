@@ -306,7 +306,7 @@ public sealed class FileSystemDevSessionSource : IDevSessionSource, IDevStoppedS
 public static class DevSessions
 {
     /// <summary>The session file schema this extension reads; later versions of the schema only add properties.</summary>
-    public const string Schema = "runic.application.tool.dev-session/1";
+    public const string Schema = "runic.application.tool.dev-session/1";  // rax-rename: keep
     /// <summary>The same schema under the rename's names (D079, R5 A8), which <c>rax dev</c> writes to <c>obj/rax/</c>.</summary>
     public const string RaxSchema = "rax.application.tool.dev-session/1";
 
@@ -322,7 +322,7 @@ public static class DevSessions
 
     /// <summary>The session file of a project whose core tool is <paramref name="tool"/> (null: <c>dotnet-runic</c>).</summary>
     public static string PathFor(string project, RunicToolId? tool)
-        => Path.Combine(Path.GetDirectoryName(project) ?? "", "obj", tool is { Former: false } ? "rax" : "runic", "dev-session.json");
+        => Path.Combine(Path.GetDirectoryName(project) ?? "", "obj", (tool ?? RunicTools.DefaultCore).Former ? "runic" : "rax", "dev-session.json");  // rax-rename: keep
 
     /// <summary>
     /// The stamp that <c>dotnet runic dev</c> touches when it stops (runic-sdk <c>DevSession.StoppedStampName</c>).
@@ -358,11 +358,11 @@ public static class DevSessions
     /// </summary>
     private static readonly HashSet<string> ToolPrograms = new(StringComparer.OrdinalIgnoreCase)
     {
-        "dotnet-runic", "dotnet-runic.dll", "dotnet-runic.exe", "rax", "rax.exe", "RunicArtifex.Tool", "RunicArtifex.Tool.dll", "RunicArtifex.Tool.exe",
+        "dotnet-runic", "dotnet-runic.dll", "dotnet-runic.exe", "rax", "rax.exe", "RunicArtifex.Tool", "RunicArtifex.Tool.dll", "RunicArtifex.Tool.exe",  // rax-rename: keep
     };
 
     /// <summary>Images (without <c>.exe</c>) of a running <c>dev</c>: the <c>dotnet</c> host or the tool's own program.</summary>
-    private static readonly HashSet<string> DevImages = new(StringComparer.OrdinalIgnoreCase) { "dotnet", "dotnet-runic", "rax", "RunicArtifex.Tool" };
+    private static readonly HashSet<string> DevImages = new(StringComparer.OrdinalIgnoreCase) { "dotnet", "dotnet-runic", "rax", "RunicArtifex.Tool" };  // rax-rename: keep
 
     /// <summary>True when <paramref name="arguments"/> (a process's command line) is <c>dotnet runic dev</c> or <c>rax dev</c>: the tool's program with <c>dev</c>.</summary>
     public static bool IsDevCommandLine(IReadOnlyList<string> arguments)

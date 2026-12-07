@@ -9,8 +9,8 @@ export const extensionId = "runic-artifex.runic-devkit";
 
 /** The extension's former identities, newest first. Each registers the same `runic.*` commands as this one. */
 export const formerExtensions: readonly { id: string; name: string }[] = [
-  { id: "runic-artifex.runic", name: "Runic" },
-  { id: "runic-artifex.runic-translations", name: "Runic MF2 Translations" },
+  { id: "runic-artifex.runic", name: "Runic" },  // rax-rename: keep
+  { id: "runic-artifex.runic-translations", name: "Runic MF2 Translations" },  // rax-rename: keep
 ];
 
 /**
@@ -35,9 +35,12 @@ export function formerExtensionsNotice(installed: (id: string) => boolean): { id
  * its own former name, so {@link settingValue} reads `rax.x`, then `runic.x`, then `runicTranslations.x`.
  */
 export const formerSettings: Readonly<Record<string, string>> = {
-  "runic.dotnetPath": "runicTranslations.dotnetPath",
-  "runic.translations.serverAssembly": "runicTranslations.serverAssembly",
-  "runic.translations.trace.server": "runicTranslations.trace.server",
+  "runic.dotnetPath":
+    "runicTranslations.dotnetPath",  // rax-rename: keep
+  "runic.translations.serverAssembly":
+    "runicTranslations.serverAssembly",  // rax-rename: keep
+  "runic.translations.trace.server":
+    "runicTranslations.trace.server",  // rax-rename: keep
 };
 
 /** The Translations commands; each runs as `runic.translations.<name>` and, for compatibility, as `runicTranslations.<name>`. */
@@ -47,7 +50,8 @@ export const translationsCommands = [
   "overrideLibraryMessage", "showStatus", "importCatalog",
 ] as const;
 export const commandId = (name: string) => `runic.translations.${name}`;
-export const formerCommandId = (name: string) => `runicTranslations.${name}`;
+const formerCommandPrefix = "runicTranslations.";  // rax-rename: keep
+export const formerCommandId = (name: string) => formerCommandPrefix + name;
 
 /** What `WorkspaceConfiguration.inspect` returns, reduced to the scopes a user sets. */
 export interface SettingInspection<T> { globalValue?: T; workspaceValue?: T; workspaceFolderValue?: T; defaultValue?: T }

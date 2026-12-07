@@ -112,9 +112,9 @@ public class DevSessionTests
         Check.Equal(root.Full("App/obj/rax/dev-session.json"), DevSessions.PathFor(project));
         Check.Same(new[] { "rax", "dev", "--no-window", "--project", project }, DevOutput.Arguments(project, noWindow: true));
         Check.Equal("rax", Doctor.Arguments(project)[0]);
-        root.Write(".config/dotnet-tools.json", """{ "tools": { "dotnet-runic": { "version": "0.24.0", "commands": [ "dotnet-runic" ] } } }""");
-        Check.Equal(root.Full("App/obj/runic/dev-session.json"), DevSessions.PathFor(project));
-        Check.Same(new[] { "runic", "dev", "--project", project }, DevOutput.Arguments(project, noWindow: false));
+        root.Write(".config/dotnet-tools.json", $$"""{ "tools": { "{{RunicTools.FormerCore.Id}}": { "version": "0.24.0", "commands": [ "{{RunicTools.FormerCore.Command}}" ] } } }""");
+        Check.Equal(root.Full("App/obj/runic/dev-session.json"), DevSessions.PathFor(project));  // rax-rename: keep
+        Check.Same(new[] { "runic", "dev", "--project", project }, DevOutput.Arguments(project, noWindow: false));  // rax-rename: keep
     }
 
     [Test]
@@ -149,11 +149,11 @@ public class DevSessionTests
 
         // Before 0.20 (no processStartedAt): the command line where readable, else the image name.
         var old = DevSessions.Parse(Fixture("dev-session-no-window.json"))!;
-        source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "dotnet", new[] { "dotnet", "exec", "/x/dotnet-runic.dll", "dev", "--no-window" });
+        source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "dotnet", new[] { "dotnet", "exec", "/x/dotnet-runic.dll", "dev", "--no-window" });  // rax-rename: keep
         Check.True(DevSessions.IsRunning(old, source), "dev command line");
         source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "node", new[] { "node", "vite" });
         Check.True(!DevSessions.IsRunning(old, source), "another command line");
-        source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "dotnet-runic");
+        source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "dotnet-runic");  // rax-rename: keep
         Check.True(DevSessions.IsRunning(old, source), "image dotnet-runic");
         source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "rax");
         Check.True(DevSessions.IsRunning(old, source), "the rax image (NativeAOT, no dotnet parent)");

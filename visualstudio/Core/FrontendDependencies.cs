@@ -99,8 +99,8 @@ public static class FrontendDependencies
     public static IReadOnlyList<string> GraphPaths(string project, RunicToolId? tool)
     {
         string obj = Path.Combine(Path.GetDirectoryName(project) ?? "", "obj");
-        string runic = Path.Combine(obj, "runic", "frontend-graph.json");
-        return tool is { Former: false } ? new[] { Path.Combine(obj, "rax", "frontend-graph.json"), runic } : new[] { runic };
+        string former = Path.Combine(obj, "runic", "frontend-graph.json");  // rax-rename: keep
+        return (tool ?? RunicTools.DefaultCore).Former ? new[] { former } : new[] { Path.Combine(obj, "rax", "frontend-graph.json"), former };
     }
 
     /// <summary>

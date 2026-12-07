@@ -66,10 +66,10 @@ test("workspace detection tells an SDK workspace from a Translations-only one an
 test("the project's dotnet-runic version comes from the nearest tool manifest", () => {
   const root = temporary("tool");
   try {
-    expect(runicToolVersion(JSON.stringify({ tools: { "dotnet-runic": { version: "0.20.0", commands: ["dotnet-runic"] } } }))).toBe("0.20.0");
+    expect(runicToolVersion(JSON.stringify({ tools: { "dotnet-runic": { version: "0.20.0", commands: ["dotnet-runic"] } } }))).toBe("0.20.0");  // rax-rename: keep
     expect(runicToolVersion("not json")).toBeUndefined();
     mkdirSync(join(root, ".config")); mkdirSync(join(root, "src", "App"), { recursive: true });
-    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic": { version: "0.20.0", commands: ["dotnet-runic"] } } }));
+    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic": { version: "0.20.0", commands: ["dotnet-runic"] } } }));  // rax-rename: keep
     expect(projectRunicToolVersion(join(root, "src", "App", "App.csproj"))).toBe("0.20.0");
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
@@ -77,11 +77,11 @@ test("the project's dotnet-runic version comes from the nearest tool manifest", 
 test("the core tool is RunicArtifex.Tool (rax) or dotnet-runic (runic), in either manifest location", () => {
   // dotnet tool install writes the ID in lower case; NuGet IDs are case-insensitive.
   expect(manifestTool(JSON.stringify({ tools: { "runicartifex.tool": { version: "0.25.0", commands: ["rax"] } } }))).toEqual({ tool: coreTool, version: "0.25.0" });
-  expect(manifestTool(JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0", commands: ["dotnet-runic"] } } }))?.tool).toBe(formerCoreTool);
+  expect(manifestTool(JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0", commands: ["dotnet-runic"] } } }))?.tool).toBe(formerCoreTool);  // rax-rename: keep
   // Mid-migration a manifest lists both; the new tool runs.
-  expect(manifestTool(JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0" }, "RunicArtifex.Tool": { version: "0.25.0" } } }))?.version).toBe("0.25.0");
+  expect(manifestTool(JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0" }, "RunicArtifex.Tool": { version: "0.25.0" } } }))?.version).toBe("0.25.0");  // rax-rename: keep
   expect(manifestTool(JSON.stringify({ tools: { "dotnet-ef": { version: "9.0.0" } } }))).toBeUndefined();
-  expect(coreTool.verb).toBe("rax"); expect(formerCoreTool.verb).toBe("runic");
+  expect(coreTool.verb).toBe("rax"); expect(formerCoreTool.verb).toBe("runic");  // rax-rename: keep
   expect(devArguments("/a/App.csproj", false, true, coreTool.verb)).toEqual(["rax", "dev", "--debug-endpoint", "--project", "/a/App.csproj"]);
   expect(devArguments("/a/App.csproj", true)).toEqual(["runic", "dev", "--no-window", "--project", "/a/App.csproj"]);
   expect(doctorArguments("/a/App.csproj", "rax")[0]).toBe("rax");
@@ -95,9 +95,9 @@ test("the core tool is RunicArtifex.Tool (rax) or dotnet-runic (runic), in eithe
     expect(devSessionPath(project, projectCoreTool(project)?.tool)).toBe(join(root, "src", "App", "obj", "rax", "dev-session.json"));
     // .config/dotnet-tools.json is read first in the same directory.
     mkdirSync(join(root, ".config"));
-    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0", commands: ["dotnet-runic"] } } }));
+    writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0", commands: ["dotnet-runic"] } } }));  // rax-rename: keep
     expect(projectCoreTool(project)?.tool).toBe(formerCoreTool);
-    expect(devSessionPath(project, formerCoreTool)).toBe(join(root, "src", "App", "obj", "runic", "dev-session.json"));
+    expect(devSessionPath(project, formerCoreTool)).toBe(join(root, "src", "App", "obj", "runic", "dev-session.json"));  // rax-rename: keep
     // A nearer root manifest without a Runic tool ends the search.
     writeFileSync(join(root, "src", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: {} }));
     expect(projectCoreTool(project)).toBeUndefined();
@@ -105,9 +105,9 @@ test("the core tool is RunicArtifex.Tool (rax) or dotnet-runic (runic), in eithe
 });
 
 test("former tool IDs get a migration offer only where RunicArtifex.Tool is available", () => {
-  const former = JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0" }, "Dotnet-Runic-Translations": { version: "0.16.0" } } });
+  const former = JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0" }, "Dotnet-Runic-Translations": { version: "0.16.0" } } });  // rax-rename: keep
   const manifest = join("/w", ".config", "dotnet-tools.json");
-  expect(formerToolIds(former)).toEqual(["dotnet-runic", "dotnet-runic-translations"]);
+  expect(formerToolIds(former)).toEqual(["dotnet-runic", "dotnet-runic-translations"]);  // rax-rename: keep
   // New IDs only: nothing to migrate.
   expect(migrationOffer([{ path: manifest, text: JSON.stringify({ tools: { "runicartifex.tool": {} } }) }])).toBeUndefined();
   // An old ID only, and no rax resolves (0.24, before the rename ships): no offer, not even the guide.
@@ -115,14 +115,14 @@ test("former tool IDs get a migration offer only where RunicArtifex.Tool is avai
   expect(migrationOffer([{ path: manifest, text: former }])).toBeUndefined();
   // An old ID and a rax that resolves (dotnet rax --version or a global rax --version): the offer runs it.
   const global = migrationOffer([{ path: manifest, text: former }], { directory: "/w", program: "rax" })!;
-  expect(global.formerIds).toEqual(["dotnet-runic", "dotnet-runic-translations"]);
+  expect(global.formerIds).toEqual(["dotnet-runic", "dotnet-runic-translations"]);  // rax-rename: keep
   expect(global.runner).toEqual({ directory: "/w", program: "rax" });
-  expect(global.message).toContain("dotnet-runic → RunicArtifex.Tool (rax)");
+  expect(global.message).toContain("dotnet-runic → RunicArtifex.Tool (rax)");  // rax-rename: keep
   // An old ID next to RunicArtifex.Tool in the manifest: offered without a probe.
-  const listed = [{ path: manifest, text: JSON.stringify({ tools: { "RunicArtifex.Tool": { version: "0.25.0" }, "dotnet-runic-translations": {} } }) }];
+  const listed = [{ path: manifest, text: JSON.stringify({ tools: { "RunicArtifex.Tool": { version: "0.25.0" }, "dotnet-runic-translations": {} } }) }];  // rax-rename: keep
   expect(migrationProbeDirectory(listed)).toBeUndefined();
   const runnable = migrationOffer(listed)!;
-  expect(runnable.formerIds).toEqual(["dotnet-runic-translations"]);
+  expect(runnable.formerIds).toEqual(["dotnet-runic-translations"]);  // rax-rename: keep
   expect(runnable.runner).toEqual({ directory: "/w", program: "dotnet" });
   expect(raxVersionArguments("dotnet")).toEqual(["rax", "--version"]);
   expect(raxVersionArguments("rax")).toEqual(["--version"]);
@@ -146,10 +146,10 @@ test("the session file parses only for its schema", () => {
 });
 
 test("dotnet runic dev's command line is recognized as the DLL, the apphost or the tool name", () => {
-  expect(isDevCommandLine(["/usr/share/dotnet/dotnet", "exec", "--runtimeconfig", "x.json", "/home/u/.nuget/packages/dotnet-runic/0.20.0/tools/net10.0/any/dotnet-runic.dll", "dev", "--no-window"])).toBe(true);
-  expect(isDevCommandLine(["/home/u/.dotnet/tools/dotnet-runic", "dev"])).toBe(true);
-  expect(isDevCommandLine(["C:\\Users\\u\\.nuget\\packages\\dotnet-runic\\0.20.0\\tools\\net10.0\\any\\dotnet-runic.exe", "dev"])).toBe(true);
-  expect(isDevCommandLine(["/usr/share/dotnet/dotnet", "exec", "/x/dotnet-runic.dll", "doctor"])).toBe(false);
+  expect(isDevCommandLine(["/usr/share/dotnet/dotnet", "exec", "--runtimeconfig", "x.json", "/home/u/.nuget/packages/dotnet-runic/0.20.0/tools/net10.0/any/dotnet-runic.dll", "dev", "--no-window"])).toBe(true);  // rax-rename: keep
+  expect(isDevCommandLine(["/home/u/.dotnet/tools/dotnet-runic", "dev"])).toBe(true);  // rax-rename: keep
+  expect(isDevCommandLine(["C:\\Users\\u\\.nuget\\packages\\dotnet-runic\\0.20.0\\tools\\net10.0\\any\\dotnet-runic.exe", "dev"])).toBe(true);  // rax-rename: keep
+  expect(isDevCommandLine(["/usr/share/dotnet/dotnet", "exec", "/x/dotnet-runic.dll", "doctor"])).toBe(false);  // rax-rename: keep
   // After the rename: RunicArtifex.Tool's DLL under dotnet, the rax shim, and under NativeAOT rax itself with no dotnet parent.
   expect(isDevCommandLine(["/usr/share/dotnet/dotnet", "exec", "/home/u/.nuget/packages/runicartifex.tool/0.25.0/tools/net10.0/any/RunicArtifex.Tool.dll", "dev"])).toBe(true);
   expect(isDevCommandLine(["/home/u/.nuget/packages/runicartifex.tool/0.25.0/tools/net10.0/linux-x64/rax", "dev", "--no-window"])).toBe(true);
@@ -421,21 +421,25 @@ test("Runic codes link to the diagnostics catalog at the tool's release tag", ()
   expect(codeValue(1007)).toBe("1007");
 });
 
-test("former runicTranslations settings apply while the new settings are not set", () => {
+test("former runicTranslations settings apply while the new settings are not set", () => {  // rax-rename: keep
   const configuration = (values: Record<string, SettingInspection<string>>) => ({
     inspect: (key: string) => values[key],
     get: (key: string) => { const value = values[key]; return value?.workspaceFolderValue ?? value?.workspaceValue ?? value?.globalValue ?? value?.defaultValue; },
   });
+  // The Translations extension's former setting names, which the rename keeps (rename plan P11).
+  const formerDotnetPath = "runicTranslations.dotnetPath";  // rax-rename: keep
+  const formerServerAssembly = "runicTranslations.serverAssembly";  // rax-rename: keep
+  const formerTrace = "runicTranslations.trace.server";  // rax-rename: keep
   expect(settingValue("runic.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { defaultValue: "dotnet" } }))).toBe("dotnet");
-  expect(settingValue("runic.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { defaultValue: "dotnet" }, "runicTranslations.dotnetPath": { globalValue: "/opt/dotnet/dotnet" } }))).toBe("/opt/dotnet/dotnet");
-  expect(settingValue("runic.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { defaultValue: "dotnet", workspaceValue: "/new/dotnet" }, "runicTranslations.dotnetPath": { globalValue: "/old/dotnet" } }))).toBe("/new/dotnet");
-  expect(settingValue("runic.translations.serverAssembly", "", configuration({ "runicTranslations.serverAssembly": { workspaceFolderValue: "server.dll" } }))).toBe("server.dll");
-  expect(formerSettingsInUse(key => key === "runicTranslations.trace.server" ? { globalValue: "verbose" } : undefined)).toEqual(["runicTranslations.trace.server"]);
+  expect(settingValue("runic.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { defaultValue: "dotnet" }, [formerDotnetPath]: { globalValue: "/opt/dotnet/dotnet" } }))).toBe("/opt/dotnet/dotnet");
+  expect(settingValue("runic.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { defaultValue: "dotnet", workspaceValue: "/new/dotnet" }, [formerDotnetPath]: { globalValue: "/old/dotnet" } }))).toBe("/new/dotnet");
+  expect(settingValue("runic.translations.serverAssembly", "", configuration({ [formerServerAssembly]: { workspaceFolderValue: "server.dll" } }))).toBe("server.dll");
+  expect(formerSettingsInUse(key => key === formerTrace ? { globalValue: "verbose" } : undefined)).toEqual([formerTrace]);
   // 0.25's rax.* IDs (D080.7) chain onto runic.* and its own former name.
-  const chain = { "rax.dotnetPath": "runic.dotnetPath", "runic.dotnetPath": "runicTranslations.dotnetPath" };
-  expect(settingValue("rax.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { globalValue: "/runic/dotnet" }, "runicTranslations.dotnetPath": { globalValue: "/old/dotnet" } }), chain)).toBe("/runic/dotnet");
-  expect(settingValue("rax.dotnetPath", "dotnet", configuration({ "runicTranslations.dotnetPath": { globalValue: "/old/dotnet" } }), chain)).toBe("/old/dotnet");
-  expect(settingValue("rax.dotnetPath", "dotnet", configuration({ "rax.dotnetPath": { defaultValue: "dotnet" } }), { ...chain, "runicTranslations.dotnetPath": "rax.dotnetPath" })).toBe("dotnet");
+  const chain = { "rax.dotnetPath": "runic.dotnetPath", "runic.dotnetPath": "runicTranslations.dotnetPath" };  // rax-rename: keep
+  expect(settingValue("rax.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { globalValue: "/runic/dotnet" }, "runicTranslations.dotnetPath": { globalValue: "/old/dotnet" } }), chain)).toBe("/runic/dotnet");  // rax-rename: keep
+  expect(settingValue("rax.dotnetPath", "dotnet", configuration({ "runicTranslations.dotnetPath": { globalValue: "/old/dotnet" } }), chain)).toBe("/old/dotnet");  // rax-rename: keep
+  expect(settingValue("rax.dotnetPath", "dotnet", configuration({ "rax.dotnetPath": { defaultValue: "dotnet" } }), { ...chain, "runicTranslations.dotnetPath": "rax.dotnetPath" })).toBe("dotnet");  // rax-rename: keep
 });
 
 test("the Window launch configuration runs what dotnet run starts, with the session's environment", () => {
@@ -464,17 +468,17 @@ test("the template's F5 configuration is found by its preLaunchTask, else by its
 test("one notice offers to uninstall the former identities that are still installed", async () => {
   const { extensionId, formerExtensions, formerExtensionsNotice } = await import("../src/identity.js");
   expect(extensionId).toBe("runic-artifex.runic-devkit");
-  expect(formerExtensions.map(extension => extension.id)).toEqual(["runic-artifex.runic", "runic-artifex.runic-translations"]);
+  expect(formerExtensions.map(extension => extension.id)).toEqual(["runic-artifex.runic", "runic-artifex.runic-translations"]);  // rax-rename: keep
   expect(formerExtensionsNotice(() => false)).toBeUndefined();
   // The new identity itself is never reported.
   expect(formerExtensionsNotice(id => id === extensionId)).toBeUndefined();
-  const runic = formerExtensionsNotice(id => id === "runic-artifex.runic");
-  expect(runic).toEqual({ ids: ["runic-artifex.runic"], action: "Uninstall Runic",
-    message: "Runic DevKit replaces Runic (runic-artifex.runic), which is still installed. Both register the same Runic commands and language server; uninstall it and reload the window." });
+  const runic = formerExtensionsNotice(id => id === "runic-artifex.runic");  // rax-rename: keep
+  expect(runic).toEqual({ ids: ["runic-artifex.runic"], action: "Uninstall Runic",  // rax-rename: keep
+    message: "Runic DevKit replaces Runic (runic-artifex.runic), which is still installed. Both register the same Runic commands and language server; uninstall it and reload the window." });  // rax-rename: keep
   const both = formerExtensionsNotice(() => true)!;
-  expect(both.ids).toEqual(["runic-artifex.runic", "runic-artifex.runic-translations"]);
+  expect(both.ids).toEqual(["runic-artifex.runic", "runic-artifex.runic-translations"]);  // rax-rename: keep
   expect(both.action).toBe("Uninstall both");
-  expect(both.message).toContain("Runic (runic-artifex.runic) and Runic MF2 Translations (runic-artifex.runic-translations), which are still installed");
+  expect(both.message).toContain("Runic (runic-artifex.runic) and Runic MF2 Translations (runic-artifex.runic-translations), which are still installed");  // rax-rename: keep
 });
 
 test("the manifest keeps the Translations commands and settings under the new identity, and gates the SDK views", async () => {

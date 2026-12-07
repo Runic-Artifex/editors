@@ -117,8 +117,9 @@ public class FrontendDependenciesTests
     {
         // The directory as the code takes it: on Windows, Path.GetDirectoryName turns the slashes into backslashes.
         string obj = Path.Combine(Path.GetDirectoryName("/repo/App/App.csproj")!, "obj");
-        Check.Same(new[] { Path.Combine(obj, "runic", "frontend-graph.json") }, FrontendDependencies.GraphPaths("/repo/App/App.csproj", null));
-        Check.Same(new[] { Path.Combine(obj, "rax", "frontend-graph.json"), Path.Combine(obj, "runic", "frontend-graph.json") },
+        Check.Same(FrontendDependencies.GraphPaths("/repo/App/App.csproj", RunicTools.DefaultCore), FrontendDependencies.GraphPaths("/repo/App/App.csproj", null));
+        Check.Same(new[] { Path.Combine(obj, "runic", "frontend-graph.json") }, FrontendDependencies.GraphPaths("/repo/App/App.csproj", RunicTools.FormerCore));  // rax-rename: keep
+        Check.Same(new[] { Path.Combine(obj, "rax", "frontend-graph.json"), Path.Combine(obj, "runic", "frontend-graph.json") },  // rax-rename: keep
             FrontendDependencies.GraphPaths("/repo/App/App.csproj", RunicTools.Core));
     }
 
