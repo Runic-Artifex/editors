@@ -50,8 +50,8 @@ export function migrationOffer(manifests: readonly { path: string; text: string 
   const listed = found.find(manifest => manifestTool(manifest.text)?.tool === coreTool);
   const runner: MigrateRunner | undefined = listed ? { directory: manifestDirectory(listed.path), program: "dotnet" } : resolved;
   if (!runner) return undefined;
-  const formerIds = ["dotnet-runic", "dotnet-runic-translations"].filter(id => found.some(manifest => manifest.former.includes(id)));
-  const names = formerIds.map(id => id === "dotnet-runic" ? "dotnet-runic → RunicArtifex.Tool (rax)" : "dotnet-runic-translations → RunicArtifex.Translations.Tool (rax-translations)");
+  const formerIds = ["dotnet-runic", "dotnet-runic-translations"].filter(id => found.some(manifest => manifest.former.includes(id)));  // rax-rename: keep
+  const names = formerIds.map(id => id === "dotnet-runic" ? "dotnet-runic → RunicArtifex.Tool (rax)" : "dotnet-runic-translations → RunicArtifex.Translations.Tool (rax-translations)");  // rax-rename: keep
   return {
     manifests: found.map(manifest => manifest.path),
     formerIds,

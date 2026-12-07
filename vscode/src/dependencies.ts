@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import type { DevSession } from "./dev-session.js";
-import type { RunicToolId } from "./workspace.js";
+import { defaultCoreTool, type RunicToolId } from "./workspace.js";
 
 /**
  * The frontend packages that a Window project's page depends on (runic-sdk devtools-library-dx §4.1, S8): a client
@@ -103,8 +103,8 @@ export function parseFrontendGraph(fileText: string): FrontendGraph | undefined 
  */
 export function frontendGraphPaths(project: string, tool?: RunicToolId): string[] {
   const obj = join(dirname(project), "obj");
-  const runic = join(obj, "runic", "frontend-graph.json");
-  return tool && !tool.former ? [join(obj, "rax", "frontend-graph.json"), runic] : [runic];
+  const former = join(obj, "runic", "frontend-graph.json");  // rax-rename: keep
+  return (tool ?? defaultCoreTool).former ? [former] : [join(obj, "rax", "frontend-graph.json"), former];
 }
 
 /**

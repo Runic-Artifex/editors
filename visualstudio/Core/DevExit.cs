@@ -40,7 +40,7 @@ public static class DevExits
     /// </summary>
     private static readonly Regex ToolRestore = new("dotnet tool restore", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     /// <summary>The service's own line after the exit, which the message states already.</summary>
-    private static readonly Regex OwnExitLine = new("^dotnet (runic|rax) dev exited with ", RegexOptions.CultureInvariant);
+    private static readonly Regex OwnExitLine = new("^dotnet (runic|rax) dev exited with ", RegexOptions.CultureInvariant);  // rax-rename: keep
 
     public static bool ToolsMissing(IEnumerable<string> lines) => lines.Any(line => ToolRestore.IsMatch(line));
 

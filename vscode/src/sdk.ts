@@ -14,7 +14,7 @@ import { locationText, newestSourceMap, parseSourceMap, sourceMapTree, type Sour
 import { coverageLine, errorSummary, type StatusResult } from "./status.js";
 import { buildTasks, devExtraArguments, hasTask, parseRunProperties, requestedProfile, runPropertiesArguments, substitutePath, taskReference, templateTaskLabels, templateWindowConfiguration, windowDebugConfigurations, windowLaunchConfiguration } from "./window-debug.js";
 import { launchSettingsPath, parseEnvFile, readLaunchProfiles, selectLaunchProfile, type LaunchProfile } from "./launch-settings.js";
-import { detectWorkspace, formerCoreTool, projectCoreTool, projectRunicToolVersion, type WorkspaceKind } from "./workspace.js";
+import { defaultCoreTool, detectWorkspace, projectCoreTool, projectRunicToolVersion, type WorkspaceKind } from "./workspace.js";
 
 /** What the Runic SDK features need from the rest of the extension. */
 export interface SdkHost {
@@ -121,10 +121,10 @@ export class RunicSdk implements vscode.Disposable {
   constructor(private readonly host: SdkHost) {
     this.log = vscode.window.createOutputChannel("Runic", { log: true });
     this.statusItem.name = "Runic dev"; this.statusItem.command = "runic.dev.actions";
-    const sessionWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/dev-session.json");
+    const sessionWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/dev-session.json");  // rax-rename: keep
     const sourceMapWatcher = vscode.workspace.createFileSystemWatcher("**/obj/**/runic-bridge/sources.json");
     const projectWatcher = vscode.workspace.createFileSystemWatcher("**/{*.csproj,runic.json}");
-    const graphWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/frontend-graph.json");
+    const graphWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/frontend-graph.json");  // rax-rename: keep
     const reloadDependencies = () => this.loadDependencies();
     const refreshSessions = () => { void this.refreshSessions(); };
     const reloadSourceMaps = () => { if (this.sourceMapTimer) clearTimeout(this.sourceMapTimer); this.sourceMapTimer = setTimeout(() => { this.sourceMapTimer = undefined; this.loadSourceMaps(); }, 200); };
@@ -376,7 +376,7 @@ export class RunicSdk implements vscode.Disposable {
   private task(state: ProjectState, command: RunicTaskDefinition["command"], noWindow = false, definition?: RunicTaskDefinition, extra: readonly string[] = [], toolVersion = projectRunicToolVersion(state.project)): vscode.Task {
     const dotnet = this.host.dotnetPath(state.folder);
     // `dotnet runic` (dotnet-runic) or `dotnet rax` (RunicArtifex.Tool), by what the project's tool manifest lists.
-    const verb = (projectCoreTool(state.project)?.tool ?? formerCoreTool).verb;
+    const verb = (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb;
     const several = [...this.projects.values()].filter(item => item.folder === state.folder).length > 1;
     const suffix = several ? ` (${basename(state.project)})` : "";
     const cwd = dirname(state.project);
@@ -473,7 +473,7 @@ export class RunicSdk implements vscode.Disposable {
       await this.waitFor(state, current => !isActive(current), 30000);
     }
     const task = (extra.length ? undefined : await this.workspaceTask(state, noWindow ? templateTaskLabels.devNoWindow : templateTaskLabels.dev))
-      ?? this.task(state, "dev", noWindow, undefined, extra, await detectToolVersion(this.host.dotnetPath(state.folder), dirname(state.project), projectRunicToolVersion(state.project), (projectCoreTool(state.project)?.tool ?? formerCoreTool).verb));
+      ?? this.task(state, "dev", noWindow, undefined, extra, await detectToolVersion(this.host.dotnetPath(state.folder), dirname(state.project), projectRunicToolVersion(state.project), (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb));
     this.log.info(`Starting ${task.source === "Workspace" ? `the workspace task "${task.name}"` : `dotnet runic dev${noWindow ? " --no-window" : ""}`} for ${state.project}`);
     state.execution = await vscode.tasks.executeTask(task);
     return state;
@@ -533,7 +533,7 @@ export class RunicSdk implements vscode.Disposable {
         for (const item of disposables) item.dispose();
         const exit: DevExit = state.devExit ?? { code: processCode, lines: [] };
         const dotnet = this.host.dotnetPath(state.folder);
-        const missing = toolsMissing(exit.lines) || (exit.code !== 0 && await probeToolsMissing(dotnet, dirname(state.project), (projectCoreTool(state.project)?.tool ?? formerCoreTool).verb));
+        const missing = toolsMissing(exit.lines) || (exit.code !== 0 && await probeToolsMissing(dotnet, dirname(state.project), (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb));
         const message = devExitMessage(exit.code, exit.lines, missing);
         for (const line of exit.lines) this.log.info(`  dev: ${line}`);
         resolveFailure(new DevExitError(message, state.project, missing));
@@ -713,7 +713,7 @@ export class RunicSdk implements vscode.Disposable {
     if (!state) return;
     state.doctorRunning = true; this.doctorView.refresh();
     try {
-      const args = doctorArguments(state.project, (projectCoreTool(state.project)?.tool ?? formerCoreTool).verb);
+      const args = doctorArguments(state.project, (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb);
       this.log.info(`> dotnet ${args.join(" ")}`);
       const stdout = await vscode.window.withProgress({ location: { viewId: "runic.doctor" }, title: "dotnet runic doctor" }, () =>
         execText(this.host.dotnetPath(state.folder), args, dirname(state.project), true));

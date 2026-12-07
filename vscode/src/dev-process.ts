@@ -195,9 +195,12 @@ export const exitMessageLines = 3;
  * The message of a `dev` that exited before its session was ready: its exit code, its last output lines (the full
  * output is in its task terminal), and with `missingTools` the restore it needs.
  */
+/** The service's own line after the exit, which the message states already (either spelling of the tool). */
+const ownExitLine = new RegExp("^dotnet (runic|rax) dev exited with ");  // rax-rename: keep
+
 export function devExitMessage(code: number | undefined, lines: readonly string[], missingTools: boolean): string {
   const exit = code === undefined ? "exited" : `exited with code ${code}`;
-  const last = lines.filter(line => !/^dotnet (runic|rax) dev exited with /.test(line.trim())).slice(-exitMessageLines).map(line => line.trim());
+  const last = lines.filter(line => !ownExitLine.test(line.trim())).slice(-exitMessageLines).map(line => line.trim());
   const output = last.length ? `: ${last.join(" | ")}` : "; see its task terminal";
   const fix = missingTools ? " The project's local tools are not restored: choose Restore tools (dotnet tool restore), then press F5 again." : "";
   const sentence = `dotnet runic dev ${exit} before its session was ready${output}`;

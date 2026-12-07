@@ -93,7 +93,7 @@ public sealed class RunicWorkspace
     /// <c>RunicArtifex.Translations.Tool</c> (any case).
     /// </summary>
     public static bool IsTranslationsToolManifest(string manifestText)
-        => Regex.IsMatch(manifestText, @"""(?:dotnet-runic-translations|RunicArtifex\.Translations\.Tool)""\s*:", RegexOptions.IgnoreCase);
+        => Regex.IsMatch(manifestText, @"""(?:dotnet-runic-translations|RunicArtifex\.Translations\.Tool)""\s*:", RegexOptions.IgnoreCase);  // rax-rename: keep
 
     /// <summary>Reads the solution directory and its subdirectories, at most <paramref name="depth"/> levels down.</summary>
     public static RunicWorkspace Detect(string root, int depth = SearchDepth)

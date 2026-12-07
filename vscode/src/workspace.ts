@@ -65,9 +65,14 @@ export interface RunicToolId {
 }
 
 export const coreTool: RunicToolId = { id: "RunicArtifex.Tool", command: "rax", verb: "rax", former: false };
-export const formerCoreTool: RunicToolId = { id: "dotnet-runic", command: "dotnet-runic", verb: "runic", former: true };
+export const formerCoreTool: RunicToolId = { id: "dotnet-runic", command: "dotnet-runic", verb: "runic", former: true };  // rax-rename: keep
 export const translationsTool: RunicToolId = { id: "RunicArtifex.Translations.Tool", command: "rax-translations", verb: "rax-translations", former: false };
-export const formerTranslationsTool: RunicToolId = { id: "dotnet-runic-translations", command: "runic-translations", verb: "runic-translations", former: true };
+export const formerTranslationsTool: RunicToolId = { id: "dotnet-runic-translations", command: "runic-translations", verb: "runic-translations", former: true };  // rax-rename: keep
+/**
+ * The core tool of a project whose tool manifests list none: `dotnet-runic` in 0.24. The rename of 0.25 makes it
+ * {@link coreTool} (rename plan P11), as it makes the new IDs current.
+ */
+export const defaultCoreTool: RunicToolId = formerCoreTool;
 /** Newest first: the order in which a manifest's tools are looked up. */
 export const coreTools: readonly RunicToolId[] = [coreTool, formerCoreTool];
 export const translationsTools: readonly RunicToolId[] = [translationsTool, formerTranslationsTool];

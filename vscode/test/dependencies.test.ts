@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dependencyLabel, dependencyList, dependencyStateLabel, dependencyWatchLabel, frontendGraphPaths, frontendInstall, graphDependencies, installCommand, parseFrontendGraph, projectFrontendDirectory, readFrontendGraph, sessionDependencies, unbuiltDependencies, withDevFailures, withFailedPackage, withOwners, workspaceRoot, type DevDependency } from "../src/dependencies.js";
 import { addWorkspaceMember, dependencyFixes, dependencyPrefix, propertyLine, removeJsonProperty, type TextChange } from "../src/dependency-fixes.js";
 import { devSessionSchema, parseDevSession, type DevSession } from "../src/dev-session.js";
-import { coreTool, detectWorkspace, formerCoreTool, isWindowProject } from "../src/workspace.js";
+import { coreTool, defaultCoreTool, detectWorkspace, formerCoreTool, isWindowProject } from "../src/workspace.js";
 
 const temporary = (prefix: string) => mkdtempSync(join(tmpdir(), `runic-vscode-${prefix}-`));
 const apply = (text: string, change: TextChange | undefined) => change ? text.slice(0, change.start) + change.text + text.slice(change.end) : text;
@@ -120,9 +120,9 @@ test("a package without an owner gets the library project whose frontend folder 
 });
 
 test("the graph file sits in obj/runic, and in obj/rax first for RunicArtifex.Tool", () => {
-  expect(frontendGraphPaths("/repo/App/App.csproj")).toEqual([join("/repo/App", "obj", "runic", "frontend-graph.json")]);
-  expect(frontendGraphPaths("/repo/App/App.csproj", formerCoreTool)).toEqual([join("/repo/App", "obj", "runic", "frontend-graph.json")]);
-  expect(frontendGraphPaths("/repo/App/App.csproj", coreTool)).toEqual([join("/repo/App", "obj", "rax", "frontend-graph.json"), join("/repo/App", "obj", "runic", "frontend-graph.json")]);
+  expect(frontendGraphPaths("/repo/App/App.csproj")).toEqual(frontendGraphPaths("/repo/App/App.csproj", defaultCoreTool));
+  expect(frontendGraphPaths("/repo/App/App.csproj", formerCoreTool)).toEqual([join("/repo/App", "obj", "runic", "frontend-graph.json")]);  // rax-rename: keep
+  expect(frontendGraphPaths("/repo/App/App.csproj", coreTool)).toEqual([join("/repo/App", "obj", "rax", "frontend-graph.json"), join("/repo/App", "obj", "runic", "frontend-graph.json")]);  // rax-rename: keep
   const root = temporary("graph");
   try {
     mkdirSync(join(root, "obj", "runic"), { recursive: true });

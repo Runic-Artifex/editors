@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
 import { readFile, stat, utimes, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import type { RunicToolId } from "./workspace.js";
+import { defaultCoreTool, type RunicToolId } from "./workspace.js";
 
 /** The session file schema this extension reads; later versions of the schema only add properties. */
-export const devSessionSchema = "runic.application.tool.dev-session/1";
+export const devSessionSchema = "runic.application.tool.dev-session/1";  // rax-rename: keep
 /** The same schema under the rename's names (D079, R5 A8), which `rax dev` writes to `obj/rax/`. */
 export const raxDevSessionSchema = "rax.application.tool.dev-session/1";
 
@@ -80,7 +80,7 @@ export interface DevSnapshot { state: DevState; session?: DevSession; exited?: b
  * (R5 A8; `tool` from workspace.ts `projectCoreTool`).
  */
 export function devSessionPath(project: string, tool?: RunicToolId): string {
-  return join(dirname(project), "obj", tool && !tool.former ? "rax" : "runic", "dev-session.json");
+  return join(dirname(project), "obj", (tool ?? defaultCoreTool).former ? "runic" : "rax", "dev-session.json");  // rax-rename: keep
 }
 
 /**
@@ -124,9 +124,9 @@ export function parseDevSession(text: string): DevSession | undefined {
  * command, the global tool's shim and, under NativeAOT, the native program itself, R5 A7) and `RunicArtifex.Tool` (its
  * DLL or apphost). `dotnet rax dev` need not run under a `dotnet` parent, so the program alone decides.
  */
-const toolProgram = /^(?:dotnet-runic(?:\.dll|\.exe)?|rax(?:\.exe)?|RunicArtifex\.Tool(?:\.dll|\.exe)?)$/i;
+const toolProgram = new RegExp("^(?:dotnet-runic(?:\\.dll|\\.exe)?|rax(?:\\.exe)?|RunicArtifex\\.Tool(?:\\.dll|\\.exe)?)$", "i");  // rax-rename: keep
 /** Windows images of a running `dev`: the `dotnet` host, or the tool's own program (apphost, shim or native). */
-const devImages = new Set(["dotnet.exe", "dotnet-runic.exe", "rax.exe", "runicartifex.tool.exe"]);
+const devImages = new Set(["dotnet.exe", "dotnet-runic.exe", "rax.exe", "runicartifex.tool.exe"]);  // rax-rename: keep
 
 /** True when `args` (a process's command line) is `dotnet runic dev` or `rax dev`: the tool's program with `dev`. */
 export function isDevCommandLine(args: readonly string[]): boolean {
