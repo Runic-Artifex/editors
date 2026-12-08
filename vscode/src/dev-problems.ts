@@ -22,15 +22,21 @@ export const beginsPattern = /^\[dev\] (Evaluating|Window exited|Reloading)/;
 export const beginsNoWindowPattern = /^\[dev\] Evaluating/;
 /** `[dev] Ready`, which `dev` prints only after a build that succeeded. */
 export const readyPattern = /^\[dev\] Ready$/;
+// `dev`'s frontend lines of either name family (D079.13): the Vite plugin's tag and the code of a frontend error have a
+// former spelling through 0.24 and a renamed one from 0.25. The rename of 0.25 keeps the former ones here (rename plan P11).
+const formerViteTag = "runic";  // rax-rename: keep
+const viteTag = "rax";
 /**
- * `[vite] [runic] Frontend errors cleared` (runic-sdk 0.23, runic-sdk#1212): each module that failed compiles again, so
- * the {@link frontendErrorCode} problems go.
+ * `[vite] [runic] Frontend errors cleared` (runic-sdk 0.23, runic-sdk#1212), or its 0.25 spelling: each module that
+ * failed compiles again, so the frontend errors ({@link frontendErrorCode}) go.
  */
-export const frontendClearedPattern = /^\[vite\] \[runic\] Frontend errors cleared$/;
-/** The code of a frontend (Vite) error, which `dev` prints in MSBuild form after its `[vite] ` label (runic-sdk 0.23). */
-export const frontendErrorCode = "RUNICP008";
+export const frontendClearedPattern = new RegExp(`^\\[vite\\] \\[(?:${formerViteTag}|${viteTag})\\] Frontend errors cleared$`);
+/** The former code of a frontend (Vite) error, which `dev` prints in MSBuild form after its `[vite] ` label (runic-sdk 0.23). */
+export const formerFrontendErrorCode = "RUNICP008";  // rax-rename: keep
+/** The code of a frontend (Vite) error from 0.25. */
+export const frontendErrorCode = "RAXVITE008";
 
-const isFrontendError = (problem: DevProblem) => problem.code.toUpperCase() === frontendErrorCode;
+const isFrontendError = (problem: DevProblem) => [frontendErrorCode, formerFrontendErrorCode].includes(problem.code.toUpperCase());
 
 // eslint-disable-next-line no-control-regex
 // CSI sequences (colours, cursor) and OSC sequences (hyperlinks, titles), ended by BEL or ST.
@@ -99,7 +105,7 @@ export function parseDevProblem(line: string, directory: string, packageDirector
  * errors read before it, which a background matcher cannot: after a failed build `dotnet watch` waits for a change,
  * rebuilds and starts the Window again without a new `[dev] Window exited`, so the fixed build's cycle is the failed
  * one's, and a matcher keeps every problem it read in a cycle. Warnings stay until the next cycle. Frontend errors
- * ({@link frontendErrorCode}, after `dev`'s `[vite] ` label) stay until `[vite] [runic] Frontend errors cleared` or the
+ * ({@link frontendErrorCode}, after `dev`'s `[vite] ` label) stay until the {@link frontendClearedPattern} line or the
  * next cycle (runic-editors#52); the problem matchers of a process task keep them until the next cycle.
  */
 export class DevProblems {

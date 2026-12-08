@@ -37,6 +37,23 @@ test("a Window project or a Runic SDK reference is a Runic SDK project; Translat
   expect(isRunicSdkProject(`<RunicApplicationFrontendWindowProject>false</RunicApplicationFrontendWindowProject>`)).toBe(false);
 });
 
+// D079.13: DevKit recognises a project and dev's output of either name family through 1.0.x. The former names are on
+// marked lines, which the rename of 0.25 keeps (rename plan P11).
+const formerSdkFamily = { family: "Runic", prefix: "Runic", frontendCode: "RUNICP008", viteTag: "runic" };  // rax-rename: keep
+const renamedSdkFamily = { family: "RunicArtifex", prefix: "Rax", frontendCode: "RAXVITE008", viteTag: "rax" };
+
+test("D079.13: a Runic SDK project of either name family", () => {
+  for (const { family, prefix } of [formerSdkFamily, renamedSdkFamily]) {
+    expect(isRunicSdkProject(`<Project><PropertyGroup><${prefix}ApplicationFrontendWindowProject>true</${prefix}ApplicationFrontendWindowProject></PropertyGroup></Project>`)).toBe(true);
+    expect(isRunicSdkProject(`<ItemGroup><PackageReference Include="${family}.Application.Views.Desktop" Version="0.25.0" /></ItemGroup>`)).toBe(true);
+    expect(isRunicSdkProject(`<ProjectReference Include="../../packages/dotnet/${family}.Desktop/${family}.Desktop.csproj" />`)).toBe(true);
+    expect(isRunicSdkProject(`<PackageReference Version="0.25.0" Include="${family}.Platform.MacOS" />`)).toBe(true);
+    expect(isRunicSdkProject(`<PackageReference Include="${family}.Translations" Version="0.17.0" />`)).toBe(false);
+  }
+  // Neither family's packages start with Rax.
+  expect(isRunicSdkProject(`<PackageReference Include="Rax.Application.Views" Version="0.25.0" />`)).toBe(false);
+});
+
 test("workspace detection tells an SDK workspace from a Translations-only one and skips build output", () => {
   const root = temporary("detect");
   try {
@@ -632,6 +649,19 @@ test("editors#52: a frontend error from dev's [vite] label stays until the front
   expect(problems.problems).toEqual([]);
   expect(problems.add(viteOutput[8])).toBe(false);
   expect(problems.add("[host] [runic] Frontend errors cleared")).toBe(false);
+});
+
+test("D079.13: a frontend error and its clear line of either name family", () => {
+  for (const { frontendCode, viteTag } of [formerSdkFamily, renamedSdkFamily]) {
+    const problems = new DevProblems("/app", true);
+    expect(problems.add(`[vite] /app/Frontend/src/App.tsx(3,7): error ${frontendCode}: [vite:oxc] Unexpected token.`)).toBe(true);
+    expect(problems.add("/app/B.cs(77,26): error CS1002: ; expected [/app/App.csproj]")).toBe(true);
+    // [dev] Ready ends the .NET build error, not the frontend's.
+    expect(problems.add("[dev] Ready")).toBe(true);
+    expect(problems.problems.map(item => item.code)).toEqual([frontendCode]);
+    expect(problems.add(`[vite] [${viteTag}] Frontend errors cleared`)).toBe(true);
+    expect(problems.problems).toEqual([]);
+  }
 });
 
 test("editors#52: the clear line drops only the frontend errors, and the same error comes back after it", () => {

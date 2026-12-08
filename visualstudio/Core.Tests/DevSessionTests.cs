@@ -451,6 +451,23 @@ public class DevSessionTests
         Check.Equal(0, problems.Entries.Count);
     }
 
+    // D079.13: dev of 0.24 prints the former code and Vite tag, dev of 0.25 the renamed ones; DevKit reads both through
+    // 1.0.x. The former ones are on a marked line, which the rename of 0.25 keeps (rename plan P11).
+    [Test]
+    [Arguments("RUNICP008", "runic")]  // rax-rename: keep
+    [Arguments("RAXVITE008", "rax")]
+    public void A_frontend_error_and_its_clear_line_of_either_name_family(string code, string tag)
+    {
+        var problems = new DevProblems("/app/App.csproj", noWindow: true);
+        Check.True(problems.Add($"[vite] /app/Frontend/src/App.tsx(3,7): error {code}: [vite:oxc] Unexpected token."), "frontend error");
+        Check.True(problems.Add("/app/CounterViewModel.cs(18,5): error CS1002: ; expected [/app/App.csproj]"), "build error");
+        Check.True(problems.Add("[dev] Ready"), "ready drops the build error");
+        Check.Same(new[] { code }, problems.Entries.Select(entry => entry.Code), "the frontend error stays");
+        Check.True(DevOutput.IsFrontendErrorsCleared($"[vite] [{tag}] Frontend errors cleared"), "clear line");
+        Check.True(problems.Add($"[vite] [{tag}] Frontend errors cleared"), "the clear line drops the frontend error");
+        Check.Equal(0, problems.Entries.Count);
+    }
+
     [Test]
     public void The_label_dev_puts_before_a_process_line_is_not_part_of_the_file()
     {

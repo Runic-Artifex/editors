@@ -81,12 +81,10 @@ public sealed class RunicWorkspace
 
     /// <summary>
     /// A project file of the Runic SDK: a Window project (<c>RunicApplicationFrontendWindowProject</c>), or one that
-    /// references a <c>Runic.Application.*</c>, <c>Runic.Desktop*</c> or <c>Runic.Platform.*</c> package or project. A
-    /// project that references only Runic Translations packages is not one.
+    /// references a <c>Runic.Application.*</c>, <c>Runic.Desktop*</c> or <c>Runic.Platform.*</c> package or project, of
+    /// either name family. A project that references only Runic Translations packages is not one.
     /// </summary>
-    public static bool IsRunicSdkProject(string projectText)
-        => Regex.IsMatch(projectText, @"<RunicApplicationFrontendWindowProject>\s*true\s*<", RegexOptions.IgnoreCase)
-        || Regex.IsMatch(projectText, @"<(?:PackageReference|ProjectReference)\b[^>]*\bInclude\s*=\s*""[^""]*\bRunic\.(?:Application|Desktop|Platform)\b[^""]*""", RegexOptions.IgnoreCase);
+    public static bool IsRunicSdkProject(string projectText) => RunicSdkProjects.IsSdkProject(projectText);
 
     /// <summary>
     /// A tool manifest that declares the Translations tool: <c>dotnet-runic-translations</c> or, after the rename,

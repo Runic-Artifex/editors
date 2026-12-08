@@ -53,6 +53,28 @@ public class WindowProjectTests
         Check.True(!RunicSdkProjects.IsWindowProject(File.ReadAllText(Path.Combine(Repository(), "fixtures", "sdk-library", "SharedUi", "SharedUi.csproj"))), "fixtures/sdk-library");
     }
 
+    // D079.13: DevKit recognises a project of either name family through 1.0.x. The former names are on a marked line,
+    // which the rename of 0.25 keeps (rename plan P11).
+    [Test]
+    [Arguments("Runic", "Runic")]  // rax-rename: keep
+    [Arguments("RunicArtifex", "Rax")]
+    public void Projects_of_either_name_family_are_sdk_projects_and_dev_targets(string family, string prefix)
+    {
+        Check.True(RunicSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" />"), "Application");
+        Check.True(RunicSdkProjects.IsSdkProject($"<ProjectReference Include=\"..\\{family}.Desktop\\{family}.Desktop.csproj\" />"), "Desktop project");
+        Check.True(RunicSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Platform.Linux\" Version=\"0.25.0\" />"), "Platform");
+        Check.True(!RunicSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Translations\" Version=\"0.17.0\" />"), "Translations only");
+        Check.True(RunicWorkspace.IsRunicSdkProject($"<PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" />"), "the probe's rule");
+        Check.True(RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><{prefix}ApplicationFrontendWindowProject>true</{prefix}ApplicationFrontendWindowProject></PropertyGroup></Project>"), "Window project property");
+        Check.True(RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk.Web\"><ItemGroup><PackageReference Include=\"{family}.Desktop.Kestrel\" Version=\"0.25.0\" /></ItemGroup></Project>"), "the Web SDK");
+        Check.True(!RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><{prefix}ApplicationFrontendClientLibrary>true</{prefix}ApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" /></ItemGroup></Project>"), "client library");
+        Check.True(!RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"{family}.Application.Testing\" Version=\"0.25.0\" /></ItemGroup></Project>"), "test project");
+    }
+
+    [Test]
+    public void Neither_family_starts_with_Rax()
+        => Check.True(!RunicSdkProjects.IsSdkProject("""<PackageReference Include="Rax.Application.Views" Version="0.25.0" />"""), "Rax.");
+
     [Test]
     public void A_solution_lists_every_project_but_dev_targets_only_its_Window_project()
     {
