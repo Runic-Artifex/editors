@@ -27,7 +27,7 @@ import { ideVersions, releaseVersion, vsixMetadata } from "./ide-versions.mjs";
 import { PUBLISH_MANIFEST, VSIXPUBLISHER, checkStoreRules } from "./store-rules.mjs";
 
 export const root = fileURLToPath(new URL("../..", import.meta.url));
-export const REPOSITORY = "Runic-Artifex/runic-editors";
+export const REPOSITORY = "Runic-Artifex/editors";
 export const CI_WORKFLOW = ".github/workflows/ci.yml";
 // The workflow whose publish job attests the release files; it runs only from main.
 export const RELEASE_WORKFLOW = ".github/workflows/release.yml";

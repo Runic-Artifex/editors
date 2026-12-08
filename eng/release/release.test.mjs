@@ -752,14 +752,16 @@ test("store-verify waits until each store lists the release's bytes with the rig
 test("the listing files agree with the store identities and the store limits", () => {
   const read = path => readFileSync(new URL(`../../${path}`, import.meta.url));
   const publish = JSON.parse(read(PUBLISH_MANIFEST));
+  // The listings keep the repository's name from before the rename until the rename commits (rename plan §6.5, R1).
+  const listed = "https://github.com/Runic-Artifex/runic-editors";
   expect(`${publish.publisher}.${publish.identity.internalName}`).toBe(MARKETPLACE.visualStudio.itemName);
   expect(publish).toMatchObject({ publisher: MARKETPLACE.publisher, overview: "overview.md", qna: false, priceCategory: "free", private: false,
-    repo: `https://github.com/${REPOSITORY}` });
+    repo: listed });
   expect(publish.categories.length).toBeGreaterThanOrEqual(1);
   expect(publish.categories.length).toBeLessThanOrEqual(3);
   expect(markdownProblems(read("visualstudio/overview.md").toString(), "overview.md")).toEqual([]);
   const vscode = JSON.parse(read("vscode/package.json"));
-  expect(vscode).toMatchObject({ icon: "media/icon.png", qna: false, bugs: { url: `https://github.com/${REPOSITORY}/issues` }, preview: false });
+  expect(vscode).toMatchObject({ icon: "media/icon.png", qna: false, bugs: { url: `${listed}/issues` }, preview: false });
   expect(vscode.keywords.length).toBeLessThanOrEqual(MAX_KEYWORDS);
   expect(vscode.devDependencies["@vscode/vsce"]).toBe("4.1.1");
   expect(vscode.devDependencies.ovsx).toBeUndefined();
@@ -778,8 +780,8 @@ test("the listing files agree with the store identities and the store limits", (
 });
 
 test("the listing checks reject SVG images, plain http, missing icons and too many keywords", () => {
-  expect(listingBaseUrls("0.22.0")).toEqual({ content: "https://github.com/Runic-Artifex/runic-editors/blob/v0.22.0/vscode",
-    images: "https://raw.githubusercontent.com/Runic-Artifex/runic-editors/v0.22.0/vscode" });
+  expect(listingBaseUrls("0.22.0")).toEqual({ content: "https://github.com/Runic-Artifex/editors/blob/v0.22.0/vscode",
+    images: "https://raw.githubusercontent.com/Runic-Artifex/editors/v0.22.0/vscode" });
   expect(markdownProblems("![a](https://x/a.png) [b](https://x) [c](#c)", "R")).toEqual([]);
   expect(markdownProblems('![a](media/a.svg) <img src="https://x/b.SVG?raw=1"> [c](http://x)', "R")).toEqual([
     "R shows the SVG image media/a.svg", "R shows the SVG image https://x/b.SVG?raw=1", "R links to http://x over plain http"]);
