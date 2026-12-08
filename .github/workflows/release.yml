@@ -40,7 +40,7 @@ jobs:
   # them against its SHA256SUMS and attestations. A dry run ends here; this job never holds OIDC, attestation-write or
   # repository-write permissions.
   candidate:
-    if: github.repository == 'Runic-Artifex/runic-editors' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Runic-Artifex/editors' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

@@ -8,8 +8,8 @@ export const MAX_KEYWORDS = 30;
 export const MIN_ICON_SIZE = 128;
 // Relative README links point at the release tag, not main, so the listing shows the text of the published version.
 export const listingBaseUrls = version => ({
-  content: `https://github.com/Runic-Artifex/runic-editors/blob/v${version}/vscode`,
-  images: `https://raw.githubusercontent.com/Runic-Artifex/runic-editors/v${version}/vscode`,
+  content: `https://github.com/Runic-Artifex/editors/blob/v${version}/vscode`,
+  images: `https://raw.githubusercontent.com/Runic-Artifex/editors/v${version}/vscode`,
 });
 
 // Width and height of a PNG, from its IHDR chunk; undefined for anything else.
