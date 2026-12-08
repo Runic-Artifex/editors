@@ -22,13 +22,21 @@ public static class DevOutput
     private static readonly Regex BeginsWithWindow = new(@"^\[dev\] (Evaluating|Window exited|Reloading)", RegexOptions.CultureInvariant);
     private static readonly Regex BeginsNoWindow = new(@"^\[dev\] Evaluating", RegexOptions.CultureInvariant);
     private static readonly Regex Ends = new(@"^\[dev\] Ready$", RegexOptions.CultureInvariant);
-    private static readonly Regex FrontendCleared = new(@"^\[vite\] \[runic\] Frontend errors cleared$", RegexOptions.CultureInvariant);
+    // dev's frontend lines of either name family (D079.13, VS Code's dev-problems.ts): the Vite plugin's tag and the code of
+    // a frontend error have a former spelling through 0.24 and a renamed one from 0.25. The rename of 0.25 keeps the former
+    // ones here (rename plan P11).
+    private const string FormerViteTag = "runic";  // rax-rename: keep
+    private const string ViteTag = "rax";
+    private static readonly Regex FrontendCleared = new($@"^\[vite\] \[(?:{FormerViteTag}|{ViteTag})\] Frontend errors cleared$", RegexOptions.CultureInvariant);
 
     /// <summary>
     /// The code of a frontend (Vite) error that <c>dev</c> prints as an MSBuild-form line after its <c>[vite] </c> label
-    /// (runic-sdk 0.23, runic-sdk#1212): <c>[vite] /…/Frontend/src/App.tsx(29,50): error RUNICP008: [vite:oxc] …</c>.
+    /// (runic-sdk 0.23, runic-sdk#1212): <c>[vite] /…/Frontend/src/App.tsx(29,50): error RUNICP008: [vite:oxc] …</c>, the
+    /// former code; <see cref="FrontendErrorCode"/> is the renamed one.
     /// </summary>
-    public const string FrontendErrorCode = "RUNICP008";
+    public const string FormerFrontendErrorCode = "RUNICP008";  // rax-rename: keep
+    /// <summary>The code of a frontend (Vite) error from 0.25; <see cref="FormerFrontendErrorCode"/> is the former one.</summary>
+    public const string FrontendErrorCode = "RAXVITE008";
     // CSI sequences (colours, cursor) and OSC sequences (hyperlinks, titles), ended by BEL or ST.
     private static readonly Regex Escape = new(@"\x1B\[[0-9;?]*[ -/]*[@-~]|\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)", RegexOptions.CultureInvariant);
     /// <summary>
@@ -81,13 +89,15 @@ public static class DevOutput
     public static bool IsReady(string line) => Ends.IsMatch(Plain(line).TrimEnd());
 
     /// <summary>
-    /// <c>[vite] [runic] Frontend errors cleared</c>: each module that failed compiles again, so the
-    /// <see cref="FrontendErrorCode"/> rows go (runic-sdk 0.23).
+    /// <c>[vite] [runic] Frontend errors cleared</c>, or its 0.25 spelling: each module that failed compiles again, so the
+    /// frontend error rows (<see cref="IsFrontendError"/>) go (runic-sdk 0.23).
     /// </summary>
     public static bool IsFrontendErrorsCleared(string line) => FrontendCleared.IsMatch(Plain(line).TrimEnd());
 
     /// <summary>Whether the entry is a frontend (Vite) error, which only <see cref="IsFrontendErrorsCleared"/> or a new cycle removes.</summary>
-    public static bool IsFrontendError(RunicErrorEntry entry) => string.Equals(entry.Code, FrontendErrorCode, StringComparison.OrdinalIgnoreCase);
+    public static bool IsFrontendError(RunicErrorEntry entry)
+        => string.Equals(entry.Code, FrontendErrorCode, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(entry.Code, FormerFrontendErrorCode, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>

@@ -18,14 +18,28 @@ const skipped = new Set(["bin", "obj", "node_modules", "artifacts", "dist", "www
 /** How deep below the folder projects are searched; a solution's projects sit one or two levels down. */
 export const searchDepth = 4;
 
+// A project of either name family is a Runic SDK project through 1.0.x (D079.13): the former package and property names
+// of 0.24 and the renamed ones of 0.25. The rename of 0.25 keeps the former names here (rename plan P11).
+const formerPackageFamily = "Runic";  // rax-rename: keep
+const packageFamily = "RunicArtifex";
+const formerPropertyPrefix = "Runic";  // rax-rename: keep
+const propertyPrefix = "Rax";
+/** The start of a package or project name of either family, as a regular expression. */
+const sdkPackage = `(?:${formerPackageFamily}|${packageFamily})\\.`;
+/** A Runic SDK project property of either family, as a regular expression. */
+const sdkProperty = (name: string) => `(?:${formerPropertyPrefix}|${propertyPrefix})${name}`;
+const windowProjectPattern = new RegExp(`<${sdkProperty("ApplicationFrontendWindowProject")}>\\s*true\\s*<`, "i");
+const clientLibraryPattern = new RegExp(`<${sdkProperty("ApplicationFrontendClientLibrary")}>\\s*true\\s*<`, "i");
+const sdkReferencePattern = new RegExp(`<(?:PackageReference|ProjectReference)\\b[^>]*\\bInclude\\s*=\\s*"[^"]*\\b${sdkPackage}(?:Application|Desktop|Platform)\\b[^"]*"`, "i");
+const testReferencePattern = new RegExp(`<(?:PackageReference|ProjectReference)\\b[^>]*\\bInclude\\s*=\\s*"[^"]*\\b(?:Microsoft\\.NET\\.Test\\.Sdk|TUnit|xunit(?:\\.v3)?|NUnit|MSTest(?:\\.Sdk)?|${sdkPackage}Application\\.Testing)\\b[^"]*"`, "i");
+
 /**
  * True for a project file of the Runic SDK: a Window project (`RunicApplicationFrontendWindowProject`), or one that
- * references a `Runic.Application.*`, `Runic.Desktop*` or `Runic.Platform.*` package or project. A project that references
- * only Runic Translations packages (`Runic.Translations*`) is not one.
+ * references a `Runic.Application.*`, `Runic.Desktop*` or `Runic.Platform.*` package or project, of either name family.
+ * A project that references only Runic Translations packages (`Runic.Translations*`) is not one.
  */
 export function isRunicSdkProject(projectText: string): boolean {
-  if (/<RunicApplicationFrontendWindowProject>\s*true\s*</i.test(projectText)) return true;
-  return /<(?:PackageReference|ProjectReference)\b[^>]*\bInclude\s*=\s*"[^"]*\bRunic\.(?:Application|Desktop|Platform)\b[^"]*"/i.test(projectText);
+  return windowProjectPattern.test(projectText) || sdkReferencePattern.test(projectText);
 }
 
 /**
@@ -38,9 +52,9 @@ export function isRunicSdkProject(projectText: string): boolean {
  */
 export function isWindowProject(projectText: string): boolean {
   if (!isRunicSdkProject(projectText)) return false;
-  if (/<RunicApplicationFrontendWindowProject>\s*true\s*</i.test(projectText)) return true;
-  if (/<RunicApplicationFrontendClientLibrary>\s*true\s*</i.test(projectText) || /<IsTestProject>\s*true\s*</i.test(projectText)) return false;
-  if (/<(?:PackageReference|ProjectReference)\b[^>]*\bInclude\s*=\s*"[^"]*\b(?:Microsoft\.NET\.Test\.Sdk|TUnit|xunit(?:\.v3)?|NUnit|MSTest(?:\.Sdk)?|Runic\.Application\.Testing)\b[^"]*"/i.test(projectText)) return false;
+  if (windowProjectPattern.test(projectText)) return true;
+  if (clientLibraryPattern.test(projectText) || /<IsTestProject>\s*true\s*</i.test(projectText)) return false;
+  if (testReferencePattern.test(projectText)) return false;
   const outputs = [...projectText.matchAll(/<OutputType(?:\s[^>]*)?>\s*([A-Za-z]+)\s*</gi)].map(match => match[1].toLowerCase());
   if (outputs.length) return outputs.some(output => output === "exe" || output === "winexe");
   return /<Project\b[^>]*\bSdk\s*=\s*"Microsoft\.NET\.Sdk\.(?:Web|Worker)\b/i.test(projectText);

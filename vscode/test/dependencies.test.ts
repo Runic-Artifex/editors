@@ -44,6 +44,17 @@ test("only Window projects are dev targets: a client library, a plain library an
   expect(isWindowProject(`<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="Runic.Translations" Version="0.15.1" /></ItemGroup></Project>`)).toBe(false);
 });
 
+test("D079.13: Window projects, client libraries and test projects of either name family", () => {
+  // The former names are on a marked line, which the rename of 0.25 keeps (rename plan P11).
+  const families = [{ family: "Runic", prefix: "Runic" }, { family: "RunicArtifex", prefix: "Rax" }];  // rax-rename: keep
+  for (const { family, prefix } of families) {
+    expect(isWindowProject(`<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><${prefix}ApplicationFrontendWindowProject>true</${prefix}ApplicationFrontendWindowProject></PropertyGroup></Project>`)).toBe(true);
+    expect(isWindowProject(`<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><PackageReference Include="${family}.Desktop.Kestrel" Version="0.25.0" /></ItemGroup></Project>`)).toBe(true);
+    expect(isWindowProject(`<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><${prefix}ApplicationFrontendClientLibrary>true</${prefix}ApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include="${family}.Application.Views" Version="0.25.0" /></ItemGroup></Project>`)).toBe(false);
+    expect(isWindowProject(`<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="${family}.Application.Testing" Version="0.25.0" /></ItemGroup></Project>`)).toBe(false);
+  }
+});
+
 test("workspace detection lists a library + app solution's projects and only the app as a Window project", () => {
   const root = temporary("window");
   try {

@@ -11,18 +11,29 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// </summary>
 public static class RunicSdkProjects
 {
-    private static readonly Regex WindowProject = new(@"<RunicApplicationFrontendWindowProject>\s*true\s*<", RegexOptions.IgnoreCase);
-    private static readonly Regex SdkReference = new(@"<(?:PackageReference|ProjectReference)\b[^>]*\bInclude\s*=\s*""[^""]*\bRunic\.(?:Application|Desktop|Platform)\b[^""]*""", RegexOptions.IgnoreCase);
-    private static readonly Regex NotWindow = new(@"<(?:RunicApplicationFrontendClientLibrary|IsTestProject)>\s*true\s*<", RegexOptions.IgnoreCase);
-    private static readonly Regex TestReference = new(@"<(?:PackageReference|ProjectReference)\b[^>]*\bInclude\s*=\s*""[^""]*\b(?:Microsoft\.NET\.Test\.Sdk|TUnit|xunit(?:\.v3)?|NUnit|MSTest(?:\.Sdk)?|Runic\.Application\.Testing)\b[^""]*""", RegexOptions.IgnoreCase);
+    // A project of either name family is a Runic SDK project through 1.0.x (D079.13, VS Code's workspace.ts): the former
+    // package and property names of 0.24 and the renamed ones of 0.25. The rename of 0.25 keeps the former names here
+    // (rename plan P11).
+    internal const string FormerPackageFamily = "Runic";  // rax-rename: keep
+    internal const string PackageFamily = "RunicArtifex";
+    internal const string FormerPropertyPrefix = "Runic";  // rax-rename: keep
+    internal const string PropertyPrefix = "Rax";
+    // The start of a package or project name, and the prefix of a property, of either family, as regular expressions.
+    private const string SdkPackage = $@"(?:{FormerPackageFamily}|{PackageFamily})\.";
+    private const string SdkProperty = $"(?:{FormerPropertyPrefix}|{PropertyPrefix})";
+
+    private static readonly Regex WindowProject = new($@"<{SdkProperty}ApplicationFrontendWindowProject>\s*true\s*<", RegexOptions.IgnoreCase);
+    private static readonly Regex SdkReference = new($@"<(?:PackageReference|ProjectReference)\b[^>]*\bInclude\s*=\s*""[^""]*\b{SdkPackage}(?:Application|Desktop|Platform)\b[^""]*""", RegexOptions.IgnoreCase);
+    private static readonly Regex NotWindow = new($@"<(?:{SdkProperty}ApplicationFrontendClientLibrary|IsTestProject)>\s*true\s*<", RegexOptions.IgnoreCase);
+    private static readonly Regex TestReference = new($@"<(?:PackageReference|ProjectReference)\b[^>]*\bInclude\s*=\s*""[^""]*\b(?:Microsoft\.NET\.Test\.Sdk|TUnit|xunit(?:\.v3)?|NUnit|MSTest(?:\.Sdk)?|{SdkPackage}Application\.Testing)\b[^""]*""", RegexOptions.IgnoreCase);
     private static readonly Regex OutputType = new(@"<OutputType(?:\s[^>]*)?>\s*([A-Za-z]+)\s*<", RegexOptions.IgnoreCase);
     private static readonly Regex WebOrWorkerSdk = new(@"<Project\b[^>]*\bSdk\s*=\s*""Microsoft\.NET\.Sdk\.(?:Web|Worker)\b", RegexOptions.IgnoreCase);
     private static readonly Regex ToolVersionPattern = new(@"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$");
 
     /// <summary>
     /// True for a project file of the Runic SDK: a Window project (<c>RunicApplicationFrontendWindowProject</c>), or one
-    /// that references a <c>Runic.Application.*</c>, <c>Runic.Desktop*</c> or <c>Runic.Platform.*</c> package or project. A
-    /// project that references only Runic Translations packages is not one.
+    /// that references a <c>Runic.Application.*</c>, <c>Runic.Desktop*</c> or <c>Runic.Platform.*</c> package or project, of
+    /// either name family. A project that references only Runic Translations packages is not one.
     /// </summary>
     public static bool IsSdkProject(string projectText) => WindowProject.IsMatch(projectText) || SdkReference.IsMatch(projectText);
 
