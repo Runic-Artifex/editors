@@ -15,7 +15,7 @@ import { migrateArguments, migrationOffer, migrationProbeDirectory, migrationSum
 import { doctorArguments, doctorSummary, orderedChecks, parseDoctor } from "../src/doctor.js";
 import { codeValue, diagnosticHelpUri, isRaxCode } from "../src/diagnostics.js";
 import { formerSettingsInUse, settingValue, type SettingInspection } from "../src/identity.js";
-import { parseRunProperties, splitArguments, templateWindowConfiguration, windowLaunchConfiguration } from "../src/window-debug.js";
+import { parseRunProperties, splitArguments, taskLabelsOf, templateWindowConfiguration, windowLaunchConfiguration } from "../src/window-debug.js";
 
 const temporary = (prefix: string) => mkdtempSync(join(tmpdir(), `rax-vscode-${prefix}-`));
 const session = (overrides: Partial<DevSession> = {}): DevSession => ({
@@ -480,6 +480,9 @@ test("the Window launch configuration runs what dotnet run starts, with the sess
 test("the template's F5 configuration is found by its preLaunchTask, else by its name", () => {
   expect(templateWindowConfiguration([{ name: "Attach", request: "attach", preLaunchTask: "rax: dev" }, { name: "Window", type: "coreclr", request: "launch", preLaunchTask: "rax: window" }])).toBe("Window");
   expect(templateWindowConfiguration([{ name: "My Window", request: "launch", preLaunchTask: "rax: window" }])).toBe("My Window");
+  expect(templateWindowConfiguration([{ name: "Old Window", request: "launch", preLaunchTask: "runic: window" }])).toBe("Old Window");  // rax-rename: keep
+  expect(taskLabelsOf("rax: dev --no-window")).toEqual(["rax: dev --no-window", "runic: dev --no-window"]);  // rax-rename: keep
+  expect(taskLabelsOf("build")).toEqual(["build"]);
   expect(templateWindowConfiguration([{ name: "Window", request: "launch" }])).toBe("Window");
   expect(templateWindowConfiguration([{ name: "Other" }])).toBeUndefined();
   expect(templateWindowConfiguration(undefined)).toBeUndefined();
