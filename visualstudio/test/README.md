@@ -44,7 +44,7 @@ The first start of a new experimental instance shows Visual Studio's first-run d
 ## What it checks
 
 `native-host.ps1` copies `fixtures/ramf2` and `fixtures/sdk-app` to a temporary folder, writes a tool manifest with
-this repository's `RunicArtifex.Translations.Tool` and `RunicArtifex.Tool` (`-RaxToolVersion`, default 0.21.0), restores
+this repository's `RunicArtifex.Translations.Tool` and `RunicArtifex.Tool` (`-RaxToolVersion`, default 0.25.0; a version before 0.25.0 pins the former tool), restores
 them and the SDK project, and puts the project into a solution with a minimal SDK project around `fixtures/ramf2`
 (so its files are project items). Then, in Visual Studio:
 
