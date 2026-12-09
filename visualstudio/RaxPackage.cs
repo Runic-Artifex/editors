@@ -23,8 +23,8 @@ namespace RunicArtifex.DevKit.VisualStudio;
 // project, a Runic Translations build, an MF2 editor), or the workspace context that Activation/RaxWorkspaceProbe
 // sets from the solution's files. The language client (MEF) still starts on the ramf2 content type by itself.
 [ProvideUIContextRule(RaxActivation.RuleContext, RaxActivation.RuleName, RaxActivation.RuleExpression,
-    new[] { RaxActivation.SdkProjectTerm, RaxActivation.TranslationsBuildTerm, RaxActivation.MessageEditorTerm },
-    new[] { RaxActivation.SdkProjectValue, RaxActivation.TranslationsBuildValue, RaxActivation.MessageEditorValue })]
+    new[] { RaxActivation.SdkProjectTerm, RaxActivation.FormerSdkProjectTerm, RaxActivation.TranslationsBuildTerm, RaxActivation.FormerTranslationsBuildTerm, RaxActivation.MessageEditorTerm },
+    new[] { RaxActivation.SdkProjectValue, RaxActivation.FormerSdkProjectValue, RaxActivation.TranslationsBuildValue, RaxActivation.FormerTranslationsBuildValue, RaxActivation.MessageEditorValue })]
 [ProvideAutoLoad(RaxActivation.RuleContext, PackageAutoLoadFlags.BackgroundLoad)]
 [ProvideAutoLoad(RaxActivation.WorkspaceContext, PackageAutoLoadFlags.BackgroundLoad)]
 [ProvideToolWindow(typeof(RaxToolWindow), Style = VsDockStyle.Tabbed, Window = ToolWindowGuids80.SolutionExplorer)]

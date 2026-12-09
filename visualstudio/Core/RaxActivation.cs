@@ -24,12 +24,18 @@ public static class RaxActivation
     /// <summary>The rule-based UI context; <see cref="RuleExpression"/> over <see cref="RuleTerms"/>.</summary>
     public const string RuleContext = "a3c1e0d8-6f43-4c5e-9b1d-2e7f4a8c9d10";
     public const string RuleName = "Runic DevKit: Runic solution or message editor";
-    public const string RuleExpression = SdkProjectTerm + " | " + TranslationsBuildTerm + " | " + MessageEditorTerm;
+    public const string RuleExpression = SdkProjectTerm + " | " + FormerSdkProjectTerm + " | " + TranslationsBuildTerm + " | " + FormerTranslationsBuildTerm + " | " + MessageEditorTerm;
     public const string SdkProjectTerm = "SdkProject";
     public const string SdkProjectValue = "SolutionHasProjectCapability:" + SdkCapability;
+    /// <summary>A project of SDK 0.24 (the former capability), through 1.0.x (D079.13, D093.5).</summary>
+    public const string FormerSdkProjectTerm = "FormerSdkProject";
+    public const string FormerSdkProjectValue = "SolutionHasProjectCapability:" + FormerSdkCapability;
     public const string TranslationsBuildTerm = "TranslationsBuild";
     /// <summary>RunicArtifex.Translations.Build.props sets this property in every project that uses the Translations build.</summary>
     public const string TranslationsBuildValue = "SolutionHasProjectBuildProperty:RaxTranslationsToolCommand=.";
+    /// <summary>The Translations build props of 0.16 set the former property, through 1.0.x.</summary>
+    public const string FormerTranslationsBuildTerm = "FormerTranslationsBuild";
+    public const string FormerTranslationsBuildValue = "SolutionHasProjectBuildProperty:RunicTranslationsToolCommand=.";  // rax-rename: keep
     public const string MessageEditorTerm = "MessageEditor";
     public const string MessageEditorValue = "ActiveEditorContentType:" + MessageContentType;
 
@@ -40,6 +46,7 @@ public static class RaxActivation
     public const string ProbePackage = "c8f4a2e6-3b71-4d95-8e0c-9a1b5d7f2c63";
 
     public const string SdkCapability = "RaxApplication";
+    public const string FormerSdkCapability = "RunicApplication";  // rax-rename: keep
 
     /// <summary>
     /// Whether the Runic SDK commands (Tools → Runic, the tool window's toolbar, the Error List's Run Doctor) and the

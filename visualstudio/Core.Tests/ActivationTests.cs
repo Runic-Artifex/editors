@@ -148,9 +148,11 @@ public class ActivationTests
     [Test]
     public void The_rule_context_names_every_term_and_loads_on_the_capability_build_property_and_content_type()
     {
-        Check.Equal("SdkProject | TranslationsBuild | MessageEditor", RaxActivation.RuleExpression);
+        Check.Equal("SdkProject | FormerSdkProject | TranslationsBuild | FormerTranslationsBuild | MessageEditor", RaxActivation.RuleExpression);
         Check.Equal("SolutionHasProjectCapability:RaxApplication", RaxActivation.SdkProjectValue);
         Check.Equal("SolutionHasProjectBuildProperty:RaxTranslationsToolCommand=.", RaxActivation.TranslationsBuildValue);
+        Check.Equal("SolutionHasProjectCapability:RunicApplication", RaxActivation.FormerSdkProjectValue);  // rax-rename: keep
+        Check.Equal("SolutionHasProjectBuildProperty:RunicTranslationsToolCommand=.", RaxActivation.FormerTranslationsBuildValue);  // rax-rename: keep
         Check.Equal("ActiveEditorContentType:ramf2", RaxActivation.MessageEditorValue);
         // The language client's content type is the one the rule watches.
         string client = File.ReadAllText(Path.Combine(Paths.Extension, "LanguageClient.cs"));
@@ -166,7 +168,7 @@ public class ActivationTests
         string package = File.ReadAllText(Path.Combine(Paths.Extension, "RaxPackage.cs"));
         Check.True(!package.Contains("UICONTEXT."), "RaxPackage no longer autoloads on a VS context such as SolutionExists");
         Check.True(package.Contains("[ProvideUIContextRule(RaxActivation.RuleContext, RaxActivation.RuleName, RaxActivation.RuleExpression,"), "registers the rule");
-        foreach (string term in new[] { "SdkProject", "TranslationsBuild", "MessageEditor" })
+        foreach (string term in new[] { "SdkProject", "FormerSdkProject", "TranslationsBuild", "FormerTranslationsBuild", "MessageEditor" })
             Check.True(package.Contains($"RaxActivation.{term}Term") && package.Contains($"RaxActivation.{term}Value"), term);
         Check.True(package.Contains("[ProvideAutoLoad(RaxActivation.RuleContext, PackageAutoLoadFlags.BackgroundLoad)]"), "rule autoload");
         Check.True(package.Contains("[ProvideAutoLoad(RaxActivation.WorkspaceContext, PackageAutoLoadFlags.BackgroundLoad)]"), "workspace autoload");
