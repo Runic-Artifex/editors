@@ -5,6 +5,9 @@ export interface DoctorReport {
   summary: { passed: number; warnings: number; failed: number }; checks: DoctorCheck[]; hosts?: string[];
 }
 export const doctorPayloadType = "rax.application.tool.doctor/1";
+/** The payload type of a 0.24 tool's doctor, through 1.0.x (D079.13). */
+export const formerDoctorPayloadType = "runic.application.tool.doctor/1";  // rax-rename: keep
+const isDoctorPayload = (type: string | undefined) => type === doctorPayloadType || type === formerDoctorPayloadType;
 
 /** `--fail-on never` reports every completed inspection as a successful envelope, so the checks are always in `payload`. */
 export function doctorArguments(project: string, verb = "rax"): string[] {
@@ -25,7 +28,7 @@ export function parseDoctor(stdout: string): DoctorReport {
   let envelope: Envelope;
   try { envelope = JSON.parse(stdout) as Envelope; }
   catch { throw new Error(`dotnet rax doctor did not write a JSON envelope: ${stdout.trim().split("\n").at(-1) ?? ""}`); }
-  const report = envelope.payloadType === doctorPayloadType ? envelope.payload : envelope.fault?.data?.type === doctorPayloadType ? envelope.fault.data.payload : undefined;
+  const report = isDoctorPayload(envelope.payloadType) ? envelope.payload : isDoctorPayload(envelope.fault?.data?.type) ? envelope.fault?.data?.payload : undefined;
   if (report && typeof report === "object" && Array.isArray((report as DoctorReport).checks)) return report as DoctorReport;
   const fault = envelope.fault;
   throw new Error(fault ? `${fault.code ? `${fault.code}: ` : ""}${fault.message ?? "dotnet rax doctor failed."}` : "dotnet rax doctor returned no report.");

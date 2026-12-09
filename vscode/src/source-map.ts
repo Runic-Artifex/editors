@@ -13,8 +13,11 @@ export type SourceMemberKind = "state" | "setter" | "command" | "commandState" |
 export interface SourceMember { id: string; viewModel: string; member: string; kind: SourceMemberKind | string; symbol?: string; property?: string; location?: SourceLocation }
 export interface SourceMap { format: string; viewModels: SourceViewModel[]; members: SourceMember[] }
 
-/** The accepted format IDs: the current one, then the 0.20 one. */
-export const sourceMapFormats: readonly string[] = ["rax.views.bridge-sources/1", "rax-bridge-sources/1"];
+/** The accepted format IDs: the current one, then the former ones of 0.21-0.24 and 0.20 (D079.13, through 1.0.x). */
+const formerSourceMapFormats = ["runic.views.bridge-sources/1", "runic-bridge-sources/1"];  // rax-rename: keep
+export const sourceMapFormats: readonly string[] = ["rax.views.bridge-sources/1", ...formerSourceMapFormats];
+/** The folder under `obj/<Configuration>/<TargetFramework>/`: the current one, or the former one before 0.25. */
+export const sourceMapFolders: readonly string[] = ["rax-bridge", "runic-bridge"];  // rax-rename: keep
 
 export function parseSourceMap(text: string): SourceMap {
   const map = JSON.parse(text) as Partial<SourceMap>;
@@ -35,7 +38,7 @@ export function newestSourceMap(project: string): string | undefined {
   };
   const directories = (path: string) => { try { return readdirSync(path, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => join(path, entry.name)); } catch { return []; } };
   for (const configuration of directories(obj))
-    for (const framework of directories(configuration)) consider(join(framework, "rax-bridge", "sources.json"));
+    for (const framework of directories(configuration)) for (const folder of sourceMapFolders) consider(join(framework, folder, "sources.json"));
   return newest?.path;
 }
 

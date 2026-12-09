@@ -62,6 +62,8 @@ public sealed class TranslationsProjectState
 public static class TranslationStatus
 {
     public const string PayloadType = "rax.translations.status/1";
+    /// <summary>The payload type of Translations 0.16 (a 0.24 project), through 1.0.x (D079.13).</summary>
+    public const string FormerPayloadType = "runic.translations.status/1";  // rax-rename: keep
     public const string NoProject = "This solution has no Runic Translations project (rax.json).";
     public const string Welcome = "No translation status yet. Restore the project's rax-translations tool (dotnet tool restore).";
     public const string Unavailable = "Status unavailable until the catalog compiles and the rax-translations tool is restored";
@@ -73,7 +75,7 @@ public static class TranslationStatus
         try { envelope = Json.Object(Json.Parse(stdout)); }
         catch (FormatException) { envelope = null; }
         var payload = Json.Object(Json.Get(envelope, "payload"));
-        if (envelope == null || Json.String(envelope, "payloadType") != PayloadType || payload == null)
+        if (envelope == null || Json.String(envelope, "payloadType") is not (PayloadType or FormerPayloadType) || payload == null)
             throw new InvalidOperationException(Json.String(Json.Object(Json.Get(envelope, "fault")), "message") ?? "rax-translations status returned no status report.");
         if (Json.Array(Json.Get(payload, "projects")) is not { } projects) throw new InvalidOperationException("rax-translations status returned an invalid status report.");
         return new StatusResult

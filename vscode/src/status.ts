@@ -31,7 +31,8 @@ export interface StatusResult { projects: StatusProject[]; belowThreshold: boole
  */
 export function parseStatus(stdout: string): StatusResult {
   const envelope = JSON.parse(stdout) as { payloadType?: string; payload?: unknown; success?: boolean; fault?: { message?: string } | null };
-  if (envelope.payloadType !== "rax.translations.status/1" || typeof envelope.payload !== "object" || envelope.payload === null)
+  // Translations 0.16 (a 0.24 project) writes the former payload type, through 1.0.x (D079.13).
+  if ((envelope.payloadType !== "rax.translations.status/1" && envelope.payloadType !== "runic.translations.status/1") || typeof envelope.payload !== "object" || envelope.payload === null)  // rax-rename: keep
     throw new Error(envelope.fault?.message ?? "rax-translations status returned no status report.");
   const result = envelope.payload as StatusResult;
   if (!Array.isArray(result.projects)) throw new Error("rax-translations status returned an invalid status report.");
