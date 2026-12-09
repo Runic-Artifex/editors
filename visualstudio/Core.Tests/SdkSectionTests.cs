@@ -40,7 +40,8 @@ public class SdkSectionTests
     {
         string text = Fixture("source-map.json");
         Check.Equal("rax.views.bridge-sources/1", SourceMap.Parse(text).Format);
-        Check.Equal("rax-bridge-sources/1", SourceMap.Parse(text.Replace("rax.views.bridge-sources/1", "rax-bridge-sources/1")).Format);
+        Check.Equal("runic-bridge-sources/1", SourceMap.Parse(text.Replace("rax.views.bridge-sources/1", "runic-bridge-sources/1")).Format);  // rax-rename: keep
+        Check.Equal("runic.views.bridge-sources/1", SourceMap.Parse(text.Replace("rax.views.bridge-sources/1", "runic.views.bridge-sources/1")).Format);  // rax-rename: keep
         foreach (string format in new[] { "rax.views.bridge-sources/2", "rax-bridge-sources/2" })
         {
             var error = Throws<FormatException>(() => SourceMap.Parse(text.Replace("rax.views.bridge-sources/1", format)));

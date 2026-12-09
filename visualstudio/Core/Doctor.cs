@@ -67,6 +67,8 @@ public sealed class RaxErrorEntry
 public static class Doctor
 {
     public const string PayloadType = "rax.application.tool.doctor/1";
+    /// <summary>The payload type of a 0.24 tool's doctor, through 1.0.x (D079.13).</summary>
+    public const string FormerPayloadType = "runic.application.tool.doctor/1";  // rax-rename: keep
     /// <summary>VS Code's diagnostic source for doctor problems.</summary>
     public const string Source = "rax doctor";
 
@@ -95,8 +97,9 @@ public static class Doctor
         }
         var fault = Json.Object(Json.Get(envelope, "fault"));
         var data = Json.Object(Json.Get(fault, "data"));
-        var report = Json.String(envelope, "payloadType") == PayloadType ? Json.Object(Json.Get(envelope, "payload"))
-            : Json.String(data, "type") == PayloadType ? Json.Object(Json.Get(data, "payload")) : null;
+        static bool IsDoctor(string? type) => type == PayloadType || type == FormerPayloadType;
+        var report = IsDoctor(Json.String(envelope, "payloadType")) ? Json.Object(Json.Get(envelope, "payload"))
+            : IsDoctor(Json.String(data, "type")) ? Json.Object(Json.Get(data, "payload")) : null;
         if (report != null && Json.Array(Json.Get(report, "checks")) is { } checks)
         {
             var summary = Json.Object(Json.Get(report, "summary"));

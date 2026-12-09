@@ -212,7 +212,7 @@ internal sealed class RaxSdkState
             {
                 watchers[directory] = new[]
                 {
-                    Watcher(directory, "sources.json", path => path.IndexOf("rax-bridge", StringComparison.OrdinalIgnoreCase) >= 0),
+                    Watcher(directory, "sources.json", path => SourceMap.Folders.Any(folder => path.IndexOf(folder, StringComparison.OrdinalIgnoreCase) >= 0)),
                     Watcher(directory, "frontend-graph.json", path => path.IndexOf("obj", StringComparison.OrdinalIgnoreCase) >= 0),
                 };
             }

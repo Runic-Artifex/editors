@@ -57,7 +57,10 @@ public sealed class SourceMember
 public sealed class SourceMap
 {
     /// <summary>The accepted format IDs: rax-sdk 0.21's, then the 0.20 one.</summary>
-    public static IReadOnlyList<string> Formats { get; } = new[] { "rax.views.bridge-sources/1", "rax-bridge-sources/1" };
+    /// <remarks>The former IDs of 0.21-0.24 and 0.20 are read through 1.0.x (D079.13).</remarks>
+    public static IReadOnlyList<string> Formats { get; } = new[] { "rax.views.bridge-sources/1", "runic.views.bridge-sources/1", "runic-bridge-sources/1" };  // rax-rename: keep
+    /// <summary>The folder under <c>obj/&lt;Configuration&gt;/&lt;TargetFramework&gt;/</c>: the current one, or the former one before 0.25.</summary>
+    public static IReadOnlyList<string> Folders { get; } = new[] { "rax-bridge", "runic-bridge" };  // rax-rename: keep
 
     private SourceMap(string format, IReadOnlyList<SourceViewModel> viewModels, IReadOnlyList<SourceMember> members)
     {
@@ -105,10 +108,12 @@ public sealed class SourceMap
         foreach (string configuration in Directories(obj))
             foreach (string framework in Directories(configuration))
             {
-                string candidate = Path.Combine(framework, "rax-bridge", "sources.json");
-                if (!File.Exists(candidate)) continue;
-                var time = File.GetLastWriteTimeUtc(candidate);
-                if (newest == null || time > newestTime) { newest = candidate; newestTime = time; }
+                foreach (string candidate in Folders.Select(folder => Path.Combine(framework, folder, "sources.json")))
+                {
+                    if (!File.Exists(candidate)) continue;
+                    var time = File.GetLastWriteTimeUtc(candidate);
+                    if (newest == null || time > newestTime) { newest = candidate; newestTime = time; }
+                }
             }
         return newest;
     }

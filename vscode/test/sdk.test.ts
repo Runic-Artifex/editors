@@ -354,7 +354,7 @@ test("the follower reads a session file that dev replaces atomically, and a real
 // ---- Development source map -----------------------------------------------------------------------------------------
 
 const sourceMap: SourceMap = {
-  format: "rax-bridge-sources/1",
+  format: "runic-bridge-sources/1",  // rax-rename: keep
   viewModels: [
     { id: "Demo.CounterViewModel", name: "Counter", route: "counter", contract: "Demo.CounterViewModel:EE06", pageKinds: ["counter"], symbol: "Demo.CounterViewModel", location: { file: "/src/Demo/CounterViewModel.cs", line: 6, column: 29 } },
     { id: "Demo.AboutViewModel", name: "About", symbol: "Demo.AboutViewModel" },
@@ -372,7 +372,8 @@ test("a source map with the current format ID is accepted", () => {
 });
 
 test("a source map with the 0.20 format ID is accepted", () => {
-  expect(parseSourceMap(JSON.stringify(sourceMap)).format).toBe("rax-bridge-sources/1");
+  expect(parseSourceMap(JSON.stringify(sourceMap)).format).toBe("runic-bridge-sources/1");  // rax-rename: keep
+  expect(parseSourceMap(JSON.stringify({ ...sourceMap, format: "runic.views.bridge-sources/1" })).format).toBe("runic.views.bridge-sources/1");  // rax-rename: keep
 });
 
 test("a source map with an unknown format version is rejected", () => {
