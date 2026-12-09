@@ -15,7 +15,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// Translations' build props, or an active <c>.mf2</c>/<c>.ramf2</c> editor (the language client's content type).</item>
 /// <item><see cref="WorkspaceContext"/>, which a small probe package sets after reading the solution's files with
 /// <see cref="RaxWorkspace.Detect"/>: Runic SDK projects of SDKs without the capability, and Translations
-/// workspaces without a C# project (a <c>rax.json</c>, or a tool manifest with <c>RunicArtifex.Translations.Tool</c> or,
+/// workspaces without a C# project (a <c>rax.json</c>, or a tool manifest with the former Translations tool ID (0.24) or,
 /// after the rename, <c>RunicArtifex.Translations.Tool</c>; <see cref="RaxTools"/>).</item>
 /// </list>
 /// </summary>
