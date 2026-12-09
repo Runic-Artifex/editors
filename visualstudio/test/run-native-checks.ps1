@@ -34,7 +34,7 @@ try {
     $reader.Dispose()
 }
 finally { $archive.Dispose() }
-if ($identity.Id -ne 'RunicArtifex.DevKit.VisualStudio') { throw "$Vsix is not Runic DevKit ($($identity.Id))." }
+if ($identity.Id -ne 'RunicArtifex.DevKit.VisualStudio') { throw "$Vsix is not DevKit ($($identity.Id))." }
 
 function Install([string[]]$arguments, [string]$what) {
     $log = "$ReceiptPath.vsixinstaller-$what.log"
@@ -75,7 +75,7 @@ try {
     if (!$done) { throw "Timed out after $TimeoutSeconds s waiting for $ReceiptPath." }
     $receipt = Get-Content $ReceiptPath -Raw | ConvertFrom-Json
     if ($receipt.sessionId -eq 0) { throw 'The receipt came from session 0, not the desktop session.' }
-    Write-Output "PASS Runic DevKit $($receipt.vsixVersion) native check: $($receipt.checks.Count) checks, receipt $ReceiptPath"
+    Write-Output "PASS DevKit $($receipt.vsixVersion) native check: $($receipt.checks.Count) checks, receipt $ReceiptPath"
 }
 finally {
     Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue

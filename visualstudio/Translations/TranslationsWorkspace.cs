@@ -68,7 +68,7 @@ internal static class TranslationsWorkspace
         if (projects.Count == 0) throw new InvalidOperationException("No rax.json project in the solution.");
         if (projects.Count == 1) return projects[0];
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-        var picked = ChoiceDialog.Pick("Choose the Runic translation project",
+        var picked = ChoiceDialog.Pick("Choose the Runic Artifex translation project",
             projects.Select(project => new Choice<string>(TranslationStatus.ProjectLabel(project, root), project, null, project)).ToList());
         return picked?.Value;
     }

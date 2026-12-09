@@ -384,7 +384,7 @@ public class DevSessionTests
         // With the Window, "Window exited" and "Reloading" start a cycle; without it, only "Evaluating" does.
         Check.True(problems.Add("[dev] Window exited: process 41377"), "window exited clears");
         Check.Equal(0, problems.Entries.Count);
-        Check.True(!problems.Add("[dev] Reloading the Runic Views Window application."), "nothing to clear");
+        Check.True(!problems.Add("[dev] Reloading the Runic Artifex Views Window application."), "nothing to clear");
 
         var noWindow = new DevProblems("/app/App.csproj", noWindow: true);
         foreach (string line in lines) noWindow.Add(line);
@@ -768,9 +768,9 @@ public class DevSessionTests
         string app = Path.Combine("C:", "src", "App", "App.csproj"), tests = Path.Combine("C:", "src", "Tests", "Tests.csproj");
         var sdk = new[] { app };
         Check.Equal(app, DevGuard.Target(new[] { app }, sdk, debuggerInDesignMode: true));
-        Check.Equal(app, DevGuard.Target(new[] { tests, app.ToUpperInvariant() }, sdk, debuggerInDesignMode: true), "the first Runic startup project, any case");
+        Check.Equal(app, DevGuard.Target(new[] { tests, app.ToUpperInvariant() }, sdk, debuggerInDesignMode: true), "the first Runic Artifex startup project, any case");
         Check.Equal<string?>(null, DevGuard.Target(new[] { app }, sdk, debuggerInDesignMode: false), "F5 continues a session");
-        Check.Equal<string?>(null, DevGuard.Target(new[] { tests }, sdk, debuggerInDesignMode: true), "not a Runic startup project");
+        Check.Equal<string?>(null, DevGuard.Target(new[] { tests }, sdk, debuggerInDesignMode: true), "not a Runic Artifex startup project");
         Check.Equal<string?>(null, DevGuard.Target(Array.Empty<string>(), sdk, debuggerInDesignMode: true), "no startup project");
     }
 

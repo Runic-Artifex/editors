@@ -1,7 +1,7 @@
 {
   "name": "runic-devkit",
   "displayName": "Runic Artifex DevKit",
-  "description": "Runic SDK and Runic Translations in VS Code: dotnet rax dev, F5 of the Window, doctor, the ViewModel/Bridge tree, and MF2/RAMF2 authoring through the project-local language server.",
+  "description": "Runic Artifex SDK and Translations in VS Code: dotnet rax dev, F5 of the Window, doctor, the ViewModel/Bridge tree, and MF2/RAMF2 authoring through the project-local language server.",
   "version": "0.0.1",
   "preview": false,
   "publisher": "runic-artifex",
@@ -124,7 +124,7 @@
       {
         "id": "ramf2",
         "aliases": [
-          "Runic MF2",
+          "Runic Artifex MF2",
           "RAMF2"
         ],
         "extensions": [
@@ -155,197 +155,197 @@
       {
         "command": "rax.translations.restart",
         "title": "Restart Language Server",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.showOutput",
         "title": "Show Output",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.preview",
         "title": "Preview Message",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.previewSamples",
         "title": "Change Preview Samples",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.previewLocale",
         "title": "Change Preview Locale",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.previewRequestedLocale",
         "title": "Change Preview Regional Locale",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.previewTimeZone",
         "title": "Change Preview Time Zone",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.renameInput",
         "title": "Rename Input in Resource Sources",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.renameSlot",
         "title": "Rename Slot in Resource Sources",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.extractGroup",
         "title": "Extract Group to Directory",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.inlineResource",
         "title": "Inline Resource into Ancestor",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.renameResource",
         "title": "Rename Resource in Resource Sources",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.exportXliff",
         "title": "Export XLIFF",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.importXliffDryRun",
         "title": "Import XLIFF (dry run)",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.overrideLibraryMessage",
         "title": "Override Library Message…",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.showStatus",
         "title": "Show Translation Status",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.importCatalog",
         "title": "Import .resx or i18next Catalog",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.dev.start",
         "title": "Start dotnet rax dev",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(play)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dev.startNoWindow",
         "title": "Start dotnet rax dev --no-window (frontend only)",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(play-circle)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dev.stop",
         "title": "Stop dotnet rax dev",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(debug-stop)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dev.debugWindow",
         "title": "Debug the Window (F5 with dotnet rax dev --no-window)",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(debug-alt)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dev.openBrowser",
         "title": "Open the Development Server",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(globe)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dev.openSessionFile",
         "title": "Open the dev Session File",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dev.actions",
         "title": "dotnet rax dev Actions…",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.doctor.run",
         "title": "Run dotnet rax doctor",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(refresh)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dependencies.build",
         "title": "Build Frontend Dependencies (dotnet build)",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(tools)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dependencies.install",
         "title": "Install Frontend Dependencies",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(package)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dependencies.openPackage",
         "title": "Open package.json",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(go-to-file)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dependencies.show",
         "title": "Show Frontend Dependencies",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.dependencies.run",
         "title": "Run Package Manager",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.viewModels.refresh",
         "title": "Refresh ViewModels",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(refresh)",
         "enablement": "rax.sdkProject"
       },
       {
         "command": "rax.openSourceLocation",
         "title": "Open C# Member",
-        "category": "Runic"
+        "category": "Runic Artifex"
       },
       {
         "command": "rax.translations.refreshStatusView",
         "title": "Refresh Translation Status",
-        "category": "Runic",
+        "category": "Runic Artifex",
         "icon": "$(refresh)"
       },
       {
         "command": "rax.showOutput",
-        "title": "Show Runic SDK Output",
-        "category": "Runic",
+        "title": "Show SDK Output",
+        "category": "Runic Artifex",
         "enablement": "rax.sdkProject"
       }
     ],
@@ -353,7 +353,7 @@
       "activitybar": [
         {
           "id": "rax",
-          "title": "Runic",
+          "title": "Runic Artifex",
           "icon": "media/rax-activity.svg"
         }
       ]
@@ -516,7 +516,7 @@
           },
           "project": {
             "type": "string",
-            "description": "The project file, relative to the workspace folder; needed when the folder has several Runic SDK projects."
+            "description": "The project file, relative to the workspace folder; needed when the folder has several Runic Artifex SDK projects."
           }
         }
       },
@@ -541,7 +541,7 @@
           },
           "project": {
             "type": "string",
-            "description": "The project file, relative to the workspace folder; needed when the folder has several Runic SDK projects."
+            "description": "The project file, relative to the workspace folder; needed when the folder has several Runic Artifex SDK projects."
           }
         }
       },
@@ -734,7 +734,7 @@
     "debuggers": [
       {
         "type": "rax",
-        "label": "Runic Window",
+        "label": "Runic Artifex Window",
         "languages": [
           "csharp"
         ],
@@ -743,7 +743,7 @@
             "properties": {
               "project": {
                 "type": "string",
-                "description": "The Window's project file, relative to the workspace folder; optional with one Runic SDK project."
+                "description": "The Window's project file, relative to the workspace folder; optional with one Runic Artifex SDK project."
               },
               "launchProfile": {
                 "type": [
@@ -786,7 +786,7 @@
                 "additionalProperties": {
                   "type": "string"
                 },
-                "description": "More environment variables for the Window, over the launch profile's and envFile's. The dev session's Runic variables are set last."
+                "description": "More environment variables for the Window, over the launch profile's and envFile's. The dev session's Runic Artifex variables are set last."
               },
               "envFile": {
                 "type": "string",
@@ -875,42 +875,42 @@
           {
             "type": "rax",
             "request": "launch",
-            "name": "Runic: Window"
+            "name": "Runic Artifex: Window"
           }
         ],
         "configurationSnippets": [
           {
-            "label": "Runic: Window",
+            "label": "Runic Artifex: Window",
             "description": "Starts dotnet rax dev --no-window, builds, and debugs the Window with the C# extension.",
             "body": {
               "type": "rax",
               "request": "launch",
-              "name": "Runic: Window"
+              "name": "Runic Artifex: Window"
             }
           }
         ]
       },
       {
         "type": "runic",
-        "label": "Runic Window (DevKit 0.24's debug type)",
+        "label": "Runic Artifex Window (DevKit 0.24's debug type)",
         "hiddenWhen": "true",
         "deprecated": "Use \"type\": \"rax\". DevKit still runs this debug type of DevKit 0.24 through 1.0.x."
       }
     ],
     "configuration": {
-      "title": "Runic",
+      "title": "Runic Artifex",
       "properties": {
         "rax.dotnetPath": {
           "type": "string",
           "default": "dotnet",
           "scope": "machine-overridable",
-          "description": "The dotnet executable that runs the project-local Runic tools (dotnet rax, rax-translations). Replaces runicTranslations.dotnetPath."
+          "description": "The dotnet executable that runs the project-local Runic Artifex tools (dotnet rax, rax-translations). Replaces runicTranslations.dotnetPath."
         },
         "rax.translations.serverAssembly": {
           "type": "string",
           "default": "",
           "scope": "resource",
-          "description": "Optional compiled Runic Translations tool DLL, relative to the workspace. Empty uses dotnet tool run rax-translations. Replaces runicTranslations.serverAssembly."
+          "description": "Optional compiled Runic Artifex Translations tool DLL, relative to the workspace. Empty uses dotnet tool run rax-translations. Replaces runicTranslations.serverAssembly."
         },
         "rax.translations.trace.server": {
           "type": "string",
@@ -920,7 +920,7 @@
             "verbose"
           ],
           "default": "off",
-          "description": "Traces the communication with the Runic language server in its output. Replaces runicTranslations.trace.server."
+          "description": "Traces the communication with the Runic Artifex language server in its output. Replaces runicTranslations.trace.server."
         },
         "runic.dotnetPath": {
           "type": "string",

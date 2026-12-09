@@ -103,7 +103,7 @@ internal sealed class DevSessionService
         await DevLaunchGuard.AdviseAsync(package, cancellationToken);
         await TaskScheduler.Default;
         try { await RaxSdkState.Instance.EnsureScannedAsync(cancellationToken); }
-        catch (Exception error) when (error is not OperationCanceledException) { SdkOutput.WriteLine("Could not find the Runic SDK projects: " + error.Message); }
+        catch (Exception error) when (error is not OperationCanceledException) { SdkOutput.WriteLine("Could not find the Runic Artifex SDK projects: " + error.Message); }
         Sync();
     }
 
@@ -267,7 +267,7 @@ internal sealed class DevSessionService
         }
         Entry? entry;
         lock (gate) entries.TryGetValue(project, out entry);
-        if (entry == null) throw new InvalidOperationException($"{project} is not a Runic SDK project of this solution.");
+        if (entry == null) throw new InvalidOperationException($"{project} is not a Runic Artifex SDK project of this solution.");
         DevProcess? previous;
         bool stopping;
         lock (gate) { previous = entry.Run is { HasExited: false } running ? running : null; stopping = entry.Stopping; }
@@ -410,7 +410,7 @@ internal sealed class DevSessionService
             if (predicate(snapshot)) return snapshot;
             if (failWhen?.Invoke(snapshot) is { } failure) throw new InvalidOperationException(failure);
             if (DateTime.UtcNow >= deadline)
-                throw new TimeoutException($"dotnet rax dev did not get ready within {Math.Round(timeout.TotalSeconds)} seconds; see the Runic SDK Output pane.");
+                throw new TimeoutException($"dotnet rax dev did not get ready within {Math.Round(timeout.TotalSeconds)} seconds; see the Runic Artifex SDK Output pane.");
             await Task.Delay(500, cancellationToken);
         }
     }

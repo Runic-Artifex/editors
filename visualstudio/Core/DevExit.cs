@@ -57,7 +57,7 @@ public static class DevExits
         var last = kept.Skip(Math.Max(0, kept.Count - MessageLines)).ToList();
         string sentence = $"dotnet rax dev exited with code {exit.Code} before its session was ready{(last.Count > 0 ? ": " + string.Join(" | ", last) : "")}";
         if (!sentence.EndsWith(".", StringComparison.Ordinal) && !sentence.EndsWith("!", StringComparison.Ordinal) && !sentence.EndsWith("?", StringComparison.Ordinal)) sentence += ".";
-        string where = exit.Problems > 0 ? " See the Error List and the Runic SDK Output pane." : " Its full output is in the Runic SDK Output pane.";
+        string where = exit.Problems > 0 ? " See the Error List and the Runic Artifex SDK Output pane." : " Its full output is in the Runic Artifex SDK Output pane.";
         string fix = !exit.ToolsMissing ? ""
             : offerRestore ? "\n\nThe project's local tools are not restored. Restore them now (dotnet tool restore)? Then start again."
             : " The project's local tools are not restored: run dotnet tool restore in the project's folder, then start again.";
@@ -65,7 +65,7 @@ public static class DevExits
     }
 
     /// <summary>The message when <c>dev</c> stopped and DevKit has no exit of its own to report (one started elsewhere).</summary>
-    public const string StoppedElsewhere = "dotnet rax dev stopped before its session was ready; see the Runic SDK Output pane.";
+    public const string StoppedElsewhere = "dotnet rax dev stopped before its session was ready; see the Runic Artifex SDK Output pane.";
 
     /// <summary>Keeps the last <see cref="KeptLines"/> non-empty lines of a running <c>dev</c>; thread-safe.</summary>
     public sealed class LastLines

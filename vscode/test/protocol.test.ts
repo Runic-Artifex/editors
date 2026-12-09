@@ -5,10 +5,10 @@ import { isContentModified, outdatedActionMessage, refusedActionMessage, resolve
 
 // The initialize results of Translations 0.13 (no experimental.rax) and 0.14 with the opt-in, as the servers send them.
 const commands = ["rax.extractGroup", "rax.inlineResource", "rax.markReviewed", "rax.preview", "rax.renameInput", "rax.renameSlot", "rax.renameResource", "rax.renderPreview"];
-const v1 = { capabilities: { renameProvider: true, executeCommandProvider: { commands } }, serverInfo: { name: "Runic RAMF2", version: "1" } };
+const v1 = { capabilities: { renameProvider: true, executeCommandProvider: { commands } }, serverInfo: { name: "Runic Artifex RAMF2", version: "1" } };
 const v2 = { capabilities: { renameProvider: { prepareProvider: true }, executeCommandProvider: { commands },
   experimental: { rax: { protocol: 2, commands, requests: ["rax/documentInfo", "rax/libraryCatalogs", "rax/libraryDocument", "rax/message"] } } },
-  serverInfo: { name: "Runic RAMF2", version: "0.14.0" } };
+  serverInfo: { name: "Runic Artifex RAMF2", version: "0.14.0" } };
 
 // Translations 0.16, the language server of a 0.24 project, answers in the former spelling only; its initialize result as
 // v0.16.0's language server writes it (D101.1). Translations 0.17 answers v2 above when the client sends both spellings.
@@ -173,13 +173,13 @@ test("a refused resolve warns at once with the server's reason and applies nothi
   const resolved = await resolveOutdatedOnce({ title: "Extract group 'orphan' to orphan/en.ramf2" }, async () => { calls++; throw refusal; }, h);
   expect(resolved).toEqual({ title: "Extract group 'orphan' to orphan/en.ramf2" });
   expect(calls).toBe(1);
-  expect(h.warnings).toEqual([`Runic: "Extract group 'orphan' to orphan/en.ramf2" was not applied: Every locale must define the group 'orphan' before it can be extracted.`]);
+  expect(h.warnings).toEqual([`Runic Artifex: "Extract group 'orphan' to orphan/en.ramf2" was not applied: Every locale must define the group 'orphan' before it can be extracted.`]);
   // A host with its own refusal channel gets the refusal there, and a plain JSON-RPC error object reads the same.
   const refused: string[] = [];
   await resolveOutdatedOnce(action, async () => { throw { code: -32602, message: "Use an identifier." }; }, { ...h, refused: message => { refused.push(message); } });
   expect(refused).toEqual([refusedActionMessage(action.title, new Error("Use an identifier."))]);
-  expect(refused[0]).toBe('Runic: "Inline into ../en.ramf2" was not applied: Use an identifier.');
-  expect(refusedActionMessage(action.title, new Error(""))).toBe('Runic: "Inline into ../en.ramf2" was not applied.');
+  expect(refused[0]).toBe('Runic Artifex: "Inline into ../en.ramf2" was not applied: Use an identifier.');
+  expect(refusedActionMessage(action.title, new Error(""))).toBe('Runic Artifex: "Inline into ../en.ramf2" was not applied.');
 });
 
 test("a read the server answers with ContentModified is sent again, other errors are not (#40)", async () => {
@@ -191,7 +191,7 @@ test("a read the server answers with ContentModified is sent again, other errors
   await expect(retryContentModified(async () => { calls++; throw new Error("Document content changed while the request was pending."); }, 3, 1)).rejects.toThrow("content changed");
   expect(calls).toBe(3);
   calls = 0;
-  const refusal = new Error("Place the cursor in a Runic MF2 resource.");
+  const refusal = new Error("Place the cursor in a Runic Artifex MF2 resource.");
   await expect(retryContentModified(async () => { calls++; throw refusal; }, 4, 1)).rejects.toBe(refusal);
   expect(calls).toBe(1);
 });
@@ -214,7 +214,7 @@ test("an outline read as empty after a save is read again, within its bound (#40
   calls = 0;
   expect(await untilFound(async () => { calls++; return undefined; }, 5, 1)).toBeUndefined();
   expect(calls).toBe(5);
-  expect(unlistedActionMessage("Extract Group")).toBe("Runic: Extract Group is not available here: the language server listed no such action at the cursor. Run it again once the server has read the file.");
+  expect(unlistedActionMessage("Extract Group")).toBe("Runic Artifex: Extract Group is not available here: the language server listed no such action at the cursor. Run it again once the server has read the file.");
 });
 
 test("a cancellation is rethrown without a message, and a first-time success passes through", async () => {

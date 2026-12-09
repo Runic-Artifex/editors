@@ -24,7 +24,7 @@ export function formerExtensionsNotice(installed: (id: string) => boolean): { id
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
   return {
     ids: found.map(extension => extension.id),
-    message: `Runic DevKit replaces ${list}, ${found.length === 1 ? "which is" : "which are"} still installed. Both register the same Runic commands and language server; uninstall ${found.length === 1 ? "it" : "them"} and reload the window.`,
+    message: `DevKit replaces ${list}, ${found.length === 1 ? "which is" : "which are"} still installed. Both register the same Runic Artifex commands and language server; uninstall ${found.length === 1 ? "it" : "them"} and reload the window.`,
     action: found.length === 1 ? `Uninstall ${found[0].name}` : "Uninstall both",
   };
 }

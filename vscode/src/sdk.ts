@@ -129,8 +129,8 @@ export class RaxSdk implements vscode.Disposable {
   private scanned: Promise<void> = Promise.resolve();
 
   constructor(private readonly host: SdkHost) {
-    this.log = vscode.window.createOutputChannel("Runic", { log: true });
-    this.statusItem.name = "Runic dev"; this.statusItem.command = "rax.dev.actions";
+    this.log = vscode.window.createOutputChannel("Runic Artifex SDK", { log: true });
+    this.statusItem.name = "Runic Artifex dev"; this.statusItem.command = "rax.dev.actions";
     const sessionWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/dev-session.json");  // rax-rename: keep
     const sourceMapWatcher = vscode.workspace.createFileSystemWatcher("**/obj/**/{rax,runic}-bridge/sources.json");  // rax-rename: keep
     const projectWatcher = vscode.workspace.createFileSystemWatcher("**/{*.csproj,rax.json,runic.json}");  // rax-rename: keep
@@ -139,7 +139,7 @@ export class RaxSdk implements vscode.Disposable {
     const refreshSessions = () => { void this.refreshSessions(); };
     const reloadSourceMaps = () => { if (this.sourceMapTimer) clearTimeout(this.sourceMapTimer); this.sourceMapTimer = setTimeout(() => { this.sourceMapTimer = undefined; this.loadSourceMaps(); }, 200); };
     const rescan = () => this.scheduleRescan();
-    this.dependencyItem.name = "Runic frontend dependencies";
+    this.dependencyItem.name = "Runic Artifex frontend dependencies";
     this.disposables.push(this.log, this.doctorDiagnostics, this.devDiagnostics, this.statusItem, this.dependencyItem, sessionWatcher, sourceMapWatcher, projectWatcher, graphWatcher,
       graphWatcher.onDidCreate(reloadDependencies), graphWatcher.onDidChange(reloadDependencies), graphWatcher.onDidDelete(reloadDependencies),
       sessionWatcher.onDidCreate(refreshSessions), sessionWatcher.onDidChange(refreshSessions), sessionWatcher.onDidDelete(refreshSessions),
@@ -331,7 +331,7 @@ export class RaxSdk implements vscode.Disposable {
     const active = states.filter(state => isActive(state.follower.snapshot));
     const single = states.length === 1 ? states[0].follower.snapshot : undefined;
     const icon = single ? (single.state === "ready" ? "$(debug-start)" : single.state === "starting" ? "$(sync~spin)" : "$(debug-stop)") : active.length ? "$(debug-start)" : "$(debug-stop)";
-    this.statusItem.text = `${icon} Runic dev${single ? `: ${single.state === "none" ? "not started" : single.state}` : `: ${active.length} of ${states.length} running`}`;
+    this.statusItem.text = `${icon} Runic Artifex dev${single ? `: ${single.state === "none" ? "not started" : single.state}` : `: ${active.length} of ${states.length} running`}`;
     this.statusItem.tooltip = states.map(state => `${vscode.workspace.asRelativePath(state.project)}: dotnet rax dev ${devStateLabel(state.follower.snapshot)}`).join("\n");
     this.statusItem.show();
   }
@@ -353,18 +353,18 @@ export class RaxSdk implements vscode.Disposable {
     const named = typeof target === "string" ? target : target instanceof Node ? target.project : target && typeof target === "object" && typeof (target as { project?: unknown }).project === "string" ? (target as { project: string }).project : undefined;
     if (named) {
       const state = this.projects.get(named) ?? [...this.projects.values()].find(item => item.project === resolve(item.folder.uri.fsPath, named));
-      if (!state) throw new Error(`${named} is not a Runic SDK project of this workspace.`);
+      if (!state) throw new Error(`${named} is not a Runic Artifex SDK project of this workspace.`);
       return state;
     }
     const states = [...this.projects.values()];
     if (!states.length) throw new Error(this.libraries.length
       ? `This workspace has no Window project that dotnet rax dev can run; ${this.libraries.map(project => basename(project)).join(", ")} ${this.libraries.length === 1 ? "is a library or test project" : "are library or test projects"}.`
-      : "This workspace has no Runic SDK project (a .csproj of a Runic Views Window).");
+      : "This workspace has no Runic Artifex SDK project (a .csproj of a Runic Artifex Views Window).");
     if (states.length === 1) return states[0];
     const active = vscode.window.activeTextEditor?.document.uri.fsPath;
     const containing = active ? states.filter(state => !relative(dirname(state.project), active).startsWith("..")) : [];
     if (containing.length === 1) return containing[0];
-    return (await vscode.window.showQuickPick(states.map(state => ({ label: basename(state.project), description: vscode.workspace.asRelativePath(dirname(state.project)), detail: `dotnet rax dev ${devStateLabel(state.follower.snapshot)}`, state })), { placeHolder: "Runic SDK project" }))?.state;
+    return (await vscode.window.showQuickPick(states.map(state => ({ label: basename(state.project), description: vscode.workspace.asRelativePath(dirname(state.project)), detail: `dotnet rax dev ${devStateLabel(state.follower.snapshot)}`, state })), { placeHolder: "Runic Artifex SDK project" }))?.state;
   }
 
   private workspaceRelative(state: ProjectState) { return relative(state.folder.uri.fsPath, state.project).replaceAll("\\", "/"); }
@@ -617,7 +617,7 @@ export class RaxSdk implements vscode.Disposable {
       ...(state.install?.lockFile ? [{ label: "$(package) Install frontend dependencies", description: installCommand(state.install.packageManager).join(" "), command: "rax.dependencies.install" }] : []),
       ...(state.dependencies?.dependencies.length ? [{ label: "$(tools) Build frontend dependencies", description: `dotnet build ${basename(state.project)}`, command: "rax.dependencies.build" }] : []),
       { label: "$(checklist) Run dotnet rax doctor", command: "rax.doctor.run" },
-      { label: "$(output) Show the Runic output", command: "rax.showOutput" },
+      { label: "$(output) Show the Runic Artifex SDK output", command: "rax.showOutput" },
     ];
     const choice = await vscode.window.showQuickPick(items, { placeHolder: `${basename(state.project)}: dotnet rax dev ${devStateLabel(snapshot)}` });
     if (choice) await vscode.commands.executeCommand(choice.command, state.project);
@@ -631,13 +631,13 @@ export class RaxSdk implements vscode.Disposable {
     if (!state) return;
     const template = [...this.projects.values()].filter(item => item.folder === state.folder).length === 1
       ? templateWindowConfiguration(vscode.workspace.getConfiguration("launch", state.folder.uri).get("configurations")) : undefined;
-    const started = await vscode.debug.startDebugging(state.folder, template ?? { type: "rax", request: "launch", name: "Runic: Window", project: this.workspaceRelative(state) });
+    const started = await vscode.debug.startDebugging(state.folder, template ?? { type: "rax", request: "launch", name: "Runic Artifex: Window", project: this.workspaceRelative(state) });
     if (!started) this.log.warn(`The debug session for ${state.project} did not start.`);
   }
 
   private async resolveWindowDebug(folder: vscode.WorkspaceFolder | undefined, configuration: vscode.DebugConfiguration, token?: vscode.CancellationToken): Promise<vscode.DebugConfiguration | undefined> {
     // F5 without a launch.json in a Runic SDK workspace gets the Window.
-    if (!configuration.type && !configuration.request && !configuration.name) configuration = { type: "rax", request: "launch", name: "Runic: Window" };
+    if (!configuration.type && !configuration.request && !configuration.name) configuration = { type: "rax", request: "launch", name: "Runic Artifex: Window" };
     if (configuration.type !== "rax") return configuration;
     try {
       const state = await this.pick(configuration.project ?? (folder ? [...this.projects.values()].find(item => item.folder.uri.toString() === folder.uri.toString())?.project : undefined));
@@ -655,7 +655,7 @@ export class RaxSdk implements vscode.Disposable {
           void vscode.commands.executeCommand("workbench.extensions.search", "ms-dotnettools.csharp");
         return undefined;
       }
-      return await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `Runic: Window of ${basename(state.project)}`, cancellable: true }, async (progress, cancel) => {
+      return await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `Runic Artifex: Window of ${basename(state.project)}`, cancellable: true }, async (progress, cancel) => {
         // 1. The frontend: dotnet rax dev --no-window, until [dev] Ready (the session file says ready, owner ide).
         let snapshot = await state.follower.refresh();
         let startedDev = false;
@@ -897,7 +897,7 @@ export class RaxSdk implements vscode.Disposable {
         const fixes = dependencyFixes(code, diagnostic.message).map(fix => this.dependencyAction(fix, document, diagnostic)).filter((action): action is vscode.CodeAction => !!action);
         if (fixes.length) fixes[0].isPreferred = true;
         actions.push(...fixes);
-        const help = new vscode.CodeAction(`Show ${code} in the Runic diagnostics catalog`, vscode.CodeActionKind.QuickFix);
+        const help = new vscode.CodeAction(`Show ${code} in the Runic Artifex diagnostics catalog`, vscode.CodeActionKind.QuickFix);
         help.command = { title: help.title, command: "vscode.open", arguments: [vscode.Uri.parse(diagnosticHelpUri(code, version))] };
         help.diagnostics = [diagnostic];
         actions.push(help);

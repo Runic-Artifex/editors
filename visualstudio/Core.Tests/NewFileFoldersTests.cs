@@ -88,7 +88,7 @@ public class NewFileFoldersTests
         var plan = NewFileFolders.Plan(outside, App, Workspace());
         Check.Equal(NewFileFolderOutcome.Refuse, plan.Outcome);
         Check.True(plan.Folders.Count == 0, "nothing is created");
-        Check.True(plan.Reason!.StartsWith("Runic Translations did not apply \"Extract group 'counter' to counter/en.ramf2\": it creates ")
+        Check.True(plan.Reason!.StartsWith("Runic Artifex Translations did not apply \"Extract group 'counter' to counter/en.ramf2\": it creates ")
             && plan.Reason.Contains("outside the solution and the Translations project") && plan.Reason.EndsWith("Nothing was changed."), plan.Reason);
         // One file outside refuses the edit even when another one's folder could be created.
         Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Action(Edit(Source, ""), Create(Created), Create("file:///c%3A/elsewhere/x/en.ramf2")), App, Workspace()).Outcome);

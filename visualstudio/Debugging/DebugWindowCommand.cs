@@ -89,7 +89,7 @@ internal sealed class DebugWindowCommand : RaxCommandHandler
         var snapshot = service.Refresh(project);
         if (!snapshot.IsReadyForIde)
         {
-            await PageAttach.SetStatusAsync($"Runic: starting dotnet rax dev --no-window for {name}…");
+            await PageAttach.SetStatusAsync($"Runic Artifex: starting dotnet rax dev --no-window for {name}…");
             var run = await service.StartAsync(project, noWindow: true, StartDevCommand.ConfirmAsync, cancellationToken);
             var started = service.Refresh(project);
             if (started.IsActive && started.Session?.Window?.OwnedByIde != true) return; // the restart was declined
@@ -98,11 +98,11 @@ internal sealed class DebugWindowCommand : RaxCommandHandler
         var session = snapshot.Session!;
 
         // 2. The build, as F5's.
-        await PageAttach.SetStatusAsync($"Runic: building {name}…");
+        await PageAttach.SetStatusAsync($"Runic Artifex: building {name}…");
         string configuration = await BuildAsync(project, cancellationToken);
 
         // 3. The program dotnet run would start, with the session's environment and the page's port.
-        await PageAttach.SetStatusAsync($"Runic: starting {name} under the debugger…");
+        await PageAttach.SetStatusAsync($"Runic Artifex: starting {name} under the debugger…");
         string dotnet = await RaxSdkState.DotnetAsync(cancellationToken);
         await TaskScheduler.Default;
         var arguments = WindowDebug.RunPropertiesArguments(project, configuration);
@@ -138,7 +138,7 @@ internal sealed class DebugWindowCommand : RaxCommandHandler
         PageAttach.Remember(project, endpoint, processId);
 
         // 4. The page: attach the JavaScript engine once the endpoint answers and lists the page.
-        await PageAttach.SetStatusAsync($"Runic: waiting for the page's DevTools endpoint {plan.EndpointUrl}…");
+        await PageAttach.SetStatusAsync($"Runic Artifex: waiting for the page's DevTools endpoint {plan.EndpointUrl}…");
         try
         {
             var pages = await PageAttach.WaitForPageAsync(plan.EndpointUrl, processId, () => PageAttach.IsRunning(processId), PageAttach.SetStatusAsync, cancellationToken, attachHung, notDevelopment);

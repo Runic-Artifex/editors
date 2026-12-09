@@ -23,7 +23,7 @@ public static class RaxActivation
 {
     /// <summary>The rule-based UI context; <see cref="RuleExpression"/> over <see cref="RuleTerms"/>.</summary>
     public const string RuleContext = "a3c1e0d8-6f43-4c5e-9b1d-2e7f4a8c9d10";
-    public const string RuleName = "Runic DevKit: Runic solution or message editor";
+    public const string RuleName = "DevKit: Runic Artifex solution or message editor";
     public const string RuleExpression = SdkProjectTerm + " | " + FormerSdkProjectTerm + " | " + TranslationsBuildTerm + " | " + FormerTranslationsBuildTerm + " | " + MessageEditorTerm;
     public const string SdkProjectTerm = "SdkProject";
     public const string SdkProjectValue = "SolutionHasProjectCapability:" + SdkCapability;

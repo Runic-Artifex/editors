@@ -145,8 +145,8 @@ public static class DevSessionRows
     /// </summary>
     public static string StatusText(IReadOnlyList<DevSnapshot> snapshots)
     {
-        if (snapshots.Count == 1) return $"Runic dev: {(snapshots[0].State == DevState.None ? "not started" : snapshots[0].State.ToString().ToLowerInvariant())}";
-        return $"Runic dev: {snapshots.Count(snapshot => snapshot.IsActive)} of {snapshots.Count} running";
+        if (snapshots.Count == 1) return $"Runic Artifex dev: {(snapshots[0].State == DevState.None ? "not started" : snapshots[0].State.ToString().ToLowerInvariant())}";
+        return $"Runic Artifex dev: {snapshots.Count(snapshot => snapshot.IsActive)} of {snapshots.Count} running";
     }
 }
 

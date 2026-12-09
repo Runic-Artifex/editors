@@ -85,7 +85,7 @@ public sealed class SdkProjectState
 /// </summary>
 public static class SdkSections
 {
-    public const string NoSdkProject = "This solution has no Runic SDK project (a .csproj of a Runic Views Window or one that references RunicArtifex.Application, RunicArtifex.Desktop or RunicArtifex.Platform).";
+    public const string NoSdkProject = "This solution has no Runic Artifex SDK project (a .csproj of a Runic Artifex Views Window or one that references RunicArtifex.Application, RunicArtifex.Desktop or RunicArtifex.Platform).";
     public const string ViewModelsWelcome = "No development source map yet. Build the project, or start dotnet rax dev, to list its ViewModels and Bridge members.";
     public const string DoctorWelcome = "dotnet rax doctor checks this machine and the project: the .NET SDK, the JavaScript runtime, lock files, the Window host's runtime and more.";
 

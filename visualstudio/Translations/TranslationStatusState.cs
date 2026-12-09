@@ -88,7 +88,7 @@ internal sealed class TranslationStatusState : IVsRunningDocTableEvents
             refreshTimer = new Timer(_ => _ = RaxSdkState.Background.RunAsync(async () =>
             {
                 try { await Task.WhenAll(Projects.Select(state => ReadAsync(state, CancellationToken.None))); }
-                catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic: translation status: " + error.Message); }
+                catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic Artifex: translation status: " + error.Message); }
             }), null, 500, Timeout.Infinite);
         }
     }
@@ -126,7 +126,7 @@ internal sealed class TranslationStatusState : IVsRunningDocTableEvents
     private void Rescan() => _ = RaxSdkState.Background.RunAsync(async () =>
     {
         try { await RefreshAsync(CancellationToken.None); }
-        catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic: translation status: " + error.Message); }
+        catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic Artifex: translation status: " + error.Message); }
     });
 
     /// <summary>A saved MF2 source, rax.json or review file changes the status (VS Code's <c>onDidSaveTextDocument</c>).</summary>

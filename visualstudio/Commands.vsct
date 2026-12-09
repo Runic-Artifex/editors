@@ -16,11 +16,11 @@
         <Parent guid="guidRaxCommands" id="ToolsMenuGroup" />
         <CommandFlag>DynamicVisibility</CommandFlag>
         <CommandFlag>DefaultInvisible</CommandFlag>
-        <Strings><ButtonText>Runic</ButtonText><CommandName>Runic</CommandName></Strings>
+        <Strings><ButtonText>Runic Artifex</ButtonText><CommandName>Runic Artifex</CommandName></Strings>
       </Menu>
       <Menu guid="guidRaxCommands" id="ToolWindowToolbar" type="ToolWindowToolbar">
         <CommandFlag>DefaultDocked</CommandFlag>
-        <Strings><ButtonText>Runic</ButtonText><CommandName>Runic Toolbar</CommandName></Strings>
+        <Strings><ButtonText>Runic Artifex</ButtonText><CommandName>Runic Artifex Toolbar</CommandName></Strings>
       </Menu>
     </Menus>
     <Groups>
@@ -148,7 +148,7 @@
         <CommandFlag>IconIsMoniker</CommandFlag>
         <CommandFlag>DynamicVisibility</CommandFlag>
         <CommandFlag>DefaultInvisible</CommandFlag>
-        <Strings><ButtonText>Show Runic SDK Output</ButtonText><CanonicalName>.RunicArtifex.ShowSdkOutput</CanonicalName></Strings>
+        <Strings><ButtonText>Show SDK Output</ButtonText><CanonicalName>.RunicArtifex.ShowSdkOutput</CanonicalName></Strings>
       </Button>
       <Button guid="guidRaxCommands" id="RunDoctor" priority="0x010F" type="Button">
         <Parent guid="guidRaxCommands" id="ToolsDevGroup" />
@@ -187,7 +187,7 @@
         <Icon guid="ImageCatalogGuid" id="ToolWindow" />
         <CommandFlag>IconIsMoniker</CommandFlag>
         <CommandFlag>DynamicVisibility</CommandFlag>
-        <Strings><ButtonText>Runic</ButtonText><CanonicalName>.RunicArtifex.ShowToolWindow</CanonicalName></Strings>
+        <Strings><ButtonText>Runic Artifex</ButtonText><CanonicalName>.RunicArtifex.ShowToolWindow</CanonicalName></Strings>
       </Button>
       <Button guid="guidRaxCommands" id="OpenOptions" priority="0x0114" type="Button">
         <Parent guid="guidRaxCommands" id="ToolsGeneralGroup" />

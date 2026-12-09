@@ -49,7 +49,7 @@ internal sealed class RenameRefusals : ILanguageClientMiddleLayer2<JToken>
         }
         catch (Exception failure) when (failure is not OutOfMemoryException)
         {
-            System.Diagnostics.Trace.WriteLine("Runic: rename refusal: " + failure.Message);
+            System.Diagnostics.Trace.WriteLine("Runic Artifex: rename refusal: " + failure.Message);
             return null;
         }
     }

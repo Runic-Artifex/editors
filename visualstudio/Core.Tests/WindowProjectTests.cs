@@ -33,8 +33,8 @@ public class WindowProjectTests
     {
         Check.True(!RaxSdkProjects.IsWindowProject(Library), "OutputType Library");
         Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "no OutputType: a library");
-        Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Translations" Version="0.15.1" /></ItemGroup></Project>"""), "an executable that is no Runic SDK project");
-        Check.True(RaxSdkProjects.IsSdkProject(Library), "still a Runic SDK project, for the ViewModels and Doctor sections");
+        Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Translations" Version="0.15.1" /></ItemGroup></Project>"""), "an executable that is no Runic Artifex SDK project");
+        Check.True(RaxSdkProjects.IsSdkProject(Library), "still a Runic Artifex SDK project, for the ViewModels and Doctor sections");
     }
 
     [Test]

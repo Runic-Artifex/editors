@@ -296,17 +296,17 @@ test("a failed older render cannot publish an error over a newer preview", async
 });
 test("status shows the server state, the catalog and the file's locale", () => {
   const info: DocumentInfo = { project: "file:///w/rax.json", catalog: "app", baseLocale: "en", locale: "de" };
-  expect(statusPresentation("running", info)).toEqual({ text: "$(globe) Runic: app · de", tooltip: "Runic language server: running\nCatalog: app\nLocale: de\nSelect to show the Runic Translations output.", error: false });
+  expect(statusPresentation("running", info)).toEqual({ text: "$(globe) Runic Artifex: app · de", tooltip: "Runic Artifex language server: running\nCatalog: app\nLocale: de\nSelect to show the Runic Artifex Translations output.", error: false });
   expect(statusPresentation("running", { ...info, locale: "EN" }).tooltip).toContain("Locale: EN (base)");
   // rax.json has a catalog but no locale.
-  expect(statusPresentation("running", { ...info, locale: null }).text).toBe("$(globe) Runic: app");
-  expect(statusPresentation("running").text).toBe("$(globe) Runic");
-  expect(statusPresentation("starting").text).toBe("$(sync~spin) Runic: starting");
+  expect(statusPresentation("running", { ...info, locale: null }).text).toBe("$(globe) Runic Artifex: app");
+  expect(statusPresentation("running").text).toBe("$(globe) Runic Artifex");
+  expect(statusPresentation("starting").text).toBe("$(sync~spin) Runic Artifex: starting");
   const failed = statusPresentation("failed", undefined, "No project-local rax-translations tool was found.");
   expect(failed.error).toBe(true);
-  expect(failed.text).toBe("$(error) Runic: not running");
+  expect(failed.text).toBe("$(error) Runic Artifex: not running");
   expect(failed.tooltip).toContain("No project-local rax-translations tool was found.");
-  expect(statusPresentation("stopped").text).toBe("$(circle-slash) Runic: stopped");
+  expect(statusPresentation("stopped").text).toBe("$(circle-slash) Runic Artifex: stopped");
 });
 test("start failures are announced once per folder until reset", () => {
   const notice = new OneTimeNotice();
@@ -346,7 +346,7 @@ test("coverage for the file's locale comes from rax-translations status, with it
   expect(coverageLine(swiss)).toBe("Coverage de-CH: 87.5% (30 translated, 5 from de, 5 missing, 1 stale), below its minimum 90%; missing translations are warnings");
   const info: DocumentInfo = { project: "file:///w/rax.json", catalog: "app", baseLocale: "en", locale: "de-CH" };
   const presentation = statusPresentation("running", info, undefined, swiss);
-  expect(presentation.text).toBe("$(globe) Runic: app · de-CH 87.5%");
+  expect(presentation.text).toBe("$(globe) Runic Artifex: app · de-CH 87.5%");
   expect(presentation.tooltip).toContain("Coverage de-CH: 87.5%");
   const html = statusHtml(result);
   expect(html).toContain("<th scope=\"col\">Stale</th>"); expect(html).toContain('class="below"'); expect(html).toContain("warning"); expect(html).not.toContain("<script");

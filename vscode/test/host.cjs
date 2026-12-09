@@ -16,8 +16,8 @@ exports.run = async function () {
   // NuGet tool CI restores), 1 for Translations 0.13. RAX_TRANSLATIONS_PROTOCOL (run-host.mjs sets 2 for the NuGet
   // tool) makes the run insist on one.
   const protocol = await api.protocol(en);
-  if (process.env.RAX_TRANSLATIONS_PROTOCOL) assert.equal(protocol, Number(process.env.RAX_TRANSLATIONS_PROTOCOL), 'The server does not speak the requested Runic protocol');
-  console.log(`Runic protocol ${protocol}`);
+  if (process.env.RAX_TRANSLATIONS_PROTOCOL) assert.equal(protocol, Number(process.env.RAX_TRANSLATIONS_PROTOCOL), 'The server does not speak the requested Runic Artifex protocol');
+  console.log(`Runic Artifex protocol ${protocol}`);
   // D101.1: the client sent both spellings; the pinned Translations 0.17 answers in the current one.
   assert.equal(await api.serverNamespace(en), 'rax', 'Translations 0.17 advertises experimental.rax to a client that sends both spellings');
   // D101.2: DevKit 0.24's command IDs run the same commands.
@@ -46,7 +46,7 @@ exports.run = async function () {
   // depends on timing.
   const statusText = /^\$\(globe\) Runic: checkout · en(?: (\d+(?:\.\d+)?%))?$/;
   await waitFor(() => statusText.exec(api.status() ?? '')?.[1] !== undefined, () => `Status bar did not show the catalog, locale and coverage: ${api.status()}`, 30000);
-  assert.equal(api.status(), '$(globe) Runic: checkout · en 100%');
+  assert.equal(api.status(), '$(globe) Runic Artifex: checkout · en 100%');
   assert.equal(api.serverState(en), 'running');
   // A catalog error in a closed translation reaches the Problems view with its documentation link.
   const de = vscode.Uri.joinPath(root, 'de.ramf2');
@@ -136,7 +136,7 @@ exports.run = async function () {
   if (protocol >= 2) await protocol2(api, root, fs);
   await raxSdk(api, fs);
   await windowDebug(api, fs);
-  require('node:fs').writeFileSync(process.env.RAX_VSCODE_RESULT_FILE, JSON.stringify({passed:true,message:`PASS VS Code extension-host assertions (Runic protocol ${protocol}).`}));
+  require('node:fs').writeFileSync(process.env.RAX_VSCODE_RESULT_FILE, JSON.stringify({passed:true,message:`PASS VS Code extension-host assertions (Runic Artifex protocol ${protocol}).`}));
   console.log('PASS VS Code activation, native providers, all preview examples, sample reuse, unsaved refresh, source edits and restart.');
 };
 /**
@@ -306,7 +306,7 @@ async function raxSdk(api, fs) {
   stage = 'workspace detection';
   await sdk.whenScanned();
   const project = path.join(appFolder.uri.fsPath, 'App.csproj');
-  assert.deepEqual(sdk.workspaceKind(translations.uri).sdkProjects, [], 'The Translations-only folder must have no Runic SDK project');
+  assert.deepEqual(sdk.workspaceKind(translations.uri).sdkProjects, [], 'The Translations-only folder must have no Runic Artifex SDK project');
   assert.deepEqual(sdk.workspaceKind(translations.uri).translationsProjects, [path.join(translations.uri.fsPath, 'rax.json')]);
   const library = path.join(appFolder.uri.fsPath, 'SharedUi', 'SharedUi.csproj');
   assert.deepEqual(sdk.workspaceKind(appFolder.uri).sdkProjects, [project, library]);
@@ -363,7 +363,7 @@ async function raxSdk(api, fs) {
   assert.equal(sessionRows.children[0].children[0].label, failedDependency.message);
   // A running dev reports its own failures; the status bar offers nothing for them.
   assert.equal(sdk.dependencyStatus(), undefined);
-  await waitFor(() => sdk.devLabel().endsWith('Runic dev: ready'), () => `Status bar: ${sdk.devLabel()}`);
+  await waitFor(() => sdk.devLabel().endsWith('Runic Artifex dev: ready'), () => `Status bar: ${sdk.devLabel()}`);
   // dotnet rax dev killed: the file keeps "ready", and its process is gone.
   process.kill(pid, 'SIGKILL');
   await waitFor(() => sdk.devState(project).state === 'stopped' && sdk.devState(project).exited === true, 'A dead dotnet rax dev must read as stopped', 15000);
@@ -401,11 +401,11 @@ async function raxSdk(api, fs) {
   const bridge = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), 'A ViewModel member is not supported.', vscode.DiagnosticSeverity.Warning);
   bridge.code = 'RAXBRIDGE013';
   const help = sdk.codeActions(csproj, [bridge]);
-  assert.equal(help[0].title, 'Show RAXBRIDGE013 in the Runic diagnostics catalog');
+  assert.equal(help[0].title, 'Show RAXBRIDGE013 in the Runic Artifex diagnostics catalog');
   assert.equal(String(help[0].command.arguments[0]), 'https://github.com/Runic-Artifex/sdk/blob/main/docs/diagnostics.md#raxbridge013');
   await frontendDependencies(sdk, appFolder, project, csproj, fs, path);
   await sessionFailure(sdk, appFolder, project, sessionFile, write, session, fs, path);
-  console.log('PASS Runic SDK: workspace detection, tasks, session file liveness, ViewModels tree, doctor and code actions, frontend dependencies, a failed dev from its session file.');
+  console.log('PASS Runic Artifex SDK: workspace detection, tasks, session file liveness, ViewModels tree, doctor and code actions, frontend dependencies, a failed dev from its session file.');
 }
 /**
  * D087: a dev that stops at its start (RAXDEV1018 after a frontend package's build error; the 0.24 VM run, part 4,
@@ -500,7 +500,7 @@ async function sessionFailure(sdk, appFolder, project, sessionFile, write, sessi
     fs.renameSync(`${graphFile}.built`, graphFile);
     await waitFor(() => sdk.dependencies(project)?.source === 'graph', () => `The graph must take over: ${JSON.stringify(sdk.dependencies(project))}`);
     await failedTree();
-    console.log('PASS Runic session failure: the template\'s task and DevKit\'s terminal leave TS2322 in the package, RAXDEV1018 on the project and a failed package after dev ended, each once; a never-built project shows the failed package too.');
+    console.log('PASS Runic Artifex session failure: the template\'s task and DevKit\'s terminal leave TS2322 in the package, RAXDEV1018 on the project and a failed package after dev ended, each once; a never-built project shows the failed package too.');
   } finally {
     if (fs.existsSync(`${graphFile}.built`)) fs.renameSync(`${graphFile}.built`, graphFile);
     for (const file of [tasksFile, marker, argsLog, path.join(app, 'tool-version')]) fs.rmSync(file, { force: true });
@@ -614,19 +614,19 @@ async function windowDebug(api, fs) {
   assert.equal(launches.length, before);
   // E2: Run and Debug offers one entry per Window project and profile.
   stage = 'F5 /mock: Run and Debug entries';
-  assert.deepEqual(sdk.debugConfigurations(appFolder.uri).map(item => [item.name, item.launchProfile]), [['Runic: App (App)', 'App'], ['Runic: App (Mock data)', 'Mock data']]);
+  assert.deepEqual(sdk.debugConfigurations(appFolder.uri).map(item => [item.name, item.launchProfile]), [['Runic Artifex: App (App)', 'App'], ['Runic Artifex: App (Mock data)', 'Mock data']]);
   assert.deepEqual(sdk.debugConfigurations(vscode.workspace.workspaceFolders[0].uri), []);
   fs.rmSync(path.join(app, 'Properties'), { recursive: true });
-  assert.deepEqual(sdk.debugConfigurations(appFolder.uri), [{ type: 'rax', request: 'launch', name: 'Runic: App', project: 'App.csproj' }]);
+  assert.deepEqual(sdk.debugConfigurations(appFolder.uri), [{ type: 'rax', request: 'launch', name: 'Runic Artifex: App', project: 'App.csproj' }]);
   // Run and Debug asks the dynamic provider for each folder and once without one (the user settings' launch): each
   // entry shows once, under its folder (the 0.24 VM run listed every entry a second time under "user settings").
   assert.deepEqual(sdk.dynamicDebugConfigurations(undefined), []);
   assert.deepEqual(sdk.dynamicDebugConfigurations(appFolder.uri), sdk.debugConfigurations(appFolder.uri));
   const listed = [undefined, ...vscode.workspace.workspaceFolders.map(item => item.uri)].flatMap(uri => sdk.dynamicDebugConfigurations(uri)).map(item => item.name);
-  assert.deepEqual(listed, ['Runic: App']);
+  assert.deepEqual(listed, ['Runic Artifex: App']);
   fs.writeFileSync(`${sessionFile}.tmp`, JSON.stringify({ ...session, state: 'stopped' })); fs.renameSync(`${sessionFile}.tmp`, sessionFile);
   await earlyDevExit(sdk, appFolder, project, sessionFile, fs, path);
-  console.log('PASS Runic F5: /mock from args, the profile, StartArguments and both; launchProfile, cwd, envFile, pass-through; one entry per profile; an early dev exit and the tool restore.');
+  console.log('PASS Runic Artifex F5: /mock from args, the profile, StartArguments and both; launchProfile, cwd, envFile, pass-through; one entry per profile; an early dev exit and the tool restore.');
 }
 /**
  * F5 when the `dev` it starts exits before it writes a session file: F5 fails at once with dev's exit code and last
@@ -718,7 +718,7 @@ async function frontendDependencies(sdk, appFolder, project, csproj, fs, path) {
   assert.equal(JSON.parse(memberDocument.getText()).name, '@acme/shared-ui');
   await memberDocument.save();
   const missing = sdk.codeActions(csproj, [diagnostic('RAXBRIDGE088', `${path.join(root, 'Frontend')} depends on @acme/shared-ui (${sharedUi}), the frontend package of SharedUi, but its package.json exports ./dist/index.js, which do not exist: SharedUi's build of the package did not write them. Make its build script write them, or correct exports in its package.json.`)]);
-  assert.deepEqual(titles(missing), ['Build frontend dependencies (dotnet build)', "Open @acme/shared-ui's exports", 'Show RAXBRIDGE088 in the Runic diagnostics catalog']);
+  assert.deepEqual(titles(missing), ['Build frontend dependencies (dotnet build)', "Open @acme/shared-ui's exports", 'Show RAXBRIDGE088 in the Runic Artifex diagnostics catalog']);
   assert.deepEqual(missing[0].command, { title: 'Build frontend dependencies (dotnet build)', command: 'rax.dependencies.build', arguments: [project] });
   await vscode.commands.executeCommand(missing[1].command.command, ...missing[1].command.arguments);
   await waitFor(() => vscode.window.activeTextEditor?.document.uri.fsPath === member, 'Open the exports did not open shared-ui/package.json');

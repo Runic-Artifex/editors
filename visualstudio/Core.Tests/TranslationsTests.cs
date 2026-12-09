@@ -115,11 +115,11 @@ public class TranslationsTests
         Check.True(TranslationsTool.KeptExisting(dryRun), "kept");
         Check.True(!TranslationsTool.KeptExisting("dry run: 3 new"), "nothing kept");
         Check.Equal("Dry run finished.", TranslationsTool.DryRunSummary(""));
-        Check.Equal("Imported .resx: wrote 1 file(s). See the Runic Translations output for each message.", TranslationsTool.ImportedMessage(CatalogFormat.Resx, "wrote de.ramf2\n"));
+        Check.Equal("Imported .resx: wrote 1 file(s). See the Runic Artifex Translations output for each message.", TranslationsTool.ImportedMessage(CatalogFormat.Resx, "wrote de.ramf2\n"));
         var failed = new TranslationsToolResult(1, "", "error: something\nRAXTR0001: The catalog does not compile.\n");
-        Check.Equal("rax-translations xliff export failed (RAXTR0001: The catalog does not compile.). See the Runic Translations output.",
+        Check.Equal("rax-translations xliff export failed (RAXTR0001: The catalog does not compile.). See the Runic Artifex Translations output.",
             TranslationsTool.FailureMessage(TranslationsTool.XliffExportArguments("rax.json", "out"), failed));
-        Check.Equal("rax-translations status --project failed (exit code 3). See the Runic Translations output.",
+        Check.Equal("rax-translations status --project failed (exit code 3). See the Runic Artifex Translations output.",
             TranslationsTool.FailureMessage(TranslationsTool.StatusArguments("rax.json"), new TranslationsToolResult(3, " ", "")));
     }
 

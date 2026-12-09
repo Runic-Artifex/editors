@@ -50,7 +50,7 @@ internal sealed class RaxToolWindowControl : ScrollViewer
             _ = RaxSdkState.Background.RunAsync(async () =>
             {
                 try { await RaxSdkState.Instance.EnsureScannedAsync(default); }
-                catch (Exception error) when (error is not OperationCanceledException) { SdkOutput.WriteLine("Could not find the Runic SDK projects: " + error.Message); }
+                catch (Exception error) when (error is not OperationCanceledException) { SdkOutput.WriteLine("Could not find the Runic Artifex SDK projects: " + error.Message); }
             });
         };
         Unloaded += (_, _) => RaxSdkState.Instance.Changed -= OnChanged;

@@ -67,7 +67,7 @@ internal sealed class NewFolders : ILanguageClientMiddleLayer2<JToken>
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             // A plan that fails says nothing about missing folders; Visual Studio applies the edit as before.
-            System.Diagnostics.Trace.WriteLine("Runic: new file folders: " + error.Message);
+            System.Diagnostics.Trace.WriteLine("Runic Artifex: new file folders: " + error.Message);
             return null;
         }
         if (refusal != null) _ = RaxSdkState.Background.RunAsync(() => report.ReportAsync(refusal));
