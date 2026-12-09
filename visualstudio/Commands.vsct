@@ -44,14 +44,14 @@
         <Icon guid="ImageCatalogGuid" id="Translate" />
         <CommandFlag>IconIsMoniker</CommandFlag>
         <CommandFlag>DynamicVisibility</CommandFlag>
-        <Strings><ButtonText>Preview Message</ButtonText><CanonicalName>.Tools.RaxPreviewMessage</CanonicalName></Strings>
+        <Strings><ButtonText>Preview Message</ButtonText><CanonicalName>.RunicArtifex.PreviewMessage</CanonicalName></Strings>
       </Button>
       <Button guid="guidRaxCommands" id="RestartLanguageServer" priority="0x0101" type="Button">
         <Parent guid="guidRaxCommands" id="ToolsTranslationsGroup" />
         <Icon guid="ImageCatalogGuid" id="Restart" />
         <CommandFlag>IconIsMoniker</CommandFlag>
         <CommandFlag>DynamicVisibility</CommandFlag>
-        <Strings><ButtonText>Restart Language Server</ButtonText><CanonicalName>.Tools.RaxRestartLanguageServer</CanonicalName></Strings>
+        <Strings><ButtonText>Restart Language Server</ButtonText><CanonicalName>.RunicArtifex.RestartLanguageServer</CanonicalName></Strings>
       </Button>
       <Button guid="guidRaxCommands" id="ShowTranslationsOutput" priority="0x0102" type="Button">
         <Parent guid="guidRaxCommands" id="ToolsTranslationsGroup" />

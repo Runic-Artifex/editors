@@ -61,8 +61,9 @@ are installed both start a language server for the same files:
 2. Install Runic DevKit ([Install](#install)).
 
 Keyboard shortcuts assigned to the former **Tools → Runic: …** commands belong to
-the former command set; assign them again. Their command names
-(`Tools.RaxPreviewMessage`, `Tools.RaxRestartLanguageServer`) are unchanged.
+the former command set; assign them again. Since DevKit 0.25 their command names are
+`RunicArtifex.PreviewMessage` and `RunicArtifex.RestartLanguageServer`, as every DevKit command is
+`RunicArtifex.<command>`.
 
 ## Moving to the Runic Artifex tool IDs
 

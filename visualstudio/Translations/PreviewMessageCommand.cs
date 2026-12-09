@@ -11,7 +11,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Preview Message (<c>Tools.RaxPreviewMessage</c>), also in the editor context menu. Shown while
+/// Tools → Runic → Preview Message (<c>RunicArtifex.PreviewMessage</c>), also in the editor context menu. Shown while
 /// an <c>.mf2</c> or <c>.ramf2</c> document is active.
 /// </summary>
 internal sealed class PreviewMessageCommand : RaxCommandHandler
