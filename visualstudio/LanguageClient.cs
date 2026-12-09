@@ -90,13 +90,13 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
         if (string.IsNullOrEmpty(file)) file = solution;
         // A project opened without a solution file leaves Solution.FullName empty, not null.
         solutionKey = string.IsNullOrEmpty(solution) ? file ?? "" : solution!;
-        attempt = new ServerStartAttempt { Dotnet = RaxSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RaxSettings.DotnetVariable)) };
+        attempt = new ServerStartAttempt { Dotnet = RaxSettings.Dotnet(options.DotnetPath, RaxSettings.Variable(RaxSettings.DotnetVariable).Value) };
         lock (stderrTail) stderrTail.Clear();
         DisposeProcess();
         try
         {
             if (string.IsNullOrEmpty(file)) throw new InvalidOperationException("Open an MF2 document in the solution or folder containing the local Runic tool manifest.");
-            var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, Environment.GetEnvironmentVariable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
+            var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, RaxSettings.Variable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
             var launch = ServerLaunch.Find(Path.GetDirectoryName(file)!, assembly);
             attempt.Directory = launch.Directory;
             if (launch.UsesToolManifest) await ServerTrustGate.RequireAsync(launch.Directory, solutionDirectory, token);

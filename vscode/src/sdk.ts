@@ -15,6 +15,7 @@ import { coverageLine, errorSummary, type StatusResult } from "./status.js";
 import { buildTasks, devExtraArguments, hasTask, parseRunProperties, requestedProfile, runPropertiesArguments, substitutePath, taskReference, taskLabelsOf, templateTaskLabels, templateWindowConfiguration, windowDebugConfigurations, windowLaunchConfiguration } from "./window-debug.js";
 import { launchSettingsPath, parseEnvFile, readLaunchProfiles, selectLaunchProfile, type LaunchProfile } from "./launch-settings.js";
 import { defaultCoreTool, detectWorkspace, projectCoreTool, projectRaxToolVersion, type WorkspaceKind } from "./workspace.js";
+import { formerId } from "./identity.js";
 
 /** What the Runic SDK features need from the rest of the extension. */
 export interface SdkHost {
@@ -55,7 +56,16 @@ class DevExitError extends Error {
   constructor(message: string, readonly project: string, readonly missingTools: boolean) { super(message); }
 }
 
-interface RaxTaskDefinition extends vscode.TaskDefinition { type: "rax"; command: "dev" | "doctor" | "build"; noWindow?: boolean; project?: string }
+/** A task of the extension's `rax` type, or of its former type (DevKit 0.24's tasks.json, D101.2). */
+interface RaxTaskDefinition extends vscode.TaskDefinition { type: string; command: "dev" | "doctor" | "build"; noWindow?: boolean; project?: string }
+/** The extension's task and debug type, and the former one that stays an alias through 1.0.x (D101.2). */
+const taskType = "rax";
+const formerType = formerId(taskType)!;
+const isRaxTaskType = (type: unknown) => type === taskType || type === formerType;
+/** Sets a context key and its former spelling, which a user's keybinding may name in its `when` clause (D101.2). */
+function setContext(key: string, value: boolean) {
+  for (const name of [key, formerId(key)]) if (name) void vscode.commands.executeCommand("setContext", name, value);
+}
 
 const pollInterval = 2000;
 const doctorSource = "rax doctor";
@@ -140,19 +150,19 @@ export class RaxSdk implements vscode.Disposable {
       vscode.window.registerTreeDataProvider("rax.viewModels", this.viewModelsView),
       vscode.window.registerTreeDataProvider("rax.doctor", this.doctorView),
       vscode.window.registerTreeDataProvider("rax.translationsStatus", this.translationsView),
-      vscode.tasks.registerTaskProvider("rax", {
+      vscode.tasks.registerTaskProvider(taskType, {
         provideTasks: () => [...this.projects.values()].flatMap(state => [this.task(state, "dev"), this.task(state, "dev", true), this.task(state, "build"), this.task(state, "doctor")]),
-        resolveTask: task => {
-          const definition = task.definition as RaxTaskDefinition;
-          const folder = task.scope && typeof task.scope === "object" ? task.scope as vscode.WorkspaceFolder : undefined;
-          const project = this.resolveTaskProject(definition, folder);
-          const state = project ? this.projects.get(project) : undefined;
-          return state ? this.task(state, definition.command, definition.noWindow, definition) : undefined;
-        },
+        resolveTask: task => this.resolveTask(task),
       }),
-      vscode.debug.registerDebugConfigurationProvider("rax", {
+      // DevKit 0.24's task type in a tasks.json runs the same task; it lists none of its own (D101.2).
+      vscode.tasks.registerTaskProvider(formerType, { provideTasks: () => [], resolveTask: task => this.resolveTask(task) }),
+      vscode.debug.registerDebugConfigurationProvider(taskType, {
         provideDebugConfigurations: folder => this.debugConfigurations(folder),
         resolveDebugConfiguration: (folder, configuration, token) => this.resolveWindowDebug(folder, configuration, token),
+      }),
+      // DevKit 0.24's debug type in a launch.json debugs the same Window (D101.2).
+      vscode.debug.registerDebugConfigurationProvider(formerType, {
+        resolveDebugConfiguration: (folder, configuration, token) => this.resolveWindowDebug(folder, { ...configuration, type: taskType }, token),
       }),
       // Run and Debug's list: one entry per Window project and launch profile (design/ide-run-debug E2).
       vscode.debug.registerDebugConfigurationProvider("rax", {
@@ -232,8 +242,8 @@ export class RaxSdk implements vscode.Disposable {
     for (const project of [...this.projects.keys()]) if (!seen.has(project)) { this.projects.delete(project); this.doctorDiagnostics.delete(vscode.Uri.file(project)); this.publishDevProblems(); }
     this.libraries = libraries.sort();
     const kinds = [...this.kinds.values()];
-    void vscode.commands.executeCommand("setContext", "rax.sdkProject", kinds.some(kind => kind.sdkProjects.length > 0));
-    void vscode.commands.executeCommand("setContext", "rax.translationsProject", kinds.some(kind => kind.translationsProjects.length > 0));
+    setContext("rax.sdkProject", kinds.some(kind => kind.sdkProjects.length > 0));
+    setContext("rax.translationsProject", kinds.some(kind => kind.translationsProjects.length > 0));
     this.loadSourceMaps();
     this.scanned = this.refreshSessions().then(() => this.loadDependencies());
     this.devView.refresh(); this.doctorView.refresh(); this.translationsView.refresh();
@@ -246,7 +256,7 @@ export class RaxSdk implements vscode.Disposable {
 
   private sessionChanged(state: ProjectState, snapshot: DevSnapshot) {
     this.log.info(`${basename(state.project)}: dotnet rax dev ${devStateLabel(snapshot)}${snapshot.session ? ` (process ${snapshot.session.processId})` : ""}`);
-    void vscode.commands.executeCommand("setContext", "rax.devActive", [...this.projects.values()].some(item => isActive(item.follower.snapshot)));
+    setContext("rax.devActive", [...this.projects.values()].some(item => isActive(item.follower.snapshot)));
     this.loadDependencies();
     // A stopped session's failure, or a new session without one.
     this.publishDevProblems();
@@ -372,6 +382,15 @@ export class RaxSdk implements vscode.Disposable {
 
   // ---- dotnet rax dev ---------------------------------------------------------------------------------------------
 
+  /** A task of a tasks.json, of the extension's type or its former one, as the extension's task of that project. */
+  private resolveTask(task: vscode.Task): vscode.Task | undefined {
+    const definition = task.definition as RaxTaskDefinition;
+    const folder = task.scope && typeof task.scope === "object" ? task.scope as vscode.WorkspaceFolder : undefined;
+    const project = this.resolveTaskProject(definition, folder);
+    const state = project ? this.projects.get(project) : undefined;
+    return state ? this.task(state, definition.command, definition.noWindow, definition) : undefined;
+  }
+
   /** A task of the extension's `rax` type; `dev` gets the `$rax-dev` problem matcher, as the template's task does. */
   private task(state: ProjectState, command: RaxTaskDefinition["command"], noWindow = false, definition?: RaxTaskDefinition, extra: readonly string[] = [], toolVersion = projectRaxToolVersion(state.project)): vscode.Task {
     const dotnet = this.host.dotnetPath(state.folder);
@@ -444,7 +463,7 @@ export class RaxSdk implements vscode.Disposable {
   private isDevTask(state: ProjectState, task: vscode.Task, labels: readonly string[] = [templateTaskLabels.dev, templateTaskLabels.devNoWindow, templateTaskLabels.devBrowser]): boolean {
     const sameFolder = typeof task.scope === "object" && (task.scope as vscode.WorkspaceFolder).uri?.toString() === state.folder.uri.toString();
     if (!sameFolder) return false;
-    if (task.definition.type === "rax" && task.definition.command === "dev") return this.resolveTaskProject(task.definition as RaxTaskDefinition, state.folder) === state.project;
+    if (isRaxTaskType(task.definition.type) && task.definition.command === "dev") return this.resolveTaskProject(task.definition as RaxTaskDefinition, state.folder) === state.project;
     return task.source === "Workspace" && labels.some(label => taskLabelsOf(label).includes(task.name));
   }
 

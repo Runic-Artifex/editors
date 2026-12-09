@@ -19,6 +19,9 @@ namespace RunicArtifex.DevKit.VisualStudio.Settings;
 [Guid("0e7b3d51-8a24-4c6f-9d13-6b5e2f8a7c90")]
 public sealed class RaxOptionsPage : DialogPage
 {
+    // DevKit 0.24's page stored the same options under its former type name (RaxSettings.OptionsStorage).
+    public RaxOptionsPage() { SettingsRegistryPath = RaxSettings.OptionsStorage; }
+
     [Category("General")]
     [DisplayName(".NET executable")]
     [Description("The dotnet executable that runs the project-local Runic tools (dotnet rax, rax-translations). Empty uses the RAX_DOTNET environment variable, else dotnet on the PATH. Applies when the language server next starts.")]

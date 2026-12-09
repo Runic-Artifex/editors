@@ -78,8 +78,8 @@ internal static class TranslationsWorkspace
     {
         var options = await RaxOptionsPage.GetAsync(cancellationToken);
         string? solutionDirectory = await SolutionDirectoryAsync(cancellationToken);
-        string dotnet = RaxSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RaxSettings.DotnetVariable));
-        var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, Environment.GetEnvironmentVariable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
+        string dotnet = RaxSettings.Dotnet(options.DotnetPath, RaxSettings.Variable(RaxSettings.DotnetVariable).Value);
+        var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, RaxSettings.Variable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
         await TaskScheduler.Default;
         return TranslationsTool.Find(Path.GetDirectoryName(project) ?? project, dotnet, assembly, toolArguments);
     }

@@ -39,7 +39,7 @@ internal sealed class RaxSdkState
     {
         var options = await Settings.RaxOptionsPage.GetAsync(cancellationToken);
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-        return RaxSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RaxSettings.DotnetVariable));
+        return RaxSettings.Dotnet(options.DotnetPath, RaxSettings.Variable(RaxSettings.DotnetVariable).Value);
     }
 
     private readonly Dictionary<string, FileSystemWatcher[]> watchers = new(StringComparer.OrdinalIgnoreCase);

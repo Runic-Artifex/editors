@@ -55,6 +55,7 @@
     "workspaceContains:**/runic.json",
     "onDebugResolve:rax",
     "onDebugDynamicConfigurations:rax",
+    "onDebugResolve:runic",
     "onCommand:runicTranslations.restart",
     "onCommand:runicTranslations.showOutput",
     "onCommand:runicTranslations.preview",
@@ -71,7 +72,42 @@
     "onCommand:runicTranslations.importXliffDryRun",
     "onCommand:runicTranslations.overrideLibraryMessage",
     "onCommand:runicTranslations.showStatus",
-    "onCommand:runicTranslations.importCatalog"
+    "onCommand:runicTranslations.importCatalog",
+    "onCommand:runic.translations.restart",
+    "onCommand:runic.translations.showOutput",
+    "onCommand:runic.translations.preview",
+    "onCommand:runic.translations.previewSamples",
+    "onCommand:runic.translations.previewLocale",
+    "onCommand:runic.translations.previewRequestedLocale",
+    "onCommand:runic.translations.previewTimeZone",
+    "onCommand:runic.translations.renameInput",
+    "onCommand:runic.translations.renameSlot",
+    "onCommand:runic.translations.extractGroup",
+    "onCommand:runic.translations.inlineResource",
+    "onCommand:runic.translations.renameResource",
+    "onCommand:runic.translations.exportXliff",
+    "onCommand:runic.translations.importXliffDryRun",
+    "onCommand:runic.translations.overrideLibraryMessage",
+    "onCommand:runic.translations.showStatus",
+    "onCommand:runic.translations.importCatalog",
+    "onCommand:runic.dev.start",
+    "onCommand:runic.dev.startNoWindow",
+    "onCommand:runic.dev.stop",
+    "onCommand:runic.dev.debugWindow",
+    "onCommand:runic.dev.openBrowser",
+    "onCommand:runic.dev.openSessionFile",
+    "onCommand:runic.dev.actions",
+    "onCommand:runic.doctor.run",
+    "onCommand:runic.dependencies.build",
+    "onCommand:runic.dependencies.install",
+    "onCommand:runic.dependencies.openPackage",
+    "onCommand:runic.dependencies.show",
+    "onCommand:runic.dependencies.run",
+    "onCommand:runic.viewModels.refresh",
+    "onCommand:runic.openSourceLocation",
+    "onCommand:runic.translations.refreshStatusView",
+    "onCommand:runic.showOutput",
+    "onCommand:runic.tools.restore"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
@@ -484,6 +520,31 @@
         }
       },
       {
+        "type": "runic",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "build",
+              "doctor"
+            ],
+            "description": "dev: dotnet rax dev; build: dotnet build; doctor: dotnet rax doctor."
+          },
+          "noWindow": {
+            "type": "boolean",
+            "description": "dev only: dotnet rax dev --no-window, for a Window that the debugger starts."
+          },
+          "project": {
+            "type": "string",
+            "description": "The project file, relative to the workspace folder; needed when the folder has several Runic SDK projects."
+          }
+        }
+      },
+      {
         "type": "rax-tools",
         "required": [
           "command"
@@ -532,6 +593,23 @@
       },
       {
         "name": "rax-dev-none",
+        "regexp": "(?!)",
+        "file": 1,
+        "line": 2,
+        "message": 3
+      },
+      {
+        "name": "runic-dev",
+        "regexp": "^\\s*(?:\\[[A-Za-z][\\w-]*\\]\\s+)?(?:\\d+>)?(\\S(?:(?!:\\s).)*?)(?:\\((\\d+)(?:,(\\d+))?(?:,\\d+,\\d+)?\\))?\\s*:\\s+(?:[^\\s:]+\\s+)?(error|warning)\\s+([A-Za-z]+\\d+)\\s*:\\s*(.*?)(?:\\s+\\[[^\\]]+\\])?$",
+        "file": 1,
+        "line": 2,
+        "column": 3,
+        "severity": 4,
+        "code": 5,
+        "message": 6
+      },
+      {
+        "name": "runic-dev-none",
         "regexp": "(?!)",
         "file": 1,
         "line": 2,
@@ -586,6 +664,62 @@
       {
         "name": "rax-dev-terminal-no-window",
         "label": "dotnet rax dev --no-window (DevKit's terminal)",
+        "owner": "rax",
+        "source": "rax",
+        "pattern": "$rax-dev-none",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\[dev\\] Evaluating",
+          "endsPattern": "^\\[dev\\] Ready$"
+        }
+      },
+      {
+        "name": "runic-dev",
+        "label": "dotnet rax dev (DevKit 0.24's name)",
+        "owner": "rax",
+        "source": "rax",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": "$rax-dev",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\[dev\\] (Evaluating|Window exited|Reloading)",
+          "endsPattern": "^\\[dev\\] Ready$"
+        }
+      },
+      {
+        "name": "runic-dev-no-window",
+        "label": "dotnet rax dev --no-window (DevKit 0.24's name)",
+        "owner": "rax",
+        "source": "rax",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": "$rax-dev",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\[dev\\] Evaluating",
+          "endsPattern": "^\\[dev\\] Ready$"
+        }
+      },
+      {
+        "name": "runic-dev-terminal",
+        "label": "dotnet rax dev (DevKit's terminal) (DevKit 0.24's name)",
+        "owner": "rax",
+        "source": "rax",
+        "pattern": "$rax-dev-none",
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^\\[dev\\] (Evaluating|Window exited|Reloading)",
+          "endsPattern": "^\\[dev\\] Ready$"
+        }
+      },
+      {
+        "name": "runic-dev-terminal-no-window",
+        "label": "dotnet rax dev --no-window (DevKit's terminal) (DevKit 0.24's name)",
         "owner": "rax",
         "source": "rax",
         "pattern": "$rax-dev-none",
@@ -754,6 +888,12 @@
             }
           }
         ]
+      },
+      {
+        "type": "runic",
+        "label": "Runic Window (DevKit 0.24's debug type)",
+        "hiddenWhen": "true",
+        "deprecated": "Use \"type\": \"rax\". DevKit still runs this debug type of DevKit 0.24 through 1.0.x."
       }
     ],
     "configuration": {
@@ -780,6 +920,31 @@
           ],
           "default": "off",
           "description": "Traces the communication with the Runic language server in its output. Replaces runicTranslations.trace.server."
+        },
+        "runic.dotnetPath": {
+          "type": "string",
+          "default": "dotnet",
+          "scope": "machine-overridable",
+          "markdownDeprecationMessage": "Use `#rax.dotnetPath#`. This setting of DevKit 0.24 still applies while that one is not set.",
+          "description": "Former setting of DevKit 0.24; use rax.dotnetPath."
+        },
+        "runic.translations.serverAssembly": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDeprecationMessage": "Use `#rax.translations.serverAssembly#`. This setting of DevKit 0.24 still applies while that one is not set.",
+          "description": "Former setting of DevKit 0.24; use rax.translations.serverAssembly."
+        },
+        "runic.translations.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "markdownDeprecationMessage": "Use `#rax.translations.trace.server#`. This setting of DevKit 0.24 still applies while that one is not set.",
+          "description": "Former setting of DevKit 0.24; use rax.translations.trace.server."
         },
         "runicTranslations.dotnetPath": {
           "type": "string",
