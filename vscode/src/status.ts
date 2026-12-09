@@ -72,7 +72,7 @@ export function statusHtml(result: StatusResult): string {
 
 /**
  * The status bar text and tooltip. Running shows the catalog, the file's locale and its coverage
- * (`Runic: app · de 87%`); the other states name the server state, and a failure keeps its reason
+ * (`Runic Artifex: app · de 87%`); the other states name the server state, and a failure keeps its reason
  * in the tooltip.
  */
 export function statusPresentation(state: ServerState, info?: DocumentInfo, failure?: string, coverage?: StatusLocale): StatusPresentation {
