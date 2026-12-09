@@ -40,6 +40,8 @@ public sealed class DevProcess : IDisposable
 
     /// <summary>The variable that asks <c>dotnet rax dev</c> (0.22) to stop at a <c>stop</c> line or the end of its standard input.</summary>
     public const string StopOnInputVariable = "RAX_DEV_STOP_ON_INPUT";
+    /// <summary>The same request in the former spelling, for a 0.24 tool's <c>dev</c>, through 1.0.x (D079.13, D099.3).</summary>
+    public const string FormerStopOnInputVariable = "RUNIC_DEV_STOP_ON_INPUT";  // rax-rename: keep
 
     /// <summary>How long <see cref="StopAsync(TimeSpan)"/> waits for <c>dev</c> to stop on its input before it ends the process.</summary>
     public static readonly TimeSpan DefaultInputStopTimeout = TimeSpan.FromSeconds(10);
@@ -91,8 +93,9 @@ public sealed class DevProcess : IDisposable
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
         };
         start.EnvironmentVariables["DOTNET_NOLOGO"] = "1";
-        if (stopOnInput) start.EnvironmentVariables[StopOnInputVariable] = "1";
-        else start.EnvironmentVariables.Remove(StopOnInputVariable);
+        foreach (string name in new[] { StopOnInputVariable, FormerStopOnInputVariable })
+            if (stopOnInput) start.EnvironmentVariables[name] = "1";
+            else start.EnvironmentVariables.Remove(name);
         var process = new Process { StartInfo = start, EnableRaisingEvents = true };
         var dev = new DevProcess(process, project, noWindow, stopOnInput, onLine) { CommandLine = program + " " + start.Arguments };
         process.OutputDataReceived += (_, args) => { if (args.Data == null) dev.outputClosed.TrySetResult(true); else dev.Line(args.Data); };

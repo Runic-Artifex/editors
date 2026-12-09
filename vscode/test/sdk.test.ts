@@ -779,7 +779,7 @@ test("without the stop request dev is ended by force at once, and a second force
 test("spawnDev passes RAX_DEV_STOP_ON_INPUT only when asked, and a real child stops on its input", async () => {
   if (process.platform === "win32") return;
   const run = async (stopOnInput: boolean) => {
-    const child = spawnDev("/bin/sh", ["-c", "echo \"variable=${RAX_DEV_STOP_ON_INPUT:-unset}\"; read line; echo \"input=$line\"; exit 130"], tmpdir(), stopOnInput, { ...process.env, [stopOnInputVariable]: "1" });
+    const child = spawnDev("/bin/sh", ["-c", "echo \"variable=${RAX_DEV_STOP_ON_INPUT:-unset}\"; echo \"former=${RUNIC_DEV_STOP_ON_INPUT:-unset}\"; read line; echo \"input=$line\"; exit 130"], tmpdir(), stopOnInput, { ...process.env, [stopOnInputVariable]: "1" });  // rax-rename: keep
     const closed = new Promise(resolveClose => child.once("close", resolveClose));
     let output = "";
     child.stdout!.setEncoding("utf8"); child.stdout!.on("data", (text: string) => { output += text; });
@@ -792,6 +792,7 @@ test("spawnDev passes RAX_DEV_STOP_ON_INPUT only when asked, and a real child st
   expect(asked.how).toBe("input");
   expect(asked.code).toBe(130);
   expect(asked.output).toContain("variable=1");
+  expect(asked.output).toContain("former=1");
   expect(asked.output).toContain("input=stop");
   const older = await run(false);
   expect(older.output).toContain("variable=unset");

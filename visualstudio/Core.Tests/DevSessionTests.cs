@@ -534,7 +534,7 @@ public class DevSessionTests
         var lines = new List<string>();
         var ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         // As dev 0.22 with RAX_DEV_STOP_ON_INPUT=1 (sdk#1092): a stop line ends it with 130, as Ctrl+C does.
-        using var dev = FakeDev(root, "echo \"variable=$RAX_DEV_STOP_ON_INPUT\"; read line; echo \"input=$line\"; exit 130", stopOnInput: true, lines, ready);
+        using var dev = FakeDev(root, "echo \"variable=$RAX_DEV_STOP_ON_INPUT\"; echo \"former=$RUNIC_DEV_STOP_ON_INPUT\"; read line; echo \"input=$line\"; exit 130", stopOnInput: true, lines, ready);  // rax-rename: keep
         Check.True(dev.StopOnInput, "stop on input");
         Check.True(ready.Task.Wait(TimeSpan.FromSeconds(20)), "Ready line");
         Check.Equal(DevStop.Input, await dev.StopAsync(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10)));
@@ -542,6 +542,7 @@ public class DevSessionTests
         lock (lines)
         {
             Check.True(lines.Contains("variable=1"), "RAX_DEV_STOP_ON_INPUT=1 in dev's environment");
+            Check.True(lines.Contains("former=1"), "the former variable too, for a 0.24 dev");
             Check.True(lines.Contains("input=stop"), "the stop line");
         }
         Check.Equal(DevStop.AlreadyExited, await dev.StopAsync(TimeSpan.FromSeconds(1)));
