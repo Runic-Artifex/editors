@@ -6,27 +6,27 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow.Sections;
 
 /// <summary>
-/// VS Code's Doctor view: the result of <c>dotnet runic doctor</c> per Runic SDK project, failures first, each check with
+/// VS Code's Doctor view: the result of <c>dotnet rax doctor</c> per Runic SDK project, failures first, each check with
 /// its remediation. The same findings go to the Error List (<see cref="DoctorErrorList"/>).
 /// </summary>
-internal sealed class DoctorSection : RunicToolWindowSection
+internal sealed class DoctorSection : RaxToolWindowSection
 {
-    public override RunicSection Section => RunicSection.Doctor;
+    public override RaxSection Section => RaxSection.Doctor;
 
-    public override FrameworkElement CreateContent(RunicSectionInfo info)
+    public override FrameworkElement CreateContent(RaxSectionInfo info)
     {
-        string run = RunicCommandCatalog.Get(RunicCommandIds.RunDoctor).Title;
+        string run = RaxCommandCatalog.Get(RaxCommandIds.RunDoctor).Title;
         return new SdkTreeView(info.Title, SdkSections.Doctor, SdkSections.DoctorWelcome,
-            new SectionAction(run, (_, cancellationToken) => RunicSdkState.Instance.RunDoctorAsync(null, cancellationToken)),
-            new[] { new SectionAction(run, (row, cancellationToken) => RunicSdkState.Instance.RunDoctorAsync(Targets(row), cancellationToken), _ => true) },
+            new SectionAction(run, (_, cancellationToken) => RaxSdkState.Instance.RunDoctorAsync(null, cancellationToken)),
+            new[] { new SectionAction(run, (row, cancellationToken) => RaxSdkState.Instance.RunDoctorAsync(Targets(row), cancellationToken), _ => true) },
             row =>
             {
                 if (row.Action == RowAction.RunDoctor)
-                    _ = RunicSdkState.Background.RunAsync(() => RunicSdkState.Instance.RunDoctorAsync(Targets(row), default));
+                    _ = RaxSdkState.Background.RunAsync(() => RaxSdkState.Instance.RunDoctorAsync(Targets(row), default));
             });
     }
 
     /// <summary>The row's project, as VS Code's doctor items run their own project.</summary>
     private static SdkProjectState[]? Targets(TreeRow? row)
-        => row?.Project is { } project ? RunicSdkState.Instance.Projects.Where(state => string.Equals(state.Project, project, StringComparison.OrdinalIgnoreCase)).ToArray() : null;
+        => row?.Project is { } project ? RaxSdkState.Instance.Projects.Where(state => string.Equals(state.Project, project, StringComparison.OrdinalIgnoreCase)).ToArray() : null;
 }

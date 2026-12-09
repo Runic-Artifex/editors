@@ -6,7 +6,7 @@ using TUnit.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
 /// <summary>
-/// runic-editors#23: Debug the Window's running state recovers from a hung attach and a solution reload without a
+/// editors#23: Debug the Window's running state recovers from a hung attach and a solution reload without a
 /// Visual Studio restart.
 /// </summary>
 public class SingleRunTests

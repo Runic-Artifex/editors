@@ -117,18 +117,18 @@ test("Release rejects a version the IDE formats cannot express before looking fo
 
 const dotnet = spawnSync("dotnet", ["--version"], { encoding: "utf8" }).status === 0;
 test.skipIf(!dotnet)("the Visual Studio project stamps the mapped version from eng/version.json", () => {
-  const msbuild = (...properties) => spawnSync("dotnet", ["msbuild", project, "-nologo", "-getTargetResult:GetRunicVsixVersion", ...properties],
+  const msbuild = (...properties) => spawnSync("dotnet", ["msbuild", project, "-nologo", "-getTargetResult:GetRaxVsixVersion", ...properties],
     { cwd: root, encoding: "utf8" });
-  const stamped = result => JSON.parse(result.stdout).TargetResults.GetRunicVsixVersion;
+  const stamped = result => JSON.parse(result.stdout).TargetResults.GetRaxVsixVersion;
   const current = stamped(msbuild());
   expect(current.Result).toBe("Success");
   expect(current.Items.map(item => item.Identity)).toEqual([ideVersions(releaseVersion()).visualStudio]);
   for (const [release, visualStudio] of [table[1], table[3], table[4], table[11]])
-    expect(stamped(msbuild(`-p:RunicIdeReleaseVersion=${release}`)).Items.map(item => item.Identity)).toEqual([visualStudio]);
+    expect(stamped(msbuild(`-p:RaxIdeReleaseVersion=${release}`)).Items.map(item => item.Identity)).toEqual([visualStudio]);
   for (const [release, visualStudio] of limits)
-    expect(stamped(msbuild(`-p:RunicIdeReleaseVersion=${release}`)).Items.map(item => item.Identity)).toEqual([visualStudio]);
+    expect(stamped(msbuild(`-p:RaxIdeReleaseVersion=${release}`)).Items.map(item => item.Identity)).toEqual([visualStudio]);
   for (const version of ["0.6.0-beta.1", ...tooLarge]) {
-    const refused = msbuild(`-p:RunicIdeReleaseVersion=${version}`);
+    const refused = msbuild(`-p:RaxIdeReleaseVersion=${version}`);
     expect(refused.status).not.toBe(0);
     expect(refused.stdout + refused.stderr).toContain("cannot be mapped to a VSIX version");
   }
@@ -136,7 +136,7 @@ test.skipIf(!dotnet)("the Visual Studio project stamps the mapped version from e
 
 test("both manifests take their version from the build, never from a committed number", () => {
   expect(read("visualstudio/source.extension.vsixmanifest"))
-    .toContain('<Identity Id="RunicArtifex.DevKit.VisualStudio" Version="|%CurrentProject%;GetRunicVsixVersion|"');
+    .toContain('<Identity Id="RunicArtifex.DevKit.VisualStudio" Version="|%CurrentProject%;GetRaxVsixVersion|"');
   const extension = JSON.parse(read("vscode/package.json"));
   expect(extension.scripts.package).toBe("bun run build && node package.mjs");
   // package.mjs stamps "preview" (false since 0.23, D077.4); CI also packages a final release to check it.

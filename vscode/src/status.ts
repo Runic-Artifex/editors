@@ -2,7 +2,7 @@
 export type ServerState = "starting" | "running" | "stopped" | "failed";
 
 /**
- * The `runic/documentInfo` answer: the owning catalog and the file's locale (null when unknown). For an override source of a
+ * The `rax/documentInfo` answer: the owning catalog and the file's locale (null when unknown). For an override source of a
  * library catalog, `catalog` is the library's and `library` names its package and version.
  */
 export interface DocumentInfo { project: string | null; catalog: string | null; baseLocale: string | null; locale: string | null; library?: string | null }
@@ -15,7 +15,7 @@ export function errorSummary(error: unknown): string {
   return (text.split(/\r?\n/, 1)[0] ?? "").replace(/^Error: /, "").trim() || "Unknown error.";
 }
 
-/** One locale of `runic-translations status` (`runic.translations.status/1`). */
+/** One locale of `rax-translations status` (`rax.translations.status/1`). */
 export interface StatusLocale {
   locale: string; fallbackLocale?: string; translated: number; fallback: number; missing: number; coverage: number;
   stale?: number; minimumCoverage?: number; belowThreshold: boolean;
@@ -26,15 +26,15 @@ export interface StatusProject { project: string; catalog: string; baseLocale: s
 export interface StatusResult { projects: StatusProject[]; belowThreshold: boolean }
 
 /**
- * The payload of `runic-translations status --format json`: the same numbers, thresholds and per-locale completeness
+ * The payload of `rax-translations status --format json`: the same numbers, thresholds and per-locale completeness
  * policy as the command line and the Translations Editor. A failing envelope throws with its fault message.
  */
 export function parseStatus(stdout: string): StatusResult {
   const envelope = JSON.parse(stdout) as { payloadType?: string; payload?: unknown; success?: boolean; fault?: { message?: string } | null };
-  if (envelope.payloadType !== "runic.translations.status/1" || typeof envelope.payload !== "object" || envelope.payload === null)
-    throw new Error(envelope.fault?.message ?? "runic-translations status returned no status report.");
+  if (envelope.payloadType !== "rax.translations.status/1" || typeof envelope.payload !== "object" || envelope.payload === null)
+    throw new Error(envelope.fault?.message ?? "rax-translations status returned no status report.");
   const result = envelope.payload as StatusResult;
-  if (!Array.isArray(result.projects)) throw new Error("runic-translations status returned an invalid status report.");
+  if (!Array.isArray(result.projects)) throw new Error("rax-translations status returned an invalid status report.");
   return result;
 }
 
@@ -66,7 +66,7 @@ export function statusHtml(result: StatusResult): string {
     const rows = project.locales.map(locale => `<tr${locale.belowThreshold ? ' class="below"' : ""}><th scope="row">${escape(locale.locale)}${locale.locale === project.baseLocale ? " (base)" : locale.fallbackLocale ? ` → ${escape(locale.fallbackLocale)}` : ""}</th><td>${locale.translated}</td><td>${locale.fallback}</td><td>${locale.missing}</td>${stale ? `<td>${locale.stale ?? "–"}</td>` : ""}<td>${escape(percent(locale.coverage))}${locale.minimumCoverage !== undefined ? ` (min ${escape(percent(locale.minimumCoverage))})` : ""}</td><td>${escape(locale.completeness ?? (locale.locale === project.baseLocale ? "–" : ""))}</td></tr>`).join("");
     return `<h2>${escape(project.catalog)}</h2><p>${escape(project.project)} · ${project.messages} message(s) · base locale ${escape(project.baseLocale)}${stale ? ` · review file ${escape(project.reviewFile)}` : ""}</p><table><thead><tr><th scope="col">Locale</th><th scope="col">Translated</th><th scope="col">Fallback</th><th scope="col">Missing</th>${stale ? '<th scope="col">Stale</th>' : ""}<th scope="col">Coverage</th><th scope="col">Missing translations</th></tr></thead><tbody>${rows}</tbody></table>`;
   }).join("");
-  return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font:var(--vscode-font-size) var(--vscode-font-family);padding:1rem}table{border-collapse:collapse}th,td{padding:.25rem .75rem;text-align:right;border-bottom:1px solid var(--vscode-panel-border)}th[scope=row],thead th:first-child{text-align:left}.below{color:var(--vscode-errorForeground)}</style></head><body><h1>Translation status</h1>${tables}<p>From runic-translations status, the same report as the command line and the Translations Editor.</p></body></html>`;
+  return `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{font:var(--vscode-font-size) var(--vscode-font-family);padding:1rem}table{border-collapse:collapse}th,td{padding:.25rem .75rem;text-align:right;border-bottom:1px solid var(--vscode-panel-border)}th[scope=row],thead th:first-child{text-align:left}.below{color:var(--vscode-errorForeground)}</style></head><body><h1>Translation status</h1>${tables}<p>From rax-translations status, the same report as the command line and the Translations Editor.</p></body></html>`;
 }
 
 /**

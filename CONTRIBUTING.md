@@ -17,10 +17,10 @@ pushing:
 | Visual Studio extension | Windows only: `dotnet restore eng/release/vsixpublisher --locked-mode`, `msbuild visualstudio/RunicArtifex.DevKit.VisualStudio.csproj /restore /m:1 /p:Configuration=Release /p:RestoreLockedMode=true`, then `python visualstudio/package.py --configuration Release`, `bun eng/release/release.mjs check-vsix visualstudio visualstudio/artifacts/runic-devkit-vs.vsix` (VsixPublisher's offline publish checks; also on Linux with a VSIX copied from Windows) and `dotnet run --project visualstudio/Core.Tests`. On Linux, `dotnet build visualstudio` cross-compiles it |
 
 The VS Code host test and CI run the language server of the
-`dotnet-runic-translations` release in `.config/dotnet-tools.json`, restored from
-NuGet; neither builds runic-translations-sdk. To test against a local server build,
-set `RUNIC_TRANSLATIONS_SERVER_ASSEMBLY` (VS Code host test) or
-`RUNIC_TRANSLATIONS_SERVER` (Visual Studio) to its `dotnet-runic-translations.dll`.
+`RunicArtifex.Translations.Tool` release in `.config/dotnet-tools.json`, restored from
+NuGet; neither builds rax-translations-sdk. To test against a local server build,
+set `RAX_TRANSLATIONS_SERVER_ASSEMBLY` (VS Code host test) or
+`RAX_TRANSLATIONS_SERVER` (Visual Studio) to its `RunicArtifex.Translations.Tool.dll`.
 
 ## Dependencies
 

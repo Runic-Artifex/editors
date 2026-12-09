@@ -24,7 +24,7 @@ public sealed class DoctorCheck
     public string? Remediation { get; }
 }
 
-/// <summary><c>dotnet runic doctor --format json</c> (<c>runic.application.tool.doctor/1</c>, tools/dotnet-runic/README.md "Doctor JSON output").</summary>
+/// <summary><c>dotnet rax doctor --format json</c> (<c>rax.application.tool.doctor/1</c>, tools/RunicArtifex.Tool/README.md "Doctor JSON output").</summary>
 public sealed class DoctorReport
 {
     internal DoctorReport(string project, bool healthy, int passed, int warnings, int failed, IReadOnlyList<DoctorCheck> checks)
@@ -42,17 +42,17 @@ public sealed class DoctorReport
 }
 
 /// <summary>Severity of an Error List entry.</summary>
-public enum RunicErrorSeverity { Error, Warning, Message }
+public enum RaxErrorSeverity { Error, Warning, Message }
 
 /// <summary>One Error List entry: what VS Code puts in its Problems panel for the same finding.</summary>
-public sealed class RunicErrorEntry
+public sealed class RaxErrorEntry
 {
-    internal RunicErrorEntry(RunicErrorSeverity severity, string code, string text, string file, int line, int column, string helpUri)
+    internal RaxErrorEntry(RaxErrorSeverity severity, string code, string text, string file, int line, int column, string helpUri)
     {
         Severity = severity; Code = code; Text = text; File = file; Line = line; Column = column; HelpUri = helpUri;
     }
 
-    public RunicErrorSeverity Severity { get; }
+    public RaxErrorSeverity Severity { get; }
     public string Code { get; }
     /// <summary>The Error List description: the code first (the Error List of a task provider has no code column), then the message and remediation.</summary>
     public string Text { get; }
@@ -63,23 +63,23 @@ public sealed class RunicErrorEntry
     public string HelpUri { get; }
 }
 
-/// <summary>Running and reading <c>dotnet runic doctor</c> as VS Code's <c>vscode/src/doctor.ts</c> and <c>sdk.ts</c> do.</summary>
+/// <summary>Running and reading <c>dotnet rax doctor</c> as VS Code's <c>vscode/src/doctor.ts</c> and <c>sdk.ts</c> do.</summary>
 public static class Doctor
 {
-    public const string PayloadType = "runic.application.tool.doctor/1";
+    public const string PayloadType = "rax.application.tool.doctor/1";
     /// <summary>VS Code's diagnostic source for doctor problems.</summary>
-    public const string Source = "runic doctor";
+    public const string Source = "rax doctor";
 
     /// <summary>
     /// <c>--fail-on never</c> reports every completed inspection as a successful envelope, so the checks are always in
-    /// <c>payload</c>. <paramref name="verb"/>: <c>runic</c> or <c>rax</c>, by default from the project's tool manifest
-    /// (<see cref="RunicTools.VerbFor"/>).
+    /// <c>payload</c>. <paramref name="verb"/>: <c>rax</c> or <c>rax</c>, by default from the project's tool manifest
+    /// (<see cref="RaxTools.VerbFor"/>).
     /// </summary>
     public static IReadOnlyList<string> Arguments(string project, string? verb = null)
-        => new[] { verb ?? RunicTools.VerbFor(project), "doctor", "--project", project, "--format", "json", "--fail-on", "never" };
+        => new[] { verb ?? RaxTools.VerbFor(project), "doctor", "--project", project, "--format", "json", "--fail-on", "never" };
 
     /// <summary>
-    /// The doctor report of a <c>runic.commandline/1</c> envelope: its payload, or the payload of a failed envelope's
+    /// The doctor report of a <c>rax.commandline/1</c> envelope: its payload, or the payload of a failed envelope's
     /// <c>fault.data</c> (<c>--fail-on fail|warn</c>). A fault without a report (a missing project, an unrestored tool)
     /// throws its code and message.
     /// </summary>
@@ -91,7 +91,7 @@ public static class Doctor
         if (envelope == null)
         {
             string last = stdout.Trim().Split('\n').LastOrDefault()?.Trim() ?? "";
-            throw new InvalidOperationException("dotnet runic doctor did not write a JSON envelope: " + last);
+            throw new InvalidOperationException("dotnet rax doctor did not write a JSON envelope: " + last);
         }
         var fault = Json.Object(Json.Get(envelope, "fault"));
         var data = Json.Object(Json.Get(fault, "data"));
@@ -108,9 +108,9 @@ public static class Doctor
         if (fault != null)
         {
             string? code = Json.String(fault, "code");
-            throw new InvalidOperationException((code != null ? code + ": " : "") + (Json.String(fault, "message") ?? "dotnet runic doctor failed."));
+            throw new InvalidOperationException((code != null ? code + ": " : "") + (Json.String(fault, "message") ?? "dotnet rax doctor failed."));
         }
-        throw new InvalidOperationException("dotnet runic doctor returned no report.");
+        throw new InvalidOperationException("dotnet rax doctor returned no report.");
     }
 
     private static DoctorStatus ParseStatus(string? status) => status switch
@@ -132,16 +132,16 @@ public static class Doctor
     /// Failing and warning checks as Error List entries on the project file, with the remediation in the text and the
     /// doctor section of the tool's README as the help link, as VS Code's Problems do.
     /// </summary>
-    public static IReadOnlyList<RunicErrorEntry> ErrorListEntries(string project, DoctorReport report, string? toolVersion)
+    public static IReadOnlyList<RaxErrorEntry> ErrorListEntries(string project, DoctorReport report, string? toolVersion)
     {
-        string help = RunicHelpLinks.Doctor(toolVersion);
-        return report.Checks.Where(check => check.Status is DoctorStatus.Fail or DoctorStatus.Warn).Select(check => new RunicErrorEntry(
-            check.Status == DoctorStatus.Fail ? RunicErrorSeverity.Error : RunicErrorSeverity.Warning, check.Id,
+        string help = RaxHelpLinks.Doctor(toolVersion);
+        return report.Checks.Where(check => check.Status is DoctorStatus.Fail or DoctorStatus.Warn).Select(check => new RaxErrorEntry(
+            check.Status == DoctorStatus.Fail ? RaxErrorSeverity.Error : RaxErrorSeverity.Warning, check.Id,
             $"{check.Id}: {check.Message}{(check.Remediation != null ? " Fix: " + check.Remediation : "")}", project, 0, 0, help)).ToList();
     }
 
     /// <summary>
-    /// Runs <c>&lt;dotnet&gt; runic doctor …</c> in the project's directory and returns its standard output. A non-zero
+    /// Runs <c>&lt;dotnet&gt; rax doctor …</c> in the project's directory and returns its standard output. A non-zero
     /// exit with output still returns it (a failed envelope carries the fault); without output it throws with the last
     /// line of standard error.
     /// </summary>
@@ -175,7 +175,7 @@ public static class Doctor
         if (process.ExitCode != 0 && output.Trim().Length == 0)
         {
             string detail = (stderr.Result.Trim().Length > 0 ? stderr.Result : $"exit code {process.ExitCode}").Trim().Split('\n').Last().Trim();
-            throw new InvalidOperationException($"{Path.GetFileName(dotnet)} runic doctor failed: {detail}");
+            throw new InvalidOperationException($"{Path.GetFileName(dotnet)} rax doctor failed: {detail}");
         }
         return output;
     }

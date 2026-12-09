@@ -1,14 +1,14 @@
 {
-  "protocol": "runic.commandline/1",
+  "protocol": "rax.commandline/1",
   "command": "status",
   "success": true,
   "exitCode": 0,
-  "payloadType": "runic.translations.status/1",
+  "payloadType": "rax.translations.status/1",
   "payload": {
     "belowThreshold": false,
     "projects": [
       {
-        "project": "runic.json",
+        "project": "rax.json",
         "catalog": "app",
         "baseLocale": "en",
         "messages": 40,

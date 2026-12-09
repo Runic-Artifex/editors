@@ -16,7 +16,7 @@ public enum LspDirection
 }
 
 /// <summary>
-/// The <c>runic.translations.trace.server</c> trace in the Translations Output pane, in vscode-languageclient's form:
+/// The <c>rax.translations.trace.server</c> trace in the Translations Output pane, in vscode-languageclient's form:
 /// <c>[Trace - 12:00:00] Sending request 'textDocument/hover - (5)'.</c>; at <see cref="LspTraceLevel.Verbose"/> each
 /// line is followed by the message's JSON. It reads the LSP framing (<c>Content-Length</c>) of both streams, so the
 /// level can change while the server runs.

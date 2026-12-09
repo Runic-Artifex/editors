@@ -2,13 +2,13 @@ import { coreTool, formerToolIds, manifestDirectory, manifestTool } from "./work
 
 /**
  * The offer to move a project to the Runic Artifex tool IDs (D079.13, D080.7). `rax migrate` ships with the rename
- * (runic-sdk 0.25, in `RunicArtifex.Tool`), so the offer shows only where that tool is available: a tool manifest lists
+ * (rax-sdk 0.25, in `RunicArtifex.Tool`), so the offer shows only where that tool is available: a tool manifest lists
  * it, or `dotnet rax --version` / `rax --version` runs. Before the rename ships nothing shows.
  */
-export const migrationGuideUri = "https://github.com/Runic-Artifex/runic-editors/blob/main/vscode/README.md#moving-to-the-runic-artifex-tool-ids";
+export const migrationGuideUri = "https://github.com/Runic-Artifex/editors/blob/main/vscode/README.md#moving-to-the-runic-artifex-tool-ids";
 
 /** The workspace state key that records the offer was shown, so it shows once per workspace. */
-export const migrationOfferShownKey = "runic.migrationOffer.shown";
+export const migrationOfferShownKey = "rax.migrationOffer.shown";
 
 /** How `rax migrate` runs: `dotnet rax …` from a manifest (or a `dotnet rax` that resolves), or a global `rax …`. */
 export interface MigrateRunner { directory: string; program: "dotnet" | "rax" }
@@ -23,7 +23,7 @@ export interface MigrationOffer {
   message: string;
 }
 
-/** The manifests that list a former ID (`dotnet-runic`, `dotnet-runic-translations`), with the IDs. */
+/** The manifests that list a former ID (`RunicArtifex.Tool`, `RunicArtifex.Translations.Tool`), with the IDs. */
 function formerManifests(manifests: readonly { path: string; text: string }[]) {
   return manifests.map(manifest => ({ ...manifest, former: formerToolIds(manifest.text) })).filter(manifest => manifest.former.length);
 }

@@ -11,14 +11,14 @@ using System.Threading.Tasks;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// A <c>dotnet runic dev</c> that the extension started, as VS Code's <c>dev</c> task: a child process in the project's
+/// A <c>dotnet rax dev</c> that the extension started, as VS Code's <c>dev</c> task: a child process in the project's
 /// directory whose standard output and error lines reach <c>onLine</c> one at a time, in order per stream.
 /// <see cref="StopAsync(TimeSpan)"/> ends it with its Window, frontend server and build processes. With
-/// <see cref="StopOnInput"/> (<c>dotnet-runic</c> 0.22, WIN-06) it first writes <c>stop</c> to <c>dev</c>'s standard input
+/// <see cref="StopOnInput"/> (<c>RunicArtifex.Tool</c> 0.22, WIN-06) it first writes <c>stop</c> to <c>dev</c>'s standard input
 /// and closes it, so <c>dev</c> runs its own stop (the session file says <c>"stopped"</c>, the frontend marker and the
 /// development pages go). When that is off or <c>dev</c> has not exited in time: on Windows it ends the process tree
 /// (no console to send Ctrl+C to), elsewhere it sends SIGINT to the launcher and every process under it, as Ctrl+C in a
-/// terminal would (<see cref="PosixProcessTree"/>, runic-editors#53).
+/// terminal would (<see cref="PosixProcessTree"/>, editors#53).
 /// <para>
 /// <c>dev</c> has exited when its process has, not when its output pipes close: a frontend server it leaves behind
 /// holds them open (the 0.22 checklist, row 6). On Windows <c>dev</c> runs in a Job object (<see cref="DevProcessTree"/>),
@@ -38,8 +38,8 @@ public sealed class DevProcess : IDisposable
     private int exitHandled;
     private volatile bool stopRequested;
 
-    /// <summary>The variable that asks <c>dotnet runic dev</c> (0.22) to stop at a <c>stop</c> line or the end of its standard input.</summary>
-    public const string StopOnInputVariable = "RUNIC_DEV_STOP_ON_INPUT";
+    /// <summary>The variable that asks <c>dotnet rax dev</c> (0.22) to stop at a <c>stop</c> line or the end of its standard input.</summary>
+    public const string StopOnInputVariable = "RAX_DEV_STOP_ON_INPUT";
 
     /// <summary>How long <see cref="StopAsync(TimeSpan)"/> waits for <c>dev</c> to stop on its input before it ends the process.</summary>
     public static readonly TimeSpan DefaultInputStopTimeout = TimeSpan.FromSeconds(10);
@@ -68,13 +68,13 @@ public sealed class DevProcess : IDisposable
     public string CommandLine { get; private set; } = "";
     /// <summary>
     /// How many processes <c>dev</c> had left running when it exited after <see cref="StopAsync(TimeSpan, TimeSpan)"/>,
-    /// which were then ended (its frontend server, <c>runic-translations serve</c>); 0 elsewhere than on Windows, and when
+    /// which were then ended (its frontend server, <c>rax-translations serve</c>); 0 elsewhere than on Windows, and when
     /// <c>dev</c> exited on its own (nobody asked to stop what it started). Read it once <see cref="Exited"/> completes.
     /// </summary>
     public int EndedLeftovers { get; private set; }
 
-    /// <summary>Starts <c>&lt;dotnet&gt; runic dev [--no-window | --debug-endpoint] --project &lt;project&gt;</c>.</summary>
-    /// <c>stopOnInput</c> (for <c>dotnet-runic</c> 0.22 and later) sets <see cref="StopOnInputVariable"/>.
+    /// <summary>Starts <c>&lt;dotnet&gt; rax dev [--no-window | --debug-endpoint] --project &lt;project&gt;</c>.</summary>
+    /// <c>stopOnInput</c> (for <c>RunicArtifex.Tool</c> 0.22 and later) sets <see cref="StopOnInputVariable"/>.
     public static DevProcess Start(string dotnet, string project, bool noWindow, Action<string> onLine, bool debugEndpoint = false, bool stopOnInput = false)
         => Start(dotnet, DevOutput.Arguments(project, noWindow, debugEndpoint).ToArray(), project, noWindow, onLine, stopOnInput);
 
@@ -103,7 +103,7 @@ public sealed class DevProcess : IDisposable
         catch (System.ComponentModel.Win32Exception error) { process.Dispose(); throw new InvalidOperationException($"Could not start {program}: {error.Message}", error); }
         dev.ProcessId = process.Id;
         // The job takes the process now and, as children it started before this line run outside the job unless assigned
-        // too (runic-editors#58), what it has started already; everything those start later is in the job by inheritance.
+        // too (editors#58), what it has started already; everything those start later is in the job by inheritance.
         dev.tree = DevProcessTree.TryAssign(process);
         try { dev.tree?.AssignDescendants(process); }
         catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception or DllNotFoundException or EntryPointNotFoundException) { }
@@ -142,7 +142,7 @@ public sealed class DevProcess : IDisposable
     /// With <see cref="StopOnInput"/>, writes <c>stop</c> and closes the input, then waits up to
     /// <paramref name="inputTimeout"/>; else, or after that, ends it by force as before and waits up to <paramref name="timeout"/>.
     /// The request is written before the first await, so a caller that cannot wait (Visual Studio closing) still sends it.
-    /// Cancelling <paramref name="cancellationToken"/> (Visual Studio closing, runic-editors#44) stops the waiting: it throws
+    /// Cancelling <paramref name="cancellationToken"/> (Visual Studio closing, editors#44) stops the waiting: it throws
     /// <see cref="OperationCanceledException"/> before the next step, and the stop already requested goes on without it.
     /// </summary>
     public async Task<DevStop> StopAsync(TimeSpan inputTimeout, TimeSpan timeout, CancellationToken cancellationToken = default)
@@ -156,14 +156,14 @@ public sealed class DevProcess : IDisposable
         }
         if (HasExited) return StopOnInput ? DevStop.Input : DevStop.AlreadyExited;
         bool windows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-        // Off Windows: the launcher and dev under it (runic-editors#53), signalled together as Ctrl+C signals a terminal's group.
+        // Off Windows: the launcher and dev under it (editors#53), signalled together as Ctrl+C signals a terminal's group.
         IReadOnlyList<int> posixTree = windows ? Array.Empty<int>() : PosixProcessTree.Of(ProcessId);
         try
         {
             if (windows)
             {
                 // taskkill first, while dev still runs: it follows parent IDs from dev, which ending the job's processes
-                // first would cut (runic-editors#58), and it covers a dev whose job could not be created. Then the job
+                // first would cut (editors#58), and it covers a dev whose job could not be created. Then the job
                 // ends the rest, also the processes whose parent has exited.
                 Run("taskkill", $"/PID {ProcessId} /T /F");
                 tree?.EndAll();

@@ -5,14 +5,14 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Settings;
 
-/// <summary>Tools → Runic → Options...: opens Tools → Options → Runic DevKit (<see cref="RunicOptionsPage"/>).</summary>
-internal sealed class OpenOptionsCommand : RunicCommandHandler
+/// <summary>Tools → Runic → Options...: opens Tools → Options → Runic DevKit (<see cref="RaxOptionsPage"/>).</summary>
+internal sealed class OpenOptionsCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.OpenOptions;
+    public override int Id => RaxCommandIds.OpenOptions;
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         await package.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-        package.ShowOptionPage(typeof(RunicOptionsPage));
+        package.ShowOptionPage(typeof(RaxOptionsPage));
     }
 }

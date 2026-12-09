@@ -1,30 +1,30 @@
 import { join, relative } from "node:path";
 
 /**
- * The fixes DevKit offers for the frontend workspace and dependency diagnostics of the Views targets and `dotnet runic
- * dev` (runic-sdk 0.24, devtools-library-dx §6): each points at the file to change and offers the change or the command
+ * The fixes DevKit offers for the frontend workspace and dependency diagnostics of the Views targets and `dotnet rax
+ * dev` (rax-sdk 0.24, devtools-library-dx §6): each points at the file to change and offers the change or the command
  * that makes it. Every command runs only on a click (D081.4). They are read from the diagnostic's message, whose wording
- * runic-sdk's `docs/diagnostics.md` documents; a message that does not match gets no fix beyond the catalog link.
+ * rax-sdk's `docs/diagnostics.md` documents; a message that does not match gets no fix beyond the catalog link.
  */
 export type DependencyFix =
   /** Open a file, at a JSON property when it has one. */
   | { kind: "open"; title: string; file: string; property?: string }
-  /** Remove the `packageManager` property of a member's package.json (RUNICBRIDGE089). */
+  /** Remove the `packageManager` property of a member's package.json (RAXBRIDGE089). */
   | { kind: "removePackageManager"; title: string; file: string }
-  /** Add a folder to the root package.json's `workspaces` (RUNICBRIDGE087). */
+  /** Add a folder to the root package.json's `workspaces` (RAXBRIDGE087). */
   | { kind: "addWorkspaceMember"; title: string; file: string; member: string }
-  /** Run a package manager command in a folder, in a terminal (the lock of RUNICBRIDGE026). */
+  /** Run a package manager command in a folder, in a terminal (the lock of RAXBRIDGE026). */
   | { kind: "run"; title: string; cwd: string; args: string[] }
-  /** `dotnet build` of the project, which builds the frontend packages (RUNICBRIDGE088). */
+  /** `dotnet build` of the project, which builds the frontend packages (RAXBRIDGE088). */
   | { kind: "build"; title: string }
-  /** Open a web page (RUNICBRIDGE090: the install page of the missing program). */
+  /** Open a web page (RAXBRIDGE090: the install page of the missing program). */
   | { kind: "url"; title: string; url: string }
-  /** Show the dependency in the Dev Session view, and its package.json when the label names one (RAPPDEV1018). */
+  /** Show the dependency in the Dev Session view, and its package.json when the label names one (RAXDEV1018). */
   | { kind: "showDependency"; title: string; label?: string };
 
 const manager = "(npm|pnpm|bun)";
 
-/** The install pages of the programs RUNICBRIDGE090 names. */
+/** The install pages of the programs RAXBRIDGE090 names. */
 export const installPages: Record<string, string> = {
   node: "https://nodejs.org/en/download",
   npm: "https://nodejs.org/en/download",
@@ -35,17 +35,17 @@ export const installPages: Record<string, string> = {
 /** The fixes of one diagnostic, by its code and message. */
 export function dependencyFixes(code: string, message: string): DependencyFix[] {
   switch (code.toUpperCase()) {
-    case "RUNICBRIDGE026": return lockFixes(message);
-    case "RUNICBRIDGE087": return memberFixes(message);
-    case "RUNICBRIDGE088": return exportFixes(message);
-    case "RUNICBRIDGE089": return managerFixes(message);
-    case "RUNICBRIDGE090": return programFixes(message);
-    case "RAPPDEV1018": return [{ kind: "showDependency", title: "Show the frontend dependencies of dotnet runic dev", ...(dependencyPrefix(message) ? { label: dependencyPrefix(message) } : {}) }];
+    case "RAXBRIDGE026": return lockFixes(message);
+    case "RAXBRIDGE087": return memberFixes(message);
+    case "RAXBRIDGE088": return exportFixes(message);
+    case "RAXBRIDGE089": return managerFixes(message);
+    case "RAXBRIDGE090": return programFixes(message);
+    case "RAXDEV1018": return [{ kind: "showDependency", title: "Show the frontend dependencies of dotnet rax dev", ...(dependencyPrefix(message) ? { label: dependencyPrefix(message) } : {}) }];
     default: return [];
   }
 }
 
-/** RUNICBRIDGE026: no lock file in the frontend, or none at its workspace root. */
+/** RAXBRIDGE026: no lock file in the frontend, or none at its workspace root. */
 function lockFixes(message: string): DependencyFix[] {
   const workspace = new RegExp(`member of the ${manager} workspace at (.+?), which has no (\\S+?), so`).exec(message);
   const standalone = new RegExp(`^(.+?) declares dependencies but has no (\\S+?), so the frontend install would not be locked\\. Create the lock file with '${manager} install'`).exec(message);
@@ -57,7 +57,7 @@ function lockFixes(message: string): DependencyFix[] {
   ];
 }
 
-/** RUNICBRIDGE087: the frontend is below a workspace that does not list it. */
+/** RAXBRIDGE087: the frontend is below a workspace that does not list it. */
 function memberFixes(message: string): DependencyFix[] {
   const match = new RegExp(`The frontend (.+?) is below the ${manager} workspace at (.+?), but `).exec(message);
   if (!match) return [];
@@ -71,7 +71,7 @@ function memberFixes(message: string): DependencyFix[] {
   ];
 }
 
-/** RUNICBRIDGE088: a package's exports do not exist, in the consumer's form or the library's own. */
+/** RAXBRIDGE088: a package's exports do not exist, in the consumer's form or the library's own. */
 function exportFixes(message: string): DependencyFix[] {
   const consumer = /depends on (.+?) \((.+?)\), (?:the frontend package of .+?|a workspace package that no \.NET project owns), but its package\.json exports (.+?), which do not exist: (.+)$/.exec(message);
   if (consumer) {
@@ -86,7 +86,7 @@ function exportFixes(message: string): DependencyFix[] {
   return [];
 }
 
-/** RUNICBRIDGE089: a member declares another package manager than its workspace. */
+/** RAXBRIDGE089: a member declares another package manager than its workspace. */
 function managerFixes(message: string): DependencyFix[] {
   const match = new RegExp(`^(.+?[\\\\/]package\\.json) declares (\\S+) \\(packageManager\\), but its workspace (.+?) uses ${manager}`).exec(message);
   if (!match) return [];
@@ -97,7 +97,7 @@ function managerFixes(message: string): DependencyFix[] {
   ];
 }
 
-/** RUNICBRIDGE090: Node.js, Bun or the package manager does not run. */
+/** RAXBRIDGE090: Node.js, Bun or the package manager does not run. */
 function programFixes(message: string): DependencyFix[] {
   const runtime = /the build runs '([^']+)' to resolve it/.exec(message)?.[1];
   const tool = runtime ? (/bun/i.test(runtime) ? "bun" : "node") : new RegExp(`uses ${manager}\\b`).exec(message)?.[1];
@@ -106,7 +106,7 @@ function programFixes(message: string): DependencyFix[] {
   return [{ kind: "url", title: `Open the ${name} install page`, url: installPages[tool] }];
 }
 
-/** The package label of a RAPPDEV1018 line, `[shared-ui] …`, or undefined. */
+/** The package label of a RAXDEV1018 line, `[shared-ui] …`, or undefined. */
 export function dependencyPrefix(message: string): string | undefined {
   return /^\s*\[([^\]\s]+)\]/.exec(message)?.[1];
 }

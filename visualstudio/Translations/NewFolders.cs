@@ -11,7 +11,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
 /// Creates the missing folder of a file a Translations refactoring creates, before Visual Studio applies the edit.
-/// Extract Group into a new folder (<c>counter/en.rmf2</c> beside a missing <c>counter/</c>) answers with an edit of the
+/// Extract Group into a new folder (<c>counter/en.ramf2</c> beside a missing <c>counter/</c>) answers with an edit of the
 /// source, a <c>create</c> and an edit of the new file; Visual Studio 18 applies the first and silently drops the other
 /// two when the folder does not exist, so the group's messages are lost at the next save. This middle layer reads each
 /// resolved code action (and <c>workspace/applyEdit</c> parameters, should Visual Studio route them through middle
@@ -70,7 +70,7 @@ internal sealed class NewFolders : ILanguageClientMiddleLayer2<JToken>
             System.Diagnostics.Trace.WriteLine("Runic: new file folders: " + error.Message);
             return null;
         }
-        if (refusal != null) _ = RunicSdkState.Background.RunAsync(() => report.ReportAsync(refusal));
+        if (refusal != null) _ = RaxSdkState.Background.RunAsync(() => report.ReportAsync(refusal));
         return refusal;
     }
 

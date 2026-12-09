@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
-/// <summary>How to run the workspace's local <c>runic-translations</c> tool (the language server's) with other arguments.</summary>
+/// <summary>How to run the workspace's local <c>rax-translations</c> tool (the language server's) with other arguments.</summary>
 public sealed class TranslationsToolLaunch
 {
     internal TranslationsToolLaunch(string dotnet, IReadOnlyList<string> arguments, string directory)
@@ -26,7 +26,7 @@ public sealed class TranslationsToolLaunch
     public string CommandLineArguments => string.Join(" ", Arguments.Select(CommandLine.Quote));
 }
 
-/// <summary>What a <c>runic-translations</c> run printed.</summary>
+/// <summary>What a <c>rax-translations</c> run printed.</summary>
 public sealed class TranslationsToolResult
 {
     internal TranslationsToolResult(int exitCode, string stdout, string stderr)
@@ -40,17 +40,17 @@ public sealed class TranslationsToolResult
 }
 
 /// <summary>
-/// The Translations commands that run the workspace's local <c>runic-translations</c> tool, as VS Code's
+/// The Translations commands that run the workspace's local <c>rax-translations</c> tool, as VS Code's
 /// <c>vscode/src/server.ts</c> (<c>toolLaunch</c> and the argument builders) and <c>extension.ts</c> (the commands'
 /// output handling) do: XLIFF export and import dry run, catalog import, status and <c>overrides add</c>.
 /// </summary>
 public static class TranslationsTool
 {
-    public const string ToolMissing = "No project-local runic-translations tool was found. Add it to .config/dotnet-tools.json (or dotnet-tools.json) and run dotnet tool restore, or set " + RunicSettings.ServerAssemblyOption + " for SDK development.";
+    public const string ToolMissing = "No project-local rax-translations tool was found. Add it to .config/dotnet-tools.json (or dotnet-tools.json) and run dotnet tool restore, or set " + RaxSettings.ServerAssemblyOption + " for SDK development.";
 
     /// <summary>
     /// The local tool for <paramref name="toolArguments"/>: a configured server assembly (<c>dotnet &lt;dll&gt; …</c>),
-    /// else <c>dotnet tool run rax-translations|runic-translations -- …</c> in the nearest tool manifest
+    /// else <c>dotnet tool run rax-translations|rax-translations -- …</c> in the nearest tool manifest
     /// (<c>.config/dotnet-tools.json</c> or <c>dotnet-tools.json</c>) at or above <paramref name="directory"/> that
     /// declares the command, stopping at a manifest with <c>isRoot</c>.
     /// </summary>
@@ -62,29 +62,29 @@ public static class TranslationsTool
                 throw new InvalidOperationException($"{assembly.Source} must identify an existing absolute tool DLL; {assembly.Path} is not one.");
             return new TranslationsToolLaunch(dotnet, new[] { assembly.Path }.Concat(toolArguments).ToList(), directory);
         }
-        foreach (var (manifest, text) in RunicTools.ManifestsAbove(directory))
+        foreach (var (manifest, text) in RaxTools.ManifestsAbove(directory))
         {
             try { Json.Parse(text); }
             catch (FormatException error) { throw new InvalidOperationException($"{manifest} is not valid JSON: {error.Message}"); }
-            if (RunicTools.TranslationsCommand(text) is { } command)
-                return new TranslationsToolLaunch(dotnet, new[] { "tool", "run", command, "--" }.Concat(toolArguments).ToList(), RunicTools.ManifestDirectory(manifest));
+            if (RaxTools.TranslationsCommand(text) is { } command)
+                return new TranslationsToolLaunch(dotnet, new[] { "tool", "run", command, "--" }.Concat(toolArguments).ToList(), RaxTools.ManifestDirectory(manifest));
         }
         throw new InvalidOperationException(ToolMissing);
     }
 
-    /// <summary><c>runic-translations xliff export</c> of the project into <paramref name="output"/>: one XLIFF 2.1 document per translated locale.</summary>
+    /// <summary><c>rax-translations xliff export</c> of the project into <paramref name="output"/>: one XLIFF 2.1 document per translated locale.</summary>
     public static IReadOnlyList<string> XliffExportArguments(string project, string output)
         => new[] { "xliff", "export", "--project", project, "--output", output };
 
-    /// <summary><c>runic-translations xliff import --dry-run</c>: the per-unit outcome of importing <paramref name="source"/>, without writing files.</summary>
+    /// <summary><c>rax-translations xliff import --dry-run</c>: the per-unit outcome of importing <paramref name="source"/>, without writing files.</summary>
     public static IReadOnlyList<string> XliffImportDryRunArguments(string project, string source)
         => new[] { "xliff", "import", "--project", project, "--source", source, "--dry-run" };
 
-    /// <summary><c>runic-translations status --format json</c> for one project: coverage per locale.</summary>
+    /// <summary><c>rax-translations status --format json</c> for one project: coverage per locale.</summary>
     public static IReadOnlyList<string> StatusArguments(string project)
         => new[] { "status", "--project", project, "--format", "json" };
 
-    /// <summary><c>runic-translations import --from resx|i18next &lt;source&gt;</c>, first with <c>--dry-run</c>; <c>--overwrite</c> replaces existing text.</summary>
+    /// <summary><c>rax-translations import --from resx|i18next &lt;source&gt;</c>, first with <c>--dry-run</c>; <c>--overwrite</c> replaces existing text.</summary>
     public static IReadOnlyList<string> ImportArguments(string project, CatalogFormat from, string source, bool dryRun, bool overwrite = false)
     {
         var arguments = new List<string> { "import", "--from", from == CatalogFormat.Resx ? "resx" : "i18next", source, "--project", project };
@@ -93,7 +93,7 @@ public static class TranslationsTool
         return arguments;
     }
 
-    /// <summary><c>runic-translations overrides add &lt;catalog&gt; --locale &lt;tag&gt; [--key &lt;key&gt;]</c> for the project of <paramref name="manifest"/> (its runic.json).</summary>
+    /// <summary><c>rax-translations overrides add &lt;catalog&gt; --locale &lt;tag&gt; [--key &lt;key&gt;]</c> for the project of <paramref name="manifest"/> (its rax.json).</summary>
     public static IReadOnlyList<string> OverridesAddArguments(string manifest, string catalog, string locale, string? key = null)
     {
         var arguments = new List<string> { "overrides", "add", catalog, "--locale", locale };
@@ -102,12 +102,12 @@ public static class TranslationsTool
         return arguments;
     }
 
-    /// <summary>The project manifest of a folder: <c>runic.json</c>, else <c>translations/runic.json</c>.</summary>
+    /// <summary>The project manifest of a folder: <c>rax.json</c>, else <c>translations/rax.json</c>.</summary>
     public static string? ProjectManifest(string root)
-        => new[] { Path.Combine(root, "runic.json"), Path.Combine(root, "translations", "runic.json") }.FirstOrDefault(File.Exists);
+        => new[] { Path.Combine(root, "rax.json"), Path.Combine(root, "translations", "rax.json") }.FirstOrDefault(File.Exists);
 
     /// <summary>
-    /// The runic.json of the project a file belongs to: the nearest one in its directory or above, up to and including
+    /// The rax.json of the project a file belongs to: the nearest one in its directory or above, up to and including
     /// <paramref name="root"/> (the solution directory), as the language server resolves it; null when none is within it.
     /// Without a root, the search goes up to the file system root.
     /// </summary>
@@ -118,7 +118,7 @@ public static class TranslationsTool
         if (boundary != null && directory != null && !IsWithin(boundary, directory)) return null;
         for (; !string.IsNullOrEmpty(directory); directory = Path.GetDirectoryName(directory))
         {
-            string candidate = Path.Combine(directory!, "runic.json");
+            string candidate = Path.Combine(directory!, "rax.json");
             if (File.Exists(candidate)) return candidate;
             if (boundary != null && string.Equals(directory!.TrimEnd(Path.DirectorySeparatorChar), boundary, PathComparison)) return null;
         }
@@ -139,7 +139,7 @@ public static class TranslationsTool
 
     /// <summary>The message after Import XLIFF (Dry Run).</summary>
     public static string XliffDryRunMessage(string stdout)
-        => $"{DryRunSummary(stdout)} Nothing was written; run runic-translations xliff import or the Translations Editor to apply it.";
+        => $"{DryRunSummary(stdout)} Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.";
 
     /// <summary>The question after a catalog import's dry run.</summary>
     public static string ImportDryRunQuestion(string stdout) => $"{DryRunSummary(stdout)} Nothing was written yet; the Runic Translations output lists each message.";
@@ -149,13 +149,13 @@ public static class TranslationsTool
         => $"Imported {(from == CatalogFormat.Resx ? ".resx" : "i18next")}: wrote {WrittenFiles(stdout)} file(s). See the Runic Translations output for each message.";
 
     /// <summary>
-    /// The error of a failed run: <c>runic-translations xliff export failed (&lt;last line&gt;). See the Runic Translations output.</c>
+    /// The error of a failed run: <c>rax-translations xliff export failed (&lt;last line&gt;). See the Runic Translations output.</c>
     /// </summary>
     public static string FailureMessage(IReadOnlyList<string> toolArguments, TranslationsToolResult result)
     {
         string text = (result.Stderr.Trim().Length > 0 ? result.Stderr : result.Stdout).Trim();
         string last = text.Length > 0 ? Lines(text).Last() : $"exit code {result.ExitCode}";
-        return $"runic-translations {string.Join(" ", toolArguments.Take(2))} failed ({last}). See the Runic Translations output.";
+        return $"rax-translations {string.Join(" ", toolArguments.Take(2))} failed ({last}). See the Runic Translations output.";
     }
 
     /// <summary>
@@ -164,7 +164,7 @@ public static class TranslationsTool
     /// </summary>
     public static async Task<TranslationsToolResult> RunAsync(TranslationsToolLaunch launch, IReadOnlyList<string> toolArguments, Action<string>? writeLine, CancellationToken cancellationToken)
     {
-        writeLine?.Invoke("> runic-translations " + string.Join(" ", toolArguments.Select(CommandLine.Quote)));
+        writeLine?.Invoke("> rax-translations " + string.Join(" ", toolArguments.Select(CommandLine.Quote)));
         var start = new ProcessStartInfo
         {
             FileName = launch.Dotnet, Arguments = launch.CommandLineArguments, WorkingDirectory = launch.Directory,

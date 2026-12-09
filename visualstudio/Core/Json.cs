@@ -6,7 +6,7 @@ using System.Text;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// A small strict JSON reader for the documents of <c>dotnet runic</c> (the doctor envelope, the development source map,
+/// A small strict JSON reader for the documents of <c>dotnet rax</c> (the doctor envelope, the development source map,
 /// tool manifests). Core has no package dependencies (package.py ships only its assembly), so it cannot use
 /// System.Text.Json on netstandard2.0. Objects read as <see cref="Dictionary{TKey,TValue}"/>, arrays as
 /// <see cref="List{T}"/>, numbers as <see cref="double"/>.

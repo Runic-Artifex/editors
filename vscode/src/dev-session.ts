@@ -1,14 +1,14 @@
 import { execFile } from "node:child_process";
 import { readFile, stat, utimes, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { defaultCoreTool, type RunicToolId } from "./workspace.js";
+import { defaultCoreTool, type RaxToolId } from "./workspace.js";
 
 /** The session file schema this extension reads; later versions of the schema only add properties. */
 export const devSessionSchema = "runic.application.tool.dev-session/1";  // rax-rename: keep
 /** The same schema under the rename's names (D079, R5 A8), which `rax dev` writes to `obj/rax/`. */
 export const raxDevSessionSchema = "rax.application.tool.dev-session/1";
 
-/** `obj/runic/dev-session.json`, which `dotnet runic dev` writes (tools/dotnet-runic/README.md, "Session file"). */
+/** `obj/rax/dev-session.json`, which `dotnet rax dev` writes (tools/RunicArtifex.Tool/README.md, "Session file"). */
 export interface DevSession {
   schema: string;
   state: "starting" | "ready" | "stopped";
@@ -24,7 +24,7 @@ export interface DevSession {
   pages?: { document: string; file?: string; url?: string | null }[];
   window?: { owner?: "dev" | "ide"; program?: string; processId?: number | null; starts?: number; environment?: Record<string, string> };
   debugEndpoints?: { engine: string; protocol: string; url: string }[];
-  /** Why `dev` stopped, when a failure stopped it (runic-sdk 0.24, D087); read it with {@link sessionFailure}. */
+  /** Why `dev` stopped, when a failure stopped it (rax-sdk 0.24, D087); read it with {@link sessionFailure}. */
   failure?: unknown;
 }
 
@@ -32,14 +32,14 @@ export interface DevSession {
 export interface DevFailureDiagnostic { file: string; line: number; column: number; severity: "error" | "warning"; code: string; message: string }
 
 /**
- * The session file's `failure` (runic-sdk 0.24, D087, tools/dotnet-runic/README.md, "Session file"): `dev`'s code and
+ * The session file's `failure` (rax-sdk 0.24, D087, tools/RunicArtifex.Tool/README.md, "Session file"): `dev`'s code and
  * message, the .NET project and the frontend package that failed, and the diagnostics of the step that failed, with
  * `dev`'s own line last. `dev` writes it with `"state": "stopped"`, so it outlives the task that ran `dev`: VS Code
  * removes a background task's problems when its process ends.
  */
 export interface DevSessionFailure { code: string; message: string; project: string | null; package: string | null; diagnostics: DevFailureDiagnostic[] }
 
-/** The diagnostics a failure lists at most, as `dev` bounds them (runic-sdk `DevFailure.MaxDiagnostics`). */
+/** The diagnostics a failure lists at most, as `dev` bounds them (rax-sdk `DevFailure.MaxDiagnostics`). */
 export const maxFailureDiagnostics = 100;
 
 const isRootedPath = (file: string) => file.startsWith("/") || file.startsWith("\\\\") || /^[A-Za-z]:[\\/]/.test(file);
@@ -69,28 +69,28 @@ export function sessionFailure(session: DevSession | undefined): DevSessionFailu
 
 /**
  * What the extension shows for one project: `none` without a session file; `stopped` when the file says so or when its
- * `dotnet runic dev` process no longer runs (`exited`: the file still says starting or ready, as after a killed `dev`).
+ * `dotnet rax dev` process no longer runs (`exited`: the file still says starting or ready, as after a killed `dev`).
  */
 export type DevState = "none" | "starting" | "ready" | "stopped";
 export interface DevSnapshot { state: DevState; session?: DevSession; exited?: boolean }
 
 /**
- * The session file of a project: `obj/runic/dev-session.json` beside the project file (the default
+ * The session file of a project: `obj/rax/dev-session.json` beside the project file (the default
  * `BaseIntermediateOutputPath`), or `obj/rax/dev-session.json` when the project's core tool is `RunicArtifex.Tool`
  * (R5 A8; `tool` from workspace.ts `projectCoreTool`).
  */
-export function devSessionPath(project: string, tool?: RunicToolId): string {
+export function devSessionPath(project: string, tool?: RaxToolId): string {
   return join(dirname(project), "obj", (tool ?? defaultCoreTool).former ? "runic" : "rax", "dev-session.json");  // rax-rename: keep
 }
 
 /**
- * The stamp that `dotnet runic dev` touches when it stops (runic-sdk `DevSession.StoppedStampName`). Visual Studio's
- * fast up-to-date check compares it with the build's `runic-www.stamp`, so the next build copies the frontend over the
+ * The stamp that `dotnet rax dev` touches when it stops (rax-sdk `DevSession.StoppedStampName`). Visual Studio's
+ * fast up-to-date check compares it with the build's `rax-www.stamp`, so the next build copies the frontend over the
  * development pages that `dev` left in `www/`.
  */
 export const devStoppedStampName = "dev-stopped";
 
-/** The `dev-stopped` stamp beside a session file (`obj/runic/dev-stopped`). */
+/** The `dev-stopped` stamp beside a session file (`obj/rax/dev-stopped`). */
 export function devStoppedStampPath(sessionPath: string): string {
   return join(dirname(sessionPath), devStoppedStampName);
 }
@@ -120,7 +120,7 @@ export function parseDevSession(text: string): DevSession | undefined {
 }
 
 /**
- * The core tool's program in a command line: `dotnet-runic` (its DLL or apphost), or after the rename `rax` (the
+ * The core tool's program in a command line: `RunicArtifex.Tool` (its DLL or apphost), or after the rename `rax` (the
  * command, the global tool's shim and, under NativeAOT, the native program itself, R5 A7) and `RunicArtifex.Tool` (its
  * DLL or apphost). `dotnet rax dev` need not run under a `dotnet` parent, so the program alone decides.
  */
@@ -128,16 +128,16 @@ const toolProgram = new RegExp("^(?:dotnet-runic(?:\\.dll|\\.exe)?|rax(?:\\.exe)
 /** Windows images of a running `dev`: the `dotnet` host, or the tool's own program (apphost, shim or native). */
 const devImages = new Set(["dotnet.exe", "dotnet-runic.exe", "rax.exe", "runicartifex.tool.exe"]);  // rax-rename: keep
 
-/** True when `args` (a process's command line) is `dotnet runic dev` or `rax dev`: the tool's program with `dev`. */
+/** True when `args` (a process's command line) is `dotnet rax dev` or `rax dev`: the tool's program with `dev`. */
 export function isDevCommandLine(args: readonly string[]): boolean {
   const tool = args.findIndex(arg => toolProgram.test(basename(arg.replaceAll("\\", "/"))));
   return tool >= 0 && args.slice(tool + 1).includes("dev");
 }
 
 /**
- * Whether `pid` is a running `dotnet runic dev`. Linux reads `/proc/<pid>/cmdline` and macOS asks `ps`, so a reused
+ * Whether `pid` is a running `dotnet rax dev`. Linux reads `/proc/<pid>/cmdline` and macOS asks `ps`, so a reused
  * process ID of another program reads as stopped. On Windows the process's image must be `dotnet.exe` or the tool's
- * own program (`dotnet-runic.exe`, `rax.exe`, `RunicArtifex.Tool.exe`; the command line is not checked there). A process that exists but cannot be inspected counts as running.
+ * own program (`RunicArtifex.Tool.exe`, `rax.exe`, `RunicArtifex.Tool.exe`; the command line is not checked there). A process that exists but cannot be inspected counts as running.
  */
 export async function isRunningDevProcess(pid: number, platform: NodeJS.Platform = process.platform): Promise<boolean> {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -166,7 +166,7 @@ function run(command: string, args: string[]): Promise<string | undefined> {
 export interface DevSessionSource {
   /** The file's text, or undefined when it does not exist. */
   read(path: string): Promise<string | undefined>;
-  /** Whether a process ID is a running `dotnet runic dev`. */
+  /** Whether a process ID is a running `dotnet rax dev`. */
   isRunning(pid: number): Promise<boolean>;
   /** A file's last write time in milliseconds, or undefined when it does not exist; without it, the follower touches no stamp. */
   modified?(path: string): Promise<number | undefined>;
@@ -177,19 +177,19 @@ export const fileSystemSource: DevSessionSource = {
   read: async path => { try { return await readFile(path, "utf8"); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined; throw error; } },
   isRunning: pid => isRunningDevProcess(pid),
   modified: async path => { try { return (await stat(path)).mtimeMs; } catch { return undefined; } },
-  // As runic-sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change it.
-  // The directory is not created: without obj/runic (a clean), the next build runs anyway.
+  // As rax-sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change it.
+  // The directory is not created: without obj/rax (a clean), the next build runs anyway.
   touch: async path => { await writeFile(path, ""); const now = new Date(); await utimes(path, now, now); },
 };
 
 /**
  * Follows one project's session file. `refresh()` rereads it (after a file watcher event, and on a timer, because a
  * killed `dev` leaves `"ready"` behind without another write) and applies the liveness rule: `"starting"` or `"ready"`
- * counts only while the top-level `processId` is a running `dotnet runic dev`. `dev` replaces the whole file on each
+ * counts only while the top-level `processId` is a running `dotnet rax dev`. `dev` replaces the whole file on each
  * write; a file that does not parse (another schema, or a writer that is not `dev`) keeps the last snapshot. When the
- * file says starting or ready but its `dev` has exited (killed, crashed), it touches `obj/runic/dev-stopped` beside the
+ * file says starting or ready but its `dev` has exited (killed, crashed), it touches `obj/rax/dev-stopped` beside the
  * file once per process ID, as `dev` does on a clean stop ({@link needsStoppedStamp}), so the next build puts the
- * production frontend back in `www/` (runic-editors#29); `log` gets the touch or why it failed.
+ * production frontend back in `www/` (editors#29); `log` gets the touch or why it failed.
  */
 export class DevSessionFollower {
   private current: DevSnapshot = { state: "none" };
@@ -199,7 +199,7 @@ export class DevSessionFollower {
   constructor(readonly project: string, private readonly source: DevSessionSource = fileSystemSource, readonly path = devSessionPath(project),
     private readonly log?: (message: string) => void) {}
 
-  /** `obj/runic/dev-stopped` beside the session file. */
+  /** `obj/rax/dev-stopped` beside the session file. */
   get stoppedStampPath(): string { return devStoppedStampPath(this.path); }
 
   get snapshot(): DevSnapshot { return this.current; }
@@ -244,9 +244,9 @@ export class DevSessionFollower {
     try {
       if (!needsStoppedStamp(snapshot, await source.modified(stamp), await source.modified(this.path))) return;
       await source.touch(stamp);
-      this.log?.(`${name}: dotnet runic dev (process ${pid}) exited without stopping; touched ${stamp} so that the next build restores www/.`);
+      this.log?.(`${name}: dotnet rax dev (process ${pid}) exited without stopping; touched ${stamp} so that the next build restores www/.`);
     } catch (error) {
-      this.log?.(`${name}: dotnet runic dev (process ${pid}) exited without stopping, and ${stamp} could not be touched (${(error as Error).message}); rebuild before the next launch if www/ still has the development pages.`);
+      this.log?.(`${name}: dotnet rax dev (process ${pid}) exited without stopping, and ${stamp} could not be touched (${(error as Error).message}); rebuild before the next launch if www/ still has the development pages.`);
     }
   }
 }

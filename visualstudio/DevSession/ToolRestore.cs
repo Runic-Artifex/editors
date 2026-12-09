@@ -12,9 +12,9 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
-/// A <c>dotnet runic dev</c> that exited early: the message names its exit code and last lines, and when its output
+/// A <c>dotnet rax dev</c> that exited early: the message names its exit code and last lines, and when its output
 /// says the local tools are not restored (a fresh clone), offers <c>dotnet tool restore</c> behind a click (D081.4;
-/// VS Code: "Restore tools", runic-editors#81). Nothing runs without the click.
+/// VS Code: "Restore tools", editors#81). Nothing runs without the click.
 /// </summary>
 internal static class ToolRestore
 {
@@ -26,7 +26,7 @@ internal static class ToolRestore
     /// <summary>The exit reported last: a dev that exits before F5's wait begins reaches both reporters, which show it once.</summary>
     private static DevExit? reported;
 
-    public static async Task ReportAsync(RunicPackage package, string project, DevExit exit, CancellationToken cancellationToken)
+    public static async Task ReportAsync(RaxPackage package, string project, DevExit exit, CancellationToken cancellationToken)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         if (ReferenceEquals(reported, exit)) return;
@@ -41,7 +41,7 @@ internal static class ToolRestore
     }
 
     /// <summary><c>dotnet tool restore</c> in the project's folder; its output goes to the Runic SDK Output pane.</summary>
-    public static async Task RestoreAsync(RunicPackage package, string project, CancellationToken cancellationToken)
+    public static async Task RestoreAsync(RaxPackage package, string project, CancellationToken cancellationToken)
     {
         string name = Path.GetFileName(project);
         string directory = Path.GetDirectoryName(project) ?? Environment.CurrentDirectory;
@@ -50,7 +50,7 @@ internal static class ToolRestore
         bool passed = false;
         try
         {
-            string dotnet = await RunicSdkState.DotnetAsync(cancellationToken);
+            string dotnet = await RaxSdkState.DotnetAsync(cancellationToken);
             await TaskScheduler.Default;
             SdkOutput.WriteLine($"> {dotnet} {string.Join(" ", DevExits.ToolRestoreArguments)} (in {directory})");
             var result = await ToolProcess.RunAsync(dotnet, DevExits.ToolRestoreArguments, directory, RestoreTimeout, cancellationToken);

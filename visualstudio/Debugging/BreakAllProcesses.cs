@@ -13,11 +13,11 @@ namespace RunicArtifex.DevKit.VisualStudio.Debugging;
 /// Keeps Visual Studio's "Break all processes when one process breaks" off while DevKit debugs a WebView2 page with its
 /// .NET Window, and turns it on again when debugging stops (<see cref="BreakAllProcessesGuard"/> says why). The option is
 /// DTE's <c>Debugging.General.BreakAllProcesses</c>; the marker that recovers it after a Visual Studio that ended
-/// meanwhile is in the instance's user settings (<c>RunicDevKit\Debugging</c>).
+/// meanwhile is in the instance's user settings (<c>RaxDevKit\Debugging</c>).
 /// </summary>
 internal sealed class BreakAllProcesses : IVsDebuggerEvents
 {
-    private const string Collection = @"RunicDevKit\Debugging";
+    private const string Collection = @"RaxDevKit\Debugging";
     private const string PendingProperty = "RestoreBreakAllProcesses";
 
     private static BreakAllProcesses? instance;

@@ -8,7 +8,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
 /// <summary>
 /// The Dev Session section's frontend dependencies (devtools-library-dx S9) as VS Code's dependency tree shows them: the
-/// session file's <c>dependencies[]</c> (runic-sdk 0.24), the build's graph file, and sessions before 0.24 without them.
+/// session file's <c>dependencies[]</c> (rax-sdk 0.24), the build's graph file, and sessions before 0.24 without them.
 /// </summary>
 public class FrontendDependenciesTests
 {
@@ -31,9 +31,9 @@ public class FrontendDependenciesTests
     private static DevSnapshot Snapshot(string fixture, string state = "ready")
         => DevSessions.Snapshot(Fixture(fixture).Replace("\"state\": \"ready\"", $"\"state\": \"{state}\""), new Alive())!;
 
-    private static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "runic-graph-fixture"));
+    private static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "rax-graph-fixture"));
 
-    /// <summary>A graph file as runic-frontend-graph.mjs writes it (rax.frontend-graph/1).</summary>
+    /// <summary>A graph file as rax-frontend-graph.mjs writes it (rax.frontend-graph/1).</summary>
     private static string Graph(string schema = FrontendDependencies.GraphSchema) => Json(new Dictionary<string, object?>
     {
         ["schema"] = schema, ["workspaceRoot"] = Root, ["packageManager"] = "bun", ["lockFile"] = Path.Combine(Root, "bun.lock"), ["member"] = true,
@@ -41,7 +41,7 @@ public class FrontendDependenciesTests
         ["packages"] = new object[]
         {
             new Dictionary<string, object?> { ["directory"] = Path.Combine(Root, "tokens"), ["package"] = "@acme/tokens", ["kind"] = "source", ["build"] = null, ["watch"] = null, ["exports"] = new[] { "./src/index.ts" } },
-            new Dictionary<string, object?> { ["directory"] = Path.Combine(Root, "shared-ui"), ["package"] = "@acme/shared-ui", ["kind"] = "compiled", ["build"] = "bun run --bun build", ["watch"] = "bun run --bun watch", ["exports"] = new[] { "./dist/index.js", "./dist/generated/runic-clients.js" } },
+            new Dictionary<string, object?> { ["directory"] = Path.Combine(Root, "shared-ui"), ["package"] = "@acme/shared-ui", ["kind"] = "compiled", ["build"] = "bun run --bun build", ["watch"] = "bun run --bun watch", ["exports"] = new[] { "./dist/index.js", "./dist/generated/rax-clients.js" } },
         },
     });
 
@@ -84,7 +84,7 @@ public class FrontendDependenciesTests
         Check.Equal(null, FrontendDependencies.ParseGraph(Graph("rax.frontend-graph/2"), _ => true));
         var none = FrontendDependencies.ParseGraph(Graph(), _ => false)!;
         Check.Same(new[] { "@acme/tokens:source", "@acme/shared-ui:missing-output" }, none.Select(item => $"{item.Label}:{item.State}"));
-        Check.Same(new[] { Path.Combine(Root, "shared-ui", "dist", "index.js"), Path.Combine(Root, "shared-ui", "dist", "generated", "runic-clients.js") }, none[1].Exports);
+        Check.Same(new[] { Path.Combine(Root, "shared-ui", "dist", "index.js"), Path.Combine(Root, "shared-ui", "dist", "generated", "rax-clients.js") }, none[1].Exports);
         Check.Equal("not built", none[1].StateLabel);
         var known = new[] { new DevDependency(Path.Combine(Root, "shared-ui")) { Owner = "/repo/SharedUi/SharedUi.csproj", OwnerName = "SharedUi" } };
         var built = FrontendDependencies.ParseGraph(Graph(), _ => true, known)!;
@@ -113,14 +113,14 @@ public class FrontendDependenciesTests
     }
 
     [Test]
-    public void The_graph_file_sits_in_obj_runic_and_in_obj_rax_first_for_RunicArtifex_Tool()
+    public void The_graph_file_sits_in_obj_rax_and_in_obj_rax_first_for_RunicArtifex_Tool()
     {
         // The directory as the code takes it: on Windows, Path.GetDirectoryName turns the slashes into backslashes.
         string obj = Path.Combine(Path.GetDirectoryName("/repo/App/App.csproj")!, "obj");
-        Check.Same(FrontendDependencies.GraphPaths("/repo/App/App.csproj", RunicTools.DefaultCore), FrontendDependencies.GraphPaths("/repo/App/App.csproj", null));
-        Check.Same(new[] { Path.Combine(obj, "runic", "frontend-graph.json") }, FrontendDependencies.GraphPaths("/repo/App/App.csproj", RunicTools.FormerCore));  // rax-rename: keep
+        Check.Same(FrontendDependencies.GraphPaths("/repo/App/App.csproj", RaxTools.DefaultCore), FrontendDependencies.GraphPaths("/repo/App/App.csproj", null));
+        Check.Same(new[] { Path.Combine(obj, "runic", "frontend-graph.json") }, FrontendDependencies.GraphPaths("/repo/App/App.csproj", RaxTools.FormerCore));  // rax-rename: keep
         Check.Same(new[] { Path.Combine(obj, "rax", "frontend-graph.json"), Path.Combine(obj, "runic", "frontend-graph.json") },  // rax-rename: keep
-            FrontendDependencies.GraphPaths("/repo/App/App.csproj", RunicTools.Core));
+            FrontendDependencies.GraphPaths("/repo/App/App.csproj", RaxTools.Core));
     }
 
     [Test]
@@ -143,7 +143,7 @@ public class FrontendDependenciesTests
         Check.Equal(6, DevSessionRows.Details("/app/App.csproj", Snapshot("dev-session-ready.json")).Count);
         Check.Equal(null, DevSessionRows.DependencyRow("/app/App.csproj", new DependencyList(DependencySource.Graph, Array.Empty<DevDependency>())));
         var stopped = DevSessionRows.Details("/app/App.csproj", Snapshot("dev-session-ready.json", "stopped"), new DependencyList(DependencySource.Graph, FrontendDependencies.ParseGraph(Graph(), _ => false)!));
-        Check.Same(new[] { "dotnet runic dev: stopped", "Frontend dependencies — 2 packages, 1 not built" }, Lines(stopped));
+        Check.Same(new[] { "dotnet rax dev: stopped", "Frontend dependencies — 2 packages, 1 not built" }, Lines(stopped));
         Check.Equal("@acme/shared-ui — not built", stopped[1].Children[1].ToString());
         Check.Equal(RowIcon.Warning, stopped[1].Children[1].Icon);
     }

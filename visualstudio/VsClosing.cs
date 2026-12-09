@@ -8,7 +8,7 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio;
 
 /// <summary>
-/// Whether Visual Studio has started to close (runic-editors#44): the package's <c>QueryClose</c>, the shell's
+/// Whether Visual Studio has started to close (editors#44): the package's <c>QueryClose</c>, the shell's
 /// <c>VSSPROPID_Zombie</c>, or the package's disposal. Each ends a page attach that is still waiting
 /// (<see cref="Debugging.HungAttach"/>).
 /// From then on, DevKit's late failures go to the Runic SDK Output pane instead of a modal message box, which would keep
@@ -29,7 +29,7 @@ internal sealed class VsClosing : IVsShellPropertyEvents
     public static bool IsClosing => Volatile.Read(ref closing) == 1 || disposal.IsCancellationRequested;
 
     /// <summary>Listens for the shell's zombie state; call on the UI thread when the package initializes.</summary>
-    public static void Advise(RunicPackage package)
+    public static void Advise(RaxPackage package)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         disposal = package.DisposalToken;

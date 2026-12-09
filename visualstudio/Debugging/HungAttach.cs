@@ -9,7 +9,7 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.Debugging;
 
 /// <summary>
-/// The page attach (or <c>Debugger2.GetProcesses</c>) that is waiting, if any, and how to end it (runic-editors#23, #44).
+/// The page attach (or <c>Debugger2.GetProcesses</c>) that is waiting, if any, and how to end it (editors#23, #44).
 /// DevKit starts the attach as a js-debug attach configuration that does not hold the UI thread; when it never completes,
 /// ending the Visual Studio JavaScript debug adapter it started ends it, and Visual Studio reports the failed attach.
 /// DevKit does that when the attach has waited <see cref="PageAttach.AttachTimeout"/> and when Visual Studio starts closing
@@ -91,7 +91,7 @@ internal static class HungAttach
 /// <summary>
 /// A page attach that failed after DevKit stopped waiting for it or Visual Studio started to close. The Runic SDK
 /// pane has said so already; callers report it there only, never in a message box, which would keep a closing Visual
-/// Studio open (runic-editors#44).
+/// Studio open (editors#44).
 /// </summary>
 internal sealed class HungAttachEndedException : InvalidOperationException
 {

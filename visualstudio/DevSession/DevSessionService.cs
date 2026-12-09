@@ -14,10 +14,10 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
-/// The <c>dotnet runic dev</c> session of each Runic SDK project of the solution (VS Code: <c>sdk.ts</c>, the dev parts
+/// The <c>dotnet rax dev</c> session of each Runic SDK project of the solution (VS Code: <c>sdk.ts</c>, the dev parts
 /// of <c>ProjectState</c>). It follows each project's session file (<see cref="DevSessionFollower"/>) after a file
 /// watcher event and every 2 seconds, because a killed <c>dev</c> leaves <c>"ready"</c> behind (the follower then
-/// touches <c>obj/runic/dev-stopped</c>, so the next F5 builds); starts <c>dev</c> and
+/// touches <c>obj/rax/dev-stopped</c>, so the next F5 builds); starts <c>dev</c> and
 /// <c>dev --no-window</c> as child processes whose output goes to the "Runic SDK" Output pane and whose diagnostics go
 /// to the Error List (<see cref="DevErrorList"/>); and stops the ones it started. A <c>dev</c> started elsewhere (a
 /// terminal) is followed but cannot be stopped from here: Windows has no clean Ctrl+C for another console (PARITY §7.3).
@@ -38,7 +38,7 @@ internal sealed class DevSessionService
     private DevSessionService() { }
 
     /// <summary>The follower's lines (a touched <c>dev-stopped</c>) for the Runic SDK pane, wherever <see cref="SdkOutput"/> points.</summary>
-    private sealed class SdkLines : IRunicOutput
+    private sealed class SdkLines : IRaxOutput
     {
         public static SdkLines Instance { get; } = new();
         public void WriteLine(string line) => SdkOutput.WriteLine(line);
@@ -63,7 +63,7 @@ internal sealed class DevSessionService
     }
 
     /// <summary>
-    /// A <c>dev</c> this extension started, that exited with tools missing while nothing waited for it (Start dotnet runic
+    /// A <c>dev</c> this extension started, that exited with tools missing while nothing waited for it (Start dotnet rax
     /// dev): the project and its exit. The package offers the restore (VS Code: the same offer from the Dev Session view).
     /// </summary>
     public event Action<string, DevExit>? ExitedWithoutWaiter;
@@ -92,25 +92,25 @@ internal sealed class DevSessionService
     }
 
     /// <summary>Starts following the solution's projects and the pre-F5 guard; stops owned <c>dev</c> processes when Visual Studio closes.</summary>
-    public async Task InitializeAsync(RunicPackage package, CancellationToken cancellationToken)
+    public async Task InitializeAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         if (initialized) return;
         initialized = true;
-        RunicSdkState.Instance.Changed += (_, _) => Sync();
+        RaxSdkState.Instance.Changed += (_, _) => Sync();
         package.DisposalToken.Register(StopAllOwned);
         // A dev started from Tools > Runic or the Dev Session view that exits for missing tools: the same offer as F5's.
         ExitedWithoutWaiter += (project, exit) => _ = package.JoinableTaskFactory.RunAsync(() => ToolRestore.ReportAsync(package, project, exit, package.DisposalToken));
         await DevLaunchGuard.AdviseAsync(package, cancellationToken);
         await TaskScheduler.Default;
-        try { await RunicSdkState.Instance.EnsureScannedAsync(cancellationToken); }
+        try { await RaxSdkState.Instance.EnsureScannedAsync(cancellationToken); }
         catch (Exception error) when (error is not OperationCanceledException) { SdkOutput.WriteLine("Could not find the Runic SDK projects: " + error.Message); }
         Sync();
     }
 
-    /// <summary>Follows exactly the Window projects <see cref="RunicSdkState"/> found; a library is no dev target.</summary>
+    /// <summary>Follows exactly the Window projects <see cref="RaxSdkState"/> found; a library is no dev target.</summary>
     private void Sync()
     {
-        var projects = RunicSdkState.Instance.DevTargets;
+        var projects = RaxSdkState.Instance.DevTargets;
         var added = new List<Entry>();
         lock (gate)
         {
@@ -134,7 +134,7 @@ internal sealed class DevSessionService
         foreach (var entry in added) entry.Follower.Refresh();
     }
 
-    /// <summary>As VS Code's <c>**/obj/runic/dev-session.json</c> watcher.</summary>
+    /// <summary>As VS Code's <c>**/obj/rax/dev-session.json</c> watcher.</summary>
     private FileSystemWatcher? Watch(string project)
     {
         string? directory = Path.GetDirectoryName(project);
@@ -172,10 +172,10 @@ internal sealed class DevSessionService
 
     private void OnSnapshot(Entry entry, DevSnapshot snapshot)
     {
-        SdkOutput.WriteLine($"{Path.GetFileName(entry.Follower.Project)}: dotnet runic dev {snapshot.Label}{(snapshot.Session != null ? $" (process {snapshot.Session.ProcessId})" : "")}");
+        SdkOutput.WriteLine($"{Path.GetFileName(entry.Follower.Project)}: dotnet rax dev {snapshot.Label}{(snapshot.Session != null ? $" (process {snapshot.Session.ProcessId})" : "")}");
         string status;
         lock (gate) status = DevSessionRows.StatusText(entries.Values.Select(item => item.Follower.Snapshot).ToList());
-        _ = RunicSdkState.Background.RunAsync(() => ShowStatusAsync(status));
+        _ = RaxSdkState.Background.RunAsync(() => ShowStatusAsync(status));
         Raise();
     }
 
@@ -193,8 +193,8 @@ internal sealed class DevSessionService
     private void Raise()
     {
         Changed?.Invoke(this, EventArgs.Empty);
-        RunicSdkState.Instance.NotifyChanged();
-        _ = RunicSdkState.Background.RunAsync(UpdateCommandsAsync);
+        RaxSdkState.Instance.NotifyChanged();
+        _ = RaxSdkState.Background.RunAsync(UpdateCommandsAsync);
     }
 
     /// <summary>The toolbar's start and stop buttons follow the state at once, not at the next idle query.</summary>
@@ -209,7 +209,7 @@ internal sealed class DevSessionService
     /// <summary>The project a command acts on: <paramref name="project"/>, else <see cref="DevTargets.Pick"/> of the Window projects.</summary>
     public async Task<string> PickAsync(string? project, CancellationToken cancellationToken)
     {
-        await RunicSdkState.Instance.EnsureScannedAsync(cancellationToken);
+        await RaxSdkState.Instance.EnsureScannedAsync(cancellationToken);
         Sync();
         if (project != null) return project;
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
@@ -218,7 +218,7 @@ internal sealed class DevSessionService
         var startup = new List<string>();
         try { active = dte?.ActiveDocument?.FullName; } catch (ArgumentException) { }
         try { startup.AddRange(StartupProjects(dte)); } catch (Exception error) when (error is ArgumentException or System.Runtime.InteropServices.COMException) { }
-        var state = RunicSdkState.Instance;
+        var state = RaxSdkState.Instance;
         return DevTargets.Pick(state.DevTargets, active, startup, state.Libraries);
     }
 
@@ -241,7 +241,7 @@ internal sealed class DevSessionService
     // ---- Start and stop ---------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// Starts <c>dotnet runic dev</c> (or <c>--no-window</c>) for the project, as VS Code's <c>startDev</c>: nothing
+    /// Starts <c>dotnet rax dev</c> (or <c>--no-window</c>) for the project, as VS Code's <c>startDev</c>: nothing
     /// when it already runs in that mode; with the other mode, a <c>dev</c> this extension started restarts after a
     /// confirmation (<paramref name="confirmRestart"/>), and one started elsewhere has to be stopped in its terminal.
     /// </summary>
@@ -260,8 +260,8 @@ internal sealed class DevSessionService
                 return null;
             }
             if (!StartedHere(project))
-                throw new InvalidOperationException($"dotnet runic dev (process {snapshot.Session?.ProcessId}) already runs for {name}{(ideOwned ? " without the Window" : " with its Window")} and was started outside Visual Studio; stop it with Ctrl+C in its terminal first.");
-            if (!await confirmRestart($"dotnet runic dev already runs for {name}{(ideOwned ? " without the Window" : " with its Window")}. Stop it and start dotnet runic dev{(noWindow ? " --no-window" : "")}?")) return null;
+                throw new InvalidOperationException($"dotnet rax dev (process {snapshot.Session?.ProcessId}) already runs for {name}{(ideOwned ? " without the Window" : " with its Window")} and was started outside Visual Studio; stop it with Ctrl+C in its terminal first.");
+            if (!await confirmRestart($"dotnet rax dev already runs for {name}{(ideOwned ? " without the Window" : " with its Window")}. Stop it and start dotnet rax dev{(noWindow ? " --no-window" : "")}?")) return null;
             await StopAsync(project, cancellationToken);
             await WaitForAsync(project, current => !current.IsActive, TimeSpan.FromSeconds(30), null, cancellationToken);
         }
@@ -285,9 +285,9 @@ internal sealed class DevSessionService
                 throw new InvalidOperationException(DevStartGate.AlreadyRunning(Path.GetFileName(project), previous!.ProcessId, Refresh(project).Label));
         }
 
-        string dotnet = await RunicSdkState.DotnetAsync(cancellationToken);
+        string dotnet = await RaxSdkState.DotnetAsync(cancellationToken);
         await TaskScheduler.Default;
-        string? manifestVersion = RunicSdkProjects.ProjectToolVersion(project);
+        string? manifestVersion = RaxSdkProjects.ProjectToolVersion(project);
         string? toolVersion = await DevToolVersions.DetectAsync(dotnet, project, manifestVersion, cancellationToken);
         // D070.17: a CS-WebUI Window opens its DevTools Protocol port only when an IDE asks, with dev's 0.22 --debug-endpoint.
         bool debugEndpoint = !noWindow && DevToolVersions.SupportsDebugEndpoint(toolVersion);
@@ -296,8 +296,8 @@ internal sealed class DevSessionService
         var problems = new DevProblems(project, noWindow, manifestVersion);
         var lastLines = new DevExits.LastLines();
         lock (gate) { entry.Problems = problems; entry.ProblemsVersion++; }
-        PublishProblems(project, entry, Array.Empty<RunicErrorEntry>());
-        _ = RunicSdkState.Background.RunAsync(async () => await RunicOutput.ShowAsync(await RunicOutput.SdkAsync()));
+        PublishProblems(project, entry, Array.Empty<RaxErrorEntry>());
+        _ = RaxSdkState.Background.RunAsync(async () => await RaxOutput.ShowAsync(await RaxOutput.SdkAsync()));
         DevProcess run;
         try
         {
@@ -306,12 +306,12 @@ internal sealed class DevSessionService
                 SdkOutput.WriteLine(line);
                 lastLines.Add(line);
                 bool changed;
-                IReadOnlyList<RunicErrorEntry> current;
+                IReadOnlyList<RaxErrorEntry> current;
                 lock (gate)
                 {
                     if (!ReferenceEquals(entry.Problems, problems)) return;
                     changed = problems.Add(line);
-                    current = changed ? problems.Entries : Array.Empty<RunicErrorEntry>();
+                    current = changed ? problems.Entries : Array.Empty<RaxErrorEntry>();
                 }
                 if (changed) PublishProblems(project, entry, current);
                 // dev writes the session file before its contract lines; read it at once instead of at the next poll.
@@ -321,14 +321,14 @@ internal sealed class DevSessionService
         catch (InvalidOperationException error)
         {
             SdkOutput.WriteLine(error.Message);
-            throw new InvalidOperationException(error.Message + " Set the .NET executable in Tools > Options > " + RunicSettings.OptionsCategory + ", or RUNIC_DOTNET.", error);
+            throw new InvalidOperationException(error.Message + " Set the .NET executable in Tools > Options > " + RaxSettings.OptionsCategory + ", or RAX_DOTNET.", error);
         }
         SdkOutput.WriteLine("> " + run.CommandLine);
         lock (gate) entry.Run = run;
         Raise();
         _ = run.Exited.ContinueWith(task =>
         {
-            SdkOutput.WriteLine($"dotnet runic dev exited with code {task.Result} ({Path.GetFileName(project)}).");
+            SdkOutput.WriteLine($"dotnet rax dev exited with code {task.Result} ({Path.GetFileName(project)}).");
             if (run.EndedLeftovers > 0) SdkOutput.WriteLine(DevStartGate.EndedLeftovers(run.EndedLeftovers));
             DevExit exit;
             bool offer;
@@ -351,7 +351,7 @@ internal sealed class DevSessionService
     /// <summary>
     /// Waits until the project's <c>dev</c> is ready for the IDE (owner <c>ide</c>), as F5 and Debug the Window do. When
     /// <paramref name="started"/> (the <c>dev</c> <see cref="StartAsync"/> just started) exits first, it throws
-    /// <see cref="DevExitException"/> at once with its exit code and last lines (runic-editors#81's VS Code fix); a
+    /// <see cref="DevExitException"/> at once with its exit code and last lines (editors#81's VS Code fix); a
     /// <c>dev</c> started elsewhere that stops throws <see cref="DevExits.StoppedElsewhere"/>.
     /// </summary>
     public async Task<DevSnapshot> WaitForReadyAsync(string project, DevProcess? started, TimeSpan timeout, CancellationToken cancellationToken)
@@ -385,18 +385,18 @@ internal sealed class DevSessionService
         lock (gate) { entries.TryGetValue(project, out entry); run = entry?.Run; }
         if (run is { HasExited: false })
         {
-            SdkOutput.WriteLine($"Stopping dotnet runic dev (process {run.ProcessId}) for {Path.GetFileName(project)}.");
+            SdkOutput.WriteLine($"Stopping dotnet rax dev (process {run.ProcessId}) for {Path.GetFileName(project)}.");
             lock (gate) if (ReferenceEquals(entry!.Run, run)) entry.Stopping = true;
             var how = await run.StopAsync(DevProcess.DefaultInputStopTimeout, StopTimeout, cancellationToken);
             if (run.StopOnInput && how == DevStop.Forced)
-                SdkOutput.WriteLine($"dotnet runic dev did not stop on its input within {DevProcess.DefaultInputStopTimeout.TotalSeconds:0} seconds; ended it by force.");
+                SdkOutput.WriteLine($"dotnet rax dev did not stop on its input within {DevProcess.DefaultInputStopTimeout.TotalSeconds:0} seconds; ended it by force.");
             Refresh(project);
             return;
         }
         var snapshot = Refresh(project);
         if (quiet) return;
-        if (!snapshot.IsActive || snapshot.Session == null) throw new InvalidOperationException($"dotnet runic dev does not run for {Path.GetFileName(project)}.");
-        throw new InvalidOperationException($"dotnet runic dev (process {snapshot.Session.ProcessId}) was started outside Visual Studio; stop it with Ctrl+C in its terminal.");
+        if (!snapshot.IsActive || snapshot.Session == null) throw new InvalidOperationException($"dotnet rax dev does not run for {Path.GetFileName(project)}.");
+        throw new InvalidOperationException($"dotnet rax dev (process {snapshot.Session.ProcessId}) was started outside Visual Studio; stop it with Ctrl+C in its terminal.");
     }
 
     /// <summary>Resolves with the snapshot once <paramref name="predicate"/> holds; throws after <paramref name="timeout"/>, on cancellation, or when <paramref name="failWhen"/> says why.</summary>
@@ -410,24 +410,24 @@ internal sealed class DevSessionService
             if (predicate(snapshot)) return snapshot;
             if (failWhen?.Invoke(snapshot) is { } failure) throw new InvalidOperationException(failure);
             if (DateTime.UtcNow >= deadline)
-                throw new TimeoutException($"dotnet runic dev did not get ready within {Math.Round(timeout.TotalSeconds)} seconds; see the Runic SDK Output pane.");
+                throw new TimeoutException($"dotnet rax dev did not get ready within {Math.Round(timeout.TotalSeconds)} seconds; see the Runic SDK Output pane.");
             await Task.Delay(500, cancellationToken);
         }
     }
 
-    private void PublishProblems(string project, Entry entry, IReadOnlyList<RunicErrorEntry> current)
+    private void PublishProblems(string project, Entry entry, IReadOnlyList<RaxErrorEntry> current)
     {
         int version;
         lock (gate) version = ++entry.ProblemsVersion;
-        _ = RunicSdkState.Background.RunAsync(() => ReplaceProblemsAsync(project, entry, version, current));
+        _ = RaxSdkState.Background.RunAsync(() => ReplaceProblemsAsync(project, entry, version, current));
     }
 
-    private async Task ReplaceProblemsAsync(string project, Entry entry, int version, IReadOnlyList<RunicErrorEntry> current)
+    private async Task ReplaceProblemsAsync(string project, Entry entry, int version, IReadOnlyList<RaxErrorEntry> current)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         lock (gate) if (version != entry.ProblemsVersion) return;
         errorList ??= new DevErrorList(ServiceProvider.GlobalProvider);
-        errorList.Replace(project, RunicSdkState.Instance.Hierarchy(project), current);
+        errorList.Replace(project, RaxSdkState.Instance.Hierarchy(project), current);
     }
 
     private void StopAllOwned()

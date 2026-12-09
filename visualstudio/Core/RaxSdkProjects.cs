@@ -7,9 +7,9 @@ using System.Text.RegularExpressions;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// Runic SDK projects and their <c>dotnet-runic</c> tool, as VS Code's <c>vscode/src/workspace.ts</c> finds them.
+/// Runic SDK projects and their <c>RunicArtifex.Tool</c> tool, as VS Code's <c>vscode/src/workspace.ts</c> finds them.
 /// </summary>
-public static class RunicSdkProjects
+public static class RaxSdkProjects
 {
     // A project of either name family is a Runic SDK project through 1.0.x (D079.13, VS Code's workspace.ts): the former
     // package and property names of 0.24 and the renamed ones of 0.25. The rename of 0.25 keeps the former names here
@@ -31,19 +31,19 @@ public static class RunicSdkProjects
     private static readonly Regex ToolVersionPattern = new(@"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$");
 
     /// <summary>
-    /// True for a project file of the Runic SDK: a Window project (<c>RunicApplicationFrontendWindowProject</c>), or one
-    /// that references a <c>Runic.Application.*</c>, <c>Runic.Desktop*</c> or <c>Runic.Platform.*</c> package or project, of
+    /// True for a project file of the Runic SDK: a Window project (<c>RaxApplicationFrontendWindowProject</c>), or one
+    /// that references a <c>RunicArtifex.Application.*</c>, <c>RunicArtifex.Desktop*</c> or <c>RunicArtifex.Platform.*</c> package or project, of
     /// either name family. A project that references only Runic Translations packages is not one.
     /// </summary>
     public static bool IsSdkProject(string projectText) => WindowProject.IsMatch(projectText) || SdkReference.IsMatch(projectText);
 
     /// <summary>
-    /// True for a Runic SDK project that <c>dotnet runic dev</c> can run, a Window project (VS Code:
-    /// <c>isWindowProject</c>): one that sets <c>RunicApplicationFrontendWindowProject</c>, or an executable
+    /// True for a Runic SDK project that <c>dotnet rax dev</c> can run, a Window project (VS Code:
+    /// <c>isWindowProject</c>): one that sets <c>RaxApplicationFrontendWindowProject</c>, or an executable
     /// (<c>OutputType</c> <c>Exe</c> or <c>WinExe</c>, or the Web and Worker SDKs without an <c>OutputType</c>) that is
-    /// neither a client library (<c>RunicApplicationFrontendClientLibrary</c>) nor a test project (<c>IsTestProject</c>,
-    /// or a reference to a test framework or <c>Runic.Application.Testing</c>). <c>dev</c> stops on a library with
-    /// RAPPDEV1005, so a library is no dev target; the ViewModels and Doctor sections still list it.
+    /// neither a client library (<c>RaxApplicationFrontendClientLibrary</c>) nor a test project (<c>IsTestProject</c>,
+    /// or a reference to a test framework or <c>RunicArtifex.Application.Testing</c>). <c>dev</c> stops on a library with
+    /// RAXDEV1005, so a library is no dev target; the ViewModels and Doctor sections still list it.
     /// </summary>
     public static bool IsWindowProject(string projectText)
     {
@@ -105,35 +105,35 @@ public static class RunicSdkProjects
         return Find(files);
     }
 
-    /// <summary>The core tool version (<c>RunicArtifex.Tool</c> or <c>dotnet-runic</c>) a tool manifest pins, or null.</summary>
-    public static string? ToolVersion(string manifestText) => RunicTools.Find(manifestText)?.Version;
+    /// <summary>The core tool version (<c>RunicArtifex.Tool</c> or <c>RunicArtifex.Tool</c>) a tool manifest pins, or null.</summary>
+    public static string? ToolVersion(string manifestText) => RaxTools.Find(manifestText)?.Version;
 
     /// <summary>
     /// The core tool version of the nearest tool manifest (<c>.config/dotnet-tools.json</c> or <c>dotnet-tools.json</c>)
     /// at or above the project's directory that lists the tool, if any.
     /// </summary>
-    public static string? ProjectToolVersion(string project) => RunicTools.ProjectCoreTool(project)?.Version;
+    public static string? ProjectToolVersion(string project) => RaxTools.ProjectCoreTool(project)?.Version;
 
     internal static string HelpRef(string? toolVersion)
         => toolVersion != null && ToolVersionPattern.IsMatch(toolVersion) ? "v" + toolVersion : "main";
 }
 
-/// <summary>Links to runic-sdk's documentation for Runic diagnostics and doctor checks (VS Code: <c>vscode/src/diagnostics.ts</c>).</summary>
-public static class RunicHelpLinks
+/// <summary>Links to rax-sdk's documentation for Runic diagnostics and doctor checks (VS Code: <c>vscode/src/diagnostics.ts</c>).</summary>
+public static class RaxHelpLinks
 {
-    private static readonly Regex RunicCode = new(@"^(?:RUNICBRIDGE|RAPPCLI|RAPPDEV|RAPPPKG|RCLI|RUNICP)\d{3,4}$");
+    private static readonly Regex RaxCode = new(@"^(?:RAXBRIDGE|RAXTOOL|RAXDEV|RAXPKG|RAXCLI|RAXVITE)\d{3,4}$");
 
-    /// <summary>Runic diagnostic codes from <c>dotnet runic</c>, the Bridge generator, the build targets and the Vite plugin (<c>RUNICP</c>).</summary>
-    public static bool IsRunicCode(string code) => RunicCode.IsMatch(code);
+    /// <summary>Runic diagnostic codes from <c>dotnet rax</c>, the Bridge generator, the build targets and the Vite plugin (<c>RAXVITE</c>).</summary>
+    public static bool IsRaxCode(string code) => RaxCode.IsMatch(code);
 
     /// <summary>
-    /// The code's entry in docs/diagnostics.md at the release tag of the project's <c>dotnet-runic</c> tool
+    /// The code's entry in docs/diagnostics.md at the release tag of the project's <c>RunicArtifex.Tool</c> tool
     /// (<c>v&lt;version&gt;</c>), or on <c>main</c> when the version is unknown.
     /// </summary>
     public static string Diagnostic(string code, string? toolVersion = null)
-        => $"https://github.com/Runic-Artifex/runic-sdk/blob/{RunicSdkProjects.HelpRef(toolVersion)}/docs/diagnostics.md#{code.ToLowerInvariant()}";
+        => $"https://github.com/Runic-Artifex/sdk/blob/{RaxSdkProjects.HelpRef(toolVersion)}/docs/diagnostics.md#{code.ToLowerInvariant()}";
 
-    /// <summary>The dotnet-runic README section that lists the doctor checks.</summary>
+    /// <summary>The RunicArtifex.Tool README section that lists the doctor checks.</summary>
     public static string Doctor(string? toolVersion = null)
-        => $"https://github.com/Runic-Artifex/runic-sdk/blob/{RunicSdkProjects.HelpRef(toolVersion)}/tools/dotnet-runic/README.md#doctor-json-output";
+        => $"https://github.com/Runic-Artifex/sdk/blob/{RaxSdkProjects.HelpRef(toolVersion)}/tools/RunicArtifex.Tool/README.md#doctor-json-output";
 }

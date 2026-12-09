@@ -9,12 +9,12 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
-/// Open the Development Server (VS Code: <c>runic.dev.openBrowser</c>): the ready session's development server, else
+/// Open the Development Server (VS Code: <c>rax.dev.openBrowser</c>): the ready session's development server, else
 /// its first page's address, in the default browser.
 /// </summary>
-internal sealed class OpenDevServerCommand : RunicCommandHandler
+internal sealed class OpenDevServerCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.OpenDevServer;
+    public override int Id => RaxCommandIds.OpenDevServer;
 
     public override void BeforeQueryStatus(OleMenuCommand command)
     {
@@ -23,14 +23,14 @@ internal sealed class OpenDevServerCommand : RunicCommandHandler
         command.Enabled = DevSessionService.Instance.CommandState().CanOpenServer;
     }
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         var service = DevSessionService.Instance;
         string project = await service.PickAsync(null, cancellationToken);
         var snapshot = service.Refresh(project);
         string? url = snapshot.State == DevState.Ready ? snapshot.Session?.ServerUrl : null;
         if (url == null || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            throw new InvalidOperationException($"dotnet runic dev serves no development server for {Path.GetFileName(project)} ({snapshot.Label}).");
+            throw new InvalidOperationException($"dotnet rax dev serves no development server for {Path.GetFileName(project)} ({snapshot.Label}).");
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         VsShellUtilities.OpenSystemBrowser(uri.AbsoluteUri);
     }

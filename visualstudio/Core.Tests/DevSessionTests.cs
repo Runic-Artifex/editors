@@ -11,8 +11,8 @@ using TUnit.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
 /// <summary>
-/// The dev session file, its liveness rule, <c>dotnet runic dev</c>'s output and the pre-F5 guard, against the session
-/// VS Code's <c>vscode/test/sdk.test.ts</c> uses (<c>Fixtures/dev-session-*.json</c>) and the output forms of runic-sdk's
+/// The dev session file, its liveness rule, <c>dotnet rax dev</c>'s output and the pre-F5 guard, against the session
+/// VS Code's <c>vscode/test/sdk.test.ts</c> uses (<c>Fixtures/dev-session-*.json</c>) and the output forms of rax-sdk's
 /// IDE contract (<c>Fixtures/dev-output.txt</c>).
 /// </summary>
 public class DevSessionTests
@@ -57,7 +57,7 @@ public class DevSessionTests
         }
     }
 
-    private sealed class Lines : IRunicOutput
+    private sealed class Lines : IRaxOutput
     {
         public List<string> All { get; } = new();
         public void WriteLine(string line) => All.Add(line);
@@ -97,7 +97,7 @@ public class DevSessionTests
         Check.Equal(null, DevSessions.Parse("{"));
         Check.Equal(null, DevSessions.Parse("[]"));
         Check.Equal(null, DevSessions.Parse(text.Replace("\"processId\": 41250,", "")));
-        Check.Equal(Path.Combine(Path.GetDirectoryName("/app/App.csproj")!, "obj", "runic", "dev-session.json"), DevSessions.PathFor("/app/App.csproj"));
+        Check.Equal(Path.Combine(Path.GetDirectoryName("/app/App.csproj")!, "obj", "rax", "dev-session.json"), DevSessions.PathFor("/app/App.csproj"));
         Check.Equal("ready", DevSessions.Parse(text.Replace(DevSessions.Schema, DevSessions.RaxSchema))?.State.ToString().ToLowerInvariant());
     }
 
@@ -107,23 +107,23 @@ public class DevSessionTests
         using var root = new TempDirectory();
         root.Write("App/App.csproj", "<Project />");
         string project = root.Full("App/App.csproj");
-        Check.Equal(root.Full("App/obj/runic/dev-session.json"), DevSessions.PathFor(project, null));
+        Check.Equal(root.Full("App/obj/rax/dev-session.json"), DevSessions.PathFor(project, null));
         root.Write("dotnet-tools.json", """{ "isRoot": true, "tools": { "runicartifex.tool": { "version": "0.25.0", "commands": [ "rax" ] } } }""");
         Check.Equal(root.Full("App/obj/rax/dev-session.json"), DevSessions.PathFor(project));
         Check.Same(new[] { "rax", "dev", "--no-window", "--project", project }, DevOutput.Arguments(project, noWindow: true));
         Check.Equal("rax", Doctor.Arguments(project)[0]);
-        root.Write(".config/dotnet-tools.json", $$"""{ "tools": { "{{RunicTools.FormerCore.Id}}": { "version": "0.24.0", "commands": [ "{{RunicTools.FormerCore.Command}}" ] } } }""");
+        root.Write(".config/dotnet-tools.json", $$"""{ "tools": { "{{RaxTools.FormerCore.Id}}": { "version": "0.24.0", "commands": [ "{{RaxTools.FormerCore.Command}}" ] } } }""");
         Check.Equal(root.Full("App/obj/runic/dev-session.json"), DevSessions.PathFor(project));  // rax-rename: keep
         Check.Same(new[] { "runic", "dev", "--project", project }, DevOutput.Arguments(project, noWindow: false));  // rax-rename: keep
     }
 
     [Test]
-    public void Dotnet_runic_dev_command_lines_are_recognized_as_the_DLL_the_apphost_or_the_tool_name()
+    public void Dotnet_rax_dev_command_lines_are_recognized_as_the_DLL_the_apphost_or_the_tool_name()
     {
-        Check.True(DevSessions.IsDevCommandLine(new[] { "/usr/share/dotnet/dotnet", "exec", "--runtimeconfig", "x.json", "/home/u/.nuget/packages/dotnet-runic/0.20.0/tools/net10.0/any/dotnet-runic.dll", "dev", "--no-window" }), "dll");
-        Check.True(DevSessions.IsDevCommandLine(new[] { "/home/u/.dotnet/tools/dotnet-runic", "dev" }), "tool");
-        Check.True(DevSessions.IsDevCommandLine(new[] { @"C:\Users\u\.nuget\packages\dotnet-runic\0.20.0\tools\net10.0\any\dotnet-runic.exe", "dev" }), "apphost");
-        Check.True(!DevSessions.IsDevCommandLine(new[] { "/usr/share/dotnet/dotnet", "exec", "/x/dotnet-runic.dll", "doctor" }), "doctor");
+        Check.True(DevSessions.IsDevCommandLine(new[] { "/usr/share/dotnet/dotnet", "exec", "--runtimeconfig", "x.json", "/home/u/.nuget/packages/runicartifex.tool/0.20.0/tools/net10.0/any/RunicArtifex.Tool.dll", "dev", "--no-window" }), "dll");
+        Check.True(DevSessions.IsDevCommandLine(new[] { "/home/u/.dotnet/tools/rax", "dev" }), "tool");
+        Check.True(DevSessions.IsDevCommandLine(new[] { @"C:\Users\u\.nuget\packages\runicartifex.tool\0.20.0\tools\net10.0\any\RunicArtifex.Tool.exe", "dev" }), "apphost");
+        Check.True(!DevSessions.IsDevCommandLine(new[] { "/usr/share/dotnet/dotnet", "exec", "/x/RunicArtifex.Tool.dll", "doctor" }), "doctor");
         Check.True(!DevSessions.IsDevCommandLine(new[] { "node", "vite", "dev" }), "vite");
         Check.True(!DevSessions.IsDevCommandLine(new[] { "/app/bin/Debug/net10.0/App" }), "app");
         // After the rename: RunicArtifex.Tool's DLL under dotnet, the rax shim, and under NativeAOT rax itself (R5 A7: no dotnet parent).
@@ -154,7 +154,7 @@ public class DevSessionTests
         source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "node", new[] { "node", "vite" });
         Check.True(!DevSessions.IsRunning(old, source), "another command line");
         source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "dotnet-runic");  // rax-rename: keep
-        Check.True(DevSessions.IsRunning(old, source), "image dotnet-runic");
+        Check.True(DevSessions.IsRunning(old, source), "image RunicArtifex.Tool");
         source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "rax");
         Check.True(DevSessions.IsRunning(old, source), "the rax image (NativeAOT, no dotnet parent)");
         source.Processes[41250] = new DevProcessInfo(DateTimeOffset.UtcNow, "RunicArtifex.Tool");
@@ -256,7 +256,7 @@ public class DevSessionTests
         Check.True(restarted.Refresh().Exited, "exited");
         Check.Equal(0, again.Touches.Count);
 
-        // A read-only obj/runic is logged, not thrown, and not retried on each poll.
+        // A read-only obj/rax is logged, not thrown, and not retried on each poll.
         var denied = new MemoryStamp { ReadOnly = true };
         var deniedLines = new Lines();
         var readOnly = new DevSessionFollower("/app/App.csproj", source, stamp: denied, output: deniedLines);
@@ -272,8 +272,8 @@ public class DevSessionTests
     [Test]
     public void The_follower_reads_a_session_file_replaced_atomically_and_a_real_process_by_its_start_time()
     {
-        string root = Path.Combine(Path.GetTempPath(), $"runic-vs-dev-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(Path.Combine(root, "obj", "runic"));
+        string root = Path.Combine(Path.GetTempPath(), $"rax-vs-dev-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(Path.Combine(root, "obj", "rax"));
         using var sleeper = Sleeper();
         try
         {
@@ -319,7 +319,7 @@ public class DevSessionTests
             Check.True(File.GetLastWriteTimeUtc(follower.StoppedStampPath) >= before, "touched now");
             Check.True(File.GetLastWriteTimeUtc(follower.StoppedStampPath) >= File.GetLastWriteTimeUtc(follower.Path), "newer than the session file");
 
-            // A missing obj/runic is logged, not thrown.
+            // A missing obj/rax is logged, not thrown.
             string other = Path.Combine(root, "Other", "Other.csproj");
             var missing = new DevSessionFollower(other, new MemorySource { Files = { [DevSessions.PathFor(other)] = File.ReadAllText(follower.Path) } }, stamp: FileSystemDevSessionSource.Instance, output: lines);
             Check.True(missing.Refresh().Exited, "exited");
@@ -336,29 +336,29 @@ public class DevSessionTests
         ? Process.Start(new ProcessStartInfo("powershell", "-NoProfile -Command Start-Sleep 60") { UseShellExecute = false, CreateNoWindow = true })!
         : Process.Start(new ProcessStartInfo("sleep", "60") { UseShellExecute = false })!;
 
-    // ---- dotnet runic dev's output ----------------------------------------------------------------------------------
+    // ---- dotnet rax dev's output ----------------------------------------------------------------------------------
 
     [Test]
-    public void Output_lines_become_Error_List_entries_as_the_runic_dev_problem_matcher_reads_them()
+    public void Output_lines_become_Error_List_entries_as_the_rax_dev_problem_matcher_reads_them()
     {
         string project = Path.Combine(Path.GetTempPath(), "app", "App.csproj");
         string directory = Path.GetDirectoryName(project)!;
-        var fault = DevOutput.Parse("/app/App.csproj : error RAPPDEV1007: The vite development server exited unexpectedly with code 1.", directory, "0.21.0")!;
-        Check.Equal(RunicErrorSeverity.Error, fault.Severity);
-        Check.Equal("RAPPDEV1007", fault.Code);
-        Check.Equal("RAPPDEV1007: The vite development server exited unexpectedly with code 1.", fault.Text);
+        var fault = DevOutput.Parse("/app/App.csproj : error RAXDEV1007: The vite development server exited unexpectedly with code 1.", directory, "0.21.0")!;
+        Check.Equal(RaxErrorSeverity.Error, fault.Severity);
+        Check.Equal("RAXDEV1007", fault.Code);
+        Check.Equal("RAXDEV1007: The vite development server exited unexpectedly with code 1.", fault.Text);
         Check.Equal("/app/App.csproj", fault.File);
         Check.Equal(0, fault.Line);
         Check.Equal("https://github.com/Runic-Artifex/runic-sdk/blob/v0.21.0/docs/diagnostics.md#rappdev1007", fault.HelpUri);
 
         // MSBuild's node prefix, a relative file, a range and the project suffix.
-        var warning = DevOutput.Parse("3>CounterViewModel.cs(10,9,10,20): warning RUNICBRIDGE1003: The state Count has no setter. [/app/App.csproj]", directory)!;
-        Check.Equal(RunicErrorSeverity.Warning, warning.Severity);
+        var warning = DevOutput.Parse("3>CounterViewModel.cs(10,9,10,20): warning RAXBRIDGE1003: The state Count has no setter. [/app/App.csproj]", directory)!;
+        Check.Equal(RaxErrorSeverity.Warning, warning.Severity);
         Check.Equal(Path.Combine(directory, "CounterViewModel.cs"), warning.File);
         Check.Equal(9, warning.Line);
         Check.Equal(8, warning.Column);
-        Check.Equal("RUNICBRIDGE1003: The state Count has no setter.", warning.Text);
-        Check.Equal("https://github.com/Runic-Artifex/runic-sdk/blob/main/docs/diagnostics.md#runicbridge1003", warning.HelpUri);
+        Check.Equal("RAXBRIDGE1003: The state Count has no setter.", warning.Text);
+        Check.Equal("https://github.com/Runic-Artifex/sdk/blob/main/docs/diagnostics.md#raxbridge1003", warning.HelpUri);
 
         // A C# error has no Runic catalog link; colour codes are ignored; human text is no entry.
         var csharp = DevOutput.Parse("\u001b[31m/app/CounterViewModel.cs(18,5): error CS1002: ; expected [/app/App.csproj]\u001b[0m", directory)!;
@@ -368,8 +368,8 @@ public class DevSessionTests
         Check.Equal(null, DevOutput.Parse("  App -> /app/bin/Debug/net10.0/App.dll", directory));
         Check.True(DevOutput.IsReady("[dev] Ready"), "ready");
         Check.True(!DevOutput.IsReady("[dev] Ready soon"), "not ready");
-        Check.Same(new[] { "runic", "dev", "--no-window", "--project", project }, DevOutput.Arguments(project, noWindow: true));
-        Check.Same(new[] { "runic", "dev", "--project", project }, DevOutput.Arguments(project, noWindow: false));
+        Check.Same(new[] { "rax", "dev", "--no-window", "--project", project }, DevOutput.Arguments(project, noWindow: true));
+        Check.Same(new[] { "rax", "dev", "--project", project }, DevOutput.Arguments(project, noWindow: false));
     }
 
     [Test]
@@ -379,7 +379,7 @@ public class DevSessionTests
         var problems = new DevProblems("/app/App.csproj", noWindow: false);
         var changes = lines.Select(problems.Add).ToList();
         // "[dev] Ready" follows a build that succeeded, so it drops the errors read before it and keeps the warnings.
-        Check.Same(new[] { "RUNICBRIDGE1003", "RAPPDEV1007" }, problems.Entries.Select(entry => entry.Code));
+        Check.Same(new[] { "RAXBRIDGE1003", "RAXDEV1007" }, problems.Entries.Select(entry => entry.Code));
         Check.Equal(4, changes.Count(changed => changed));
         // With the Window, "Window exited" and "Reloading" start a cycle; without it, only "Evaluating" does.
         Check.True(problems.Add("[dev] Window exited: process 41377"), "window exited clears");
@@ -414,39 +414,39 @@ public class DevSessionTests
     [Test]
     public void A_frontend_error_stays_until_dev_says_the_frontend_errors_are_cleared()
     {
-        // runic-editors#52: dev's [vite] lines of runic-sdk 0.23 (runic-sdk#1212, recorded output around a .NET build).
+        // editors#52: dev's [vite] lines of rax-sdk 0.23 (sdk#1212, recorded output around a .NET build).
         var lines = Fixture("dev-output-vite.txt").Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         var problems = new DevProblems("/tmp/t1160/App/App.csproj", noWindow: false, toolVersion: "0.23.0");
         foreach (string line in lines.Take(5)) problems.Add(line);
         var frontend = problems.Entries.Single();
-        Check.Equal("RUNICP008", frontend.Code);
+        Check.Equal("RAXVITE008", frontend.Code);
         Check.Equal("/tmp/t1160/App/Frontend/src/App.tsx", frontend.File, "the [vite] label is not part of the file");
         Check.Equal(28, frontend.Line);
         Check.Equal(49, frontend.Column);
-        Check.Equal("RUNICP008: [vite:oxc] [PARSE_ERROR] Expected corresponding JSX closing tag for 'p'.", frontend.Text);
+        Check.Equal("RAXVITE008: [vite:oxc] [PARSE_ERROR] Expected corresponding JSX closing tag for 'p'.", frontend.Text);
         Check.Equal("https://github.com/Runic-Artifex/runic-sdk/blob/v0.23.0/docs/diagnostics.md#runicp008", frontend.HelpUri);
         // A .NET build error comes and goes at [dev] Ready; the frontend error stays.
         Check.True(problems.Add(lines[5]), "build error");
         Check.True(problems.Add(lines[6]), "ready drops the build error");
-        Check.Same(new[] { "RUNICP008" }, problems.Entries.Select(entry => entry.Code));
+        Check.Same(new[] { "RAXVITE008" }, problems.Entries.Select(entry => entry.Code));
         Check.True(!problems.Add(lines[7]), "Vite's own lines are no rows");
         Check.True(problems.Add(lines[8]), "the clear line drops the frontend error");
         Check.Equal(0, problems.Entries.Count);
         Check.True(!problems.Add(lines[8]), "nothing left to clear");
-        Check.True(DevOutput.IsFrontendErrorsCleared("\x1B[2m[vite] [runic] Frontend errors cleared\x1B[0m\r"), "colour codes and CR");
-        Check.True(!DevOutput.IsFrontendErrorsCleared("[host] [runic] Frontend errors cleared"), "only dev's [vite] label");
+        Check.True(DevOutput.IsFrontendErrorsCleared("\x1B[2m[vite] [rax] Frontend errors cleared\x1B[0m\r"), "colour codes and CR");
+        Check.True(!DevOutput.IsFrontendErrorsCleared("[host] [rax] Frontend errors cleared"), "only dev's [vite] label");
     }
 
     [Test]
     public void The_clear_line_drops_only_the_frontend_errors_and_the_same_error_comes_back()
     {
         var problems = new DevProblems("/app/App.csproj", noWindow: true);
-        Check.True(problems.Add("[vite] C:\\app\\Frontend\\src\\App.tsx(3,7): error RUNICP008: [vite:import-analysis] Failed to resolve import \"./Missing\""), "Windows path");
+        Check.True(problems.Add("[vite] C:\\app\\Frontend\\src\\App.tsx(3,7): error RAXVITE008: [vite:import-analysis] Failed to resolve import \"./Missing\""), "Windows path");
         Check.True(problems.Add("/app/CounterViewModel.cs(18,5): error CS1002: ; expected [/app/App.csproj]"), "build error");
-        Check.True(problems.Add("3>CounterViewModel.cs(10,9,10,20): warning RUNICBRIDGE1003: The state Count has no setter. [/app/App.csproj]"), "warning");
-        Check.True(problems.Add("[vite] [runic] Frontend errors cleared"), "cleared");
-        Check.Same(new[] { "CS1002", "RUNICBRIDGE1003" }, problems.Entries.Select(entry => entry.Code), "C# rows stay");
-        Check.True(problems.Add("[vite] C:\\app\\Frontend\\src\\App.tsx(3,7): error RUNICP008: [vite:import-analysis] Failed to resolve import \"./Missing\""), "the same error is a new row after the clear");
+        Check.True(problems.Add("3>CounterViewModel.cs(10,9,10,20): warning RAXBRIDGE1003: The state Count has no setter. [/app/App.csproj]"), "warning");
+        Check.True(problems.Add("[vite] [rax] Frontend errors cleared"), "cleared");
+        Check.Same(new[] { "CS1002", "RAXBRIDGE1003" }, problems.Entries.Select(entry => entry.Code), "C# rows stay");
+        Check.True(problems.Add("[vite] C:\\app\\Frontend\\src\\App.tsx(3,7): error RAXVITE008: [vite:import-analysis] Failed to resolve import \"./Missing\""), "the same error is a new row after the clear");
         Check.True(problems.Add("[dev] Evaluating Views Window project..."), "a new cycle drops everything");
         Check.Equal(0, problems.Entries.Count);
     }
@@ -488,15 +488,15 @@ public class DevSessionTests
     public void A_started_dev_streams_its_lines_and_stops()
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return;
-        string root = Path.Combine(Path.GetTempPath(), $"runic-vs-devprocess-{Guid.NewGuid():N}");
+        string root = Path.Combine(Path.GetTempPath(), $"rax-vs-devprocess-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
         try
         {
             string project = Path.Combine(root, "App.csproj");
             var lines = new List<string>();
             var ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-            // A stand-in for dotnet runic dev: Ready on standard output, a fault on standard error, then it waits.
-            using var dev = DevProcess.Start("/bin/sh", new[] { "-c", "echo '[dev] Ready'; echo 'App.csproj : error RAPPDEV1007: failed.' >&2; exec sleep 60" }, project, noWindow: true, line =>
+            // A stand-in for dotnet rax dev: Ready on standard output, a fault on standard error, then it waits.
+            using var dev = DevProcess.Start("/bin/sh", new[] { "-c", "echo '[dev] Ready'; echo 'App.csproj : error RAXDEV1007: failed.' >&2; exec sleep 60" }, project, noWindow: true, line =>
             {
                 lock (lines) lines.Add(line);
                 if (DevOutput.IsReady(line)) ready.TrySetResult(true);
@@ -506,12 +506,12 @@ public class DevSessionTests
             Check.True(!dev.HasExited, "still runs");
             dev.StopAsync(TimeSpan.FromSeconds(10)).Wait();
             Check.True(dev.HasExited, "stopped");
-            lock (lines) Check.True(lines.Contains("App.csproj : error RAPPDEV1007: failed."), "standard error");
+            lock (lines) Check.True(lines.Contains("App.csproj : error RAXDEV1007: failed."), "standard error");
         }
         finally { Directory.Delete(root, recursive: true); }
     }
 
-    /// <summary>A stand-in for <c>dotnet runic dev</c> on <c>/bin/sh</c> (none on Windows): Ready, then <paramref name="script"/>.</summary>
+    /// <summary>A stand-in for <c>dotnet rax dev</c> on <c>/bin/sh</c> (none on Windows): Ready, then <paramref name="script"/>.</summary>
     private static DevProcess FakeDev(string root, string script, bool stopOnInput, List<string> lines, TaskCompletionSource<bool> ready)
         => DevProcess.Start("/bin/sh", new[] { "-c", "echo '[dev] Ready'; " + script }, Path.Combine(root, "App.csproj"), noWindow: true, line =>
         {
@@ -522,7 +522,7 @@ public class DevSessionTests
     private static async Task WithRoot(Func<string, Task> test)
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return;
-        string root = Path.Combine(Path.GetTempPath(), $"runic-vs-devstop-{Guid.NewGuid():N}");
+        string root = Path.Combine(Path.GetTempPath(), $"rax-vs-devstop-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
         try { await test(root); }
         finally { Directory.Delete(root, recursive: true); }
@@ -533,15 +533,15 @@ public class DevSessionTests
     {
         var lines = new List<string>();
         var ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        // As dev 0.22 with RUNIC_DEV_STOP_ON_INPUT=1 (runic-sdk#1092): a stop line ends it with 130, as Ctrl+C does.
-        using var dev = FakeDev(root, "echo \"variable=$RUNIC_DEV_STOP_ON_INPUT\"; read line; echo \"input=$line\"; exit 130", stopOnInput: true, lines, ready);
+        // As dev 0.22 with RAX_DEV_STOP_ON_INPUT=1 (sdk#1092): a stop line ends it with 130, as Ctrl+C does.
+        using var dev = FakeDev(root, "echo \"variable=$RAX_DEV_STOP_ON_INPUT\"; read line; echo \"input=$line\"; exit 130", stopOnInput: true, lines, ready);
         Check.True(dev.StopOnInput, "stop on input");
         Check.True(ready.Task.Wait(TimeSpan.FromSeconds(20)), "Ready line");
         Check.Equal(DevStop.Input, await dev.StopAsync(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10)));
         Check.Equal(130, await dev.Exited);
         lock (lines)
         {
-            Check.True(lines.Contains("variable=1"), "RUNIC_DEV_STOP_ON_INPUT=1 in dev's environment");
+            Check.True(lines.Contains("variable=1"), "RAX_DEV_STOP_ON_INPUT=1 in dev's environment");
             Check.True(lines.Contains("input=stop"), "the stop line");
         }
         Check.Equal(DevStop.AlreadyExited, await dev.StopAsync(TimeSpan.FromSeconds(1)));
@@ -552,7 +552,7 @@ public class DevSessionTests
     {
         var lines = new List<string>();
         var ready = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        // runic-editors#44: Visual Studio closing while Stop waits for a dev that ignores its input.
+        // editors#44: Visual Studio closing while Stop waits for a dev that ignores its input.
         using var dev = FakeDev(root, "trap '' INT; exec sleep 60", stopOnInput: true, lines, ready);
         Check.True(ready.Task.Wait(TimeSpan.FromSeconds(20)), "Ready line");
         using var closing = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
@@ -600,8 +600,8 @@ public class DevSessionTests
         Environment.SetEnvironmentVariable(DevProcess.StopOnInputVariable, "1");
         try
         {
-            // dotnet-runic 0.21: the variable is not passed on even when Visual Studio's own environment has it.
-            using var dev = FakeDev(root, "echo \"variable=${RUNIC_DEV_STOP_ON_INPUT:-unset}\"; exec sleep 60", stopOnInput: false, lines, ready);
+            // RunicArtifex.Tool 0.21: the variable is not passed on even when Visual Studio's own environment has it.
+            using var dev = FakeDev(root, "echo \"variable=${RAX_DEV_STOP_ON_INPUT:-unset}\"; exec sleep 60", stopOnInput: false, lines, ready);
             Check.True(!dev.StopOnInput, "no stop on input");
             Check.True(ready.Task.Wait(TimeSpan.FromSeconds(20)), "Ready line");
             var watch = System.Diagnostics.Stopwatch.StartNew();
@@ -643,7 +643,7 @@ public class DevSessionTests
     public async Task A_forced_stop_on_Windows_ends_processes_whose_parent_has_exited()
     {
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return;
-        string root = Path.Combine(Path.GetTempPath(), $"runic-vs-devtree-{Guid.NewGuid():N}");
+        string root = Path.Combine(Path.GetTempPath(), $"rax-vs-devtree-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
         var before = new HashSet<int>(Process.GetProcessesByName("PING").Select(process => process.Id));
         try
@@ -653,7 +653,7 @@ public class DevSessionTests
             // taskkill /T on dev cannot find it (Vite under bun under dev, row 6); ping also holds dev's output pipe.
             // It starts them only once Start has returned (a line on its input), as dev starts its children only after
             // the dotnet host has loaded: a child started before the job and whose parent exited before Start swept
-            // for children cannot be found (runic-editors#58, where this test raced the job).
+            // for children cannot be found (editors#58, where this test raced the job).
             using var dev = DevProcess.Start("cmd.exe", new[] { "/d", "/c", "echo [dev] Ready& set /p go=& start /b cmd /d /c start /b ping -n 121 127.0.0.1& ping -n 60 127.0.0.1 >nul" },
                 Path.Combine(root, "App.csproj"), noWindow: true, line => { if (DevOutput.IsReady(line)) ready.TrySetResult(true); });
             dev.WriteInputLine("go");
@@ -678,9 +678,9 @@ public class DevSessionTests
     public async Task A_forced_stop_on_Windows_ends_children_dev_started_before_its_job()
     {
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return;
-        // runic-editors#58: Process.Start returns a running process, so a child it starts at once can come before the job
+        // editors#58: Process.Start returns a running process, so a child it starts at once can come before the job
         // is assigned. Start puts those in the job as well; ending the job first used to cut taskkill's parent links.
-        string root = Path.Combine(Path.GetTempPath(), $"runic-vs-devjob-{Guid.NewGuid():N}");
+        string root = Path.Combine(Path.GetTempPath(), $"rax-vs-devjob-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
         var before = new HashSet<int>(Process.GetProcessesByName("PING").Select(process => process.Id));
         List<int> Pings() => Process.GetProcessesByName("PING").Select(process => process.Id).Where(id => !before.Contains(id)).ToList();
@@ -711,7 +711,7 @@ public class DevSessionTests
         Check.Equal(DevStartStep.AlreadyRunning, DevStartGate.Decide(ownedRunning: true, stopping: false));
         Check.True(DevStartGate.StopWait >= DevProcess.DefaultInputStopTimeout + DevProcess.OutputDrainTimeout, "the wait covers the input stop");
         string still = DevStartGate.StillStopping("App.csproj", 9416);
-        Check.True(still.Contains("process 9416") && still.Contains("App.csproj") && still.Contains("Stop dotnet runic dev"), still);
+        Check.True(still.Contains("process 9416") && still.Contains("App.csproj") && still.Contains("Stop dotnet rax dev"), still);
         string running = DevStartGate.AlreadyRunning("App.csproj", 9416, "starting");
         Check.True(running.Contains("process 9416") && running.Contains("starting"), running);
         Check.True(DevStartGate.Waiting("App.csproj", 9416).Contains("process 9416"), "waiting line");
@@ -748,14 +748,14 @@ public class DevSessionTests
         Check.Equal(DevGuardDecision.AskToStart, DevGuard.Decide(Of("dev-session-no-window.json")));
 
         string question = DevGuard.Question("/app/App.csproj", DevGuardDecision.AskToStart, startedHere: false);
-        Check.True(question.StartsWith("dotnet runic dev --no-window does not run for App.csproj."), question);
+        Check.True(question.StartsWith("dotnet rax dev --no-window does not run for App.csproj."), question);
         Check.True(question.Contains("No: continue without it."), question);
         Check.True(DevGuard.Question("/app/App.csproj", DevGuardDecision.AskToRestart, startedHere: false).Contains("Ctrl+C"), "outside VS");
         Check.True(DevGuard.Question("/app/App.csproj", DevGuardDecision.AskToRestart, startedHere: true).Contains("Restart it with --no-window"), "ours");
     }
 
     [Test]
-    public void The_pre_F5_guard_checks_F5_and_Ctrl_F5_of_a_Runic_startup_project_from_design_mode()
+    public void The_pre_F5_guard_checks_F5_and_Ctrl_F5_of_a_Rax_startup_project_from_design_mode()
     {
         // Visual Studio's guidVSStd97 cmdidStart (Debug.Start, F5) and cmdidStartNoDebug (Debug.StartWithoutDebugging, Ctrl+F5).
         var std97 = new Guid("{5EFC7975-14BC-11CF-9B2B-00AA00573819}");
@@ -779,7 +779,7 @@ public class DevSessionTests
         // The single-project template has no .sln: Visual Studio opens App.csproj alone, Solution.FullName is empty and
         // the startup project's UniqueName is relative (0.24.0 checklist P6: .NET Framework's Path.GetDirectoryName("")
         // threw "The path is not of a legal form", and F5 asked nothing).
-        string root = Path.Combine(Path.GetTempPath(), "runic-guard"), app = Path.Combine(root, "App", "App.csproj");
+        string root = Path.Combine(Path.GetTempPath(), "rax-guard"), app = Path.Combine(root, "App", "App.csproj");
         var loaded = new[] { new LoadedProject("App.csproj", app) };
         foreach (string? solution in new[] { "", null, "   " })
         {
@@ -802,8 +802,8 @@ public class DevSessionTests
     public void A_failed_F5_check_says_so_and_lets_the_user_choose()
     {
         string message = DevGuard.CheckFailed("The path is not of a legal form.");
-        Check.True(message.StartsWith("The F5 check for dotnet runic dev failed: The path is not of a legal form."), message);
-        Check.True(message.Contains("OK: start without dotnet runic dev --no-window") && message.Contains("Cancel: do not start."), message);
+        Check.True(message.StartsWith("The F5 check for dotnet rax dev failed: The path is not of a legal form."), message);
+        Check.True(message.Contains("OK: start without dotnet rax dev --no-window") && message.Contains("Cancel: do not start."), message);
     }
 
     [Test]

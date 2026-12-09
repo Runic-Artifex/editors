@@ -1,0 +1,15 @@
+{
+  "name":"Runic MF2", "scopeName":"source.ramf2", "fileTypes":["mf2","ramf2"],
+  "patterns":[
+    {"name":"comment.line.number-sign.ramf2","match":"^\\s*#.*$"},
+    {"name":"storage.type.annotation.ramf2","match":"^\\s*@[A-Za-z][A-Za-z0-9_-]*"},
+    {"name":"entity.name.namespace.ramf2","match":"^\\s*[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\{\\s*$)"},
+    {"name":"entity.name.function.resource.ramf2","match":"^\\s*[A-Za-z_][A-Za-z0-9_]*(?=\\s*=)"},
+    {"name":"keyword.control.ramf2","match":"\\.(?:input|local|match)\\b"},
+    {"name":"string.quoted.other.ramf2","begin":"\\|","end":"\\|","patterns":[{"name":"constant.character.escape.ramf2","match":"\\\\[\\\\|]"}]},
+    {"name":"variable.other.ramf2","match":"\\$[^\\s{}|:=@/]+"},
+    {"name":"entity.name.type.ramf2","match":"(?<=\\{)[#/][^\\s{}=/]+"},
+    {"name":"support.function.ramf2","match":":[A-Za-z_][A-Za-z0-9_:-]*"},
+    {"name":"constant.character.escape.ramf2","match":"\\\\[\\\\{}|]"}
+  ]
+}

@@ -1,7 +1,7 @@
 // Maps the release version (eng/version.json) onto the IDE extension version formats.
 //   bun eng/release/ide-versions.mjs [version]   print the mapping as JSON (default: eng/version.json)
 //
-// Moved from runic-translations-sdk (eng/release/ide-versions.mjs), where the extensions were released with
+// Moved from rax-translations-sdk (eng/release/ide-versions.mjs), where the extensions were released with
 // Runic Translations until 0.11.0; the mapping is unchanged, so versions keep sorting across the move.
 //
 // Neither format takes a SemVer prerelease label, so a prerelease becomes a number that sorts
@@ -16,7 +16,7 @@
 //
 // Releases before 1.0 are plain x.y.z versions (D026); -preview.N and -rc.N are for previews of a
 // coming version from 1.0 on. Visual Studio matches the AnalyzerReleases headers of
-// runic-translations-sdk (Runic.Translations.Generator): the fourth component is the preview number, 500 plus
+// rax-translations-sdk (RunicArtifex.Translations.Generator): the fourth component is the preview number, 500 plus
 // the release-candidate number, or 1000 for the final release. VS Code folds that fourth component into
 // the patch: patch * 1000 + revision. A final x.y.z is therefore a multiple of 1000 and a prerelease
 // never is, so a prerelease can never take the number of a later final release. Preview and

@@ -7,16 +7,16 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
-/// <summary>Tools → Runic → Restart Language Server (<c>Tools.RunicRestartLanguageServer</c>).</summary>
-internal sealed class RestartLanguageServerCommand : RunicCommandHandler
+/// <summary>Tools → Runic → Restart Language Server (<c>Tools.RaxRestartLanguageServer</c>).</summary>
+internal sealed class RestartLanguageServerCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.RestartLanguageServer;
+    public override int Id => RaxCommandIds.RestartLanguageServer;
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         await package.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         var components = await package.GetServiceAsync(typeof(SComponentModel)) as IComponentModel
             ?? throw new InvalidOperationException("Visual Studio component service is unavailable.");
-        await components.GetService<RunicLanguageClient>().RestartAsync();
+        await components.GetService<RaxLanguageClient>().RestartAsync();
     }
 }

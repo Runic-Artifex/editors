@@ -11,22 +11,22 @@ using StreamJsonRpc;
 namespace RunicArtifex.DevKit.VisualStudio;
 
 /// <summary>
-/// Opens every <c>runic.json</c> editor buffer on the Runic language server, as VS Code does, so
+/// Opens every <c>rax.json</c> editor buffer on the Runic language server, as VS Code does, so
 /// configuration-changing refactors include unsaved manifest edits instead of being refused.
 /// Visual Studio's JSON language service keeps the file: the client sends the standard
 /// <c>textDocument/didOpen</c>, <c>didChange</c> (full text) and <c>didClose</c> notifications
-/// over the client's JSON-RPC connection, and declares <c>runicConfigurationSync</c>.
+/// over the client's JSON-RPC connection, and declares <c>raxConfigurationSync</c>.
 /// </summary>
 [Export(typeof(IWpfTextViewCreationListener)), ContentType("text"), TextViewRole(PredefinedTextViewRoles.Document)]
 internal sealed class ConfigurationViewListener : IWpfTextViewCreationListener
 {
     [Import] internal ITextDocumentFactoryService Documents = null!;
-    [Import] internal RunicLanguageClient Client = null!;
+    [Import] internal RaxLanguageClient Client = null!;
 
     public void TextViewCreated(IWpfTextView textView)
     {
         if (!Documents.TryGetTextDocument(textView.TextDataModel.DocumentBuffer, out ITextDocument document)) return;
-        if (!string.Equals(Path.GetFileName(document.FilePath), "runic.json", StringComparison.OrdinalIgnoreCase)) return;
+        if (!string.Equals(Path.GetFileName(document.FilePath), "rax.json", StringComparison.OrdinalIgnoreCase)) return;
         Client.Configuration.Track(document, textView);
     }
 }

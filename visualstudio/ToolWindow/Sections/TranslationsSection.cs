@@ -16,21 +16,21 @@ using RunicArtifex.DevKit.VisualStudio.Translations;
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow.Sections;
 
 /// <summary>
-/// VS Code's Translations view: the coverage of each locale from <c>runic-translations status</c>, per runic.json project
+/// VS Code's Translations view: the coverage of each locale from <c>rax-translations status</c>, per rax.json project
 /// of the solution (<see cref="TranslationStatus.Rows"/>), with the threshold and completeness policy in each row's
 /// tooltip. Double-click or Enter opens the project's Translation Status document; the context menu and the toolbar
 /// refresh it.
 /// </summary>
-internal sealed class TranslationsSection : RunicToolWindowSection
+internal sealed class TranslationsSection : RaxToolWindowSection
 {
-    public override RunicSection Section => RunicSection.Translations;
+    public override RaxSection Section => RaxSection.Translations;
 
-    public override FrameworkElement CreateContent(RunicSectionInfo info) => new TranslationsStatusView(info.Title);
+    public override FrameworkElement CreateContent(RaxSectionInfo info) => new TranslationsStatusView(info.Title);
 
     private sealed class TranslationsStatusView : ContentControl
     {
-        private static readonly string ShowTitle = RunicCommandCatalog.Get(RunicCommandIds.ShowTranslationStatus).Title;
-        private static readonly string RefreshTitle = RunicCommandCatalog.Get(RunicCommandIds.RefreshTranslationStatus).Title;
+        private static readonly string ShowTitle = RaxCommandCatalog.Get(RaxCommandIds.ShowTranslationStatus).Title;
+        private static readonly string RefreshTitle = RaxCommandCatalog.Get(RaxCommandIds.RefreshTranslationStatus).Title;
 
         public TranslationsStatusView(string name)
         {
@@ -49,7 +49,7 @@ internal sealed class TranslationsSection : RunicToolWindowSection
             Unloaded += (_, _) => TranslationStatusState.Instance.Changed -= OnChanged;
         }
 
-        private void OnChanged(object sender, EventArgs args) => _ = RunicSdkState.Background.RunAsync(async () =>
+        private void OnChanged(object sender, EventArgs args) => _ = RaxSdkState.Background.RunAsync(async () =>
         {
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
             Rebuild();
@@ -123,14 +123,14 @@ internal sealed class TranslationsSection : RunicToolWindowSection
             return false;
         }
 
-        private static void Run(string title, Func<CancellationToken, Task> action) => _ = RunicSdkState.Background.RunAsync(async () =>
+        private static void Run(string title, Func<CancellationToken, Task> action) => _ = RaxSdkState.Background.RunAsync(async () =>
         {
             try { await action(CancellationToken.None); }
             catch (OperationCanceledException) { }
             catch (Exception error)
             {
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
-                VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, $"{title}: {error.Message}", RunicPackage.Title,
+                VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, $"{title}: {error.Message}", RaxPackage.Title,
                     OLEMSGICON.OLEMSGICON_CRITICAL, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
             }
         });

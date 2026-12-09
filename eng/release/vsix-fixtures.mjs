@@ -55,7 +55,7 @@ const CONTENT_TYPES = '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http:
 // stamps, and its <Icon>; edit(manifest text) breaks it, icon: false leaves the icon out.
 export function writeVisualStudioStoreVsix(path, { version = "0.23.1", edit = text => text, icon = true } = {}) {
   const source = readFileSync(join(repository, "visualstudio/source.extension.vsixmanifest"), "utf8")
-    .replace("|%CurrentProject%;GetRunicVsixVersion|", ideVersions(version).visualStudio);
+    .replace("|%CurrentProject%;GetRaxVsixVersion|", ideVersions(version).visualStudio);
   writeZip(path, { "[Content_Types].xml": CONTENT_TYPES, "extension.vsixmanifest": edit(source) },
     icon ? { "media/icon.png": join(repository, "visualstudio/media/icon.png") } : {});
 }

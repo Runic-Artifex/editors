@@ -1,5 +1,5 @@
-// Copied from runic-translations-sdk 0.11.0 (apps/translations-editor/Frontend/src/lib/message-model.ts): the message
-// artifact model of the language server's runic.preview result. Keep it in step with the supported Translations release.
+// Copied from rax-translations-sdk 0.11.0 (apps/translations-editor/Frontend/src/lib/message-model.ts): the message
+// artifact model of the language server's rax.preview result. Keep it in step with the supported Translations release.
 export const inputTypes = ["string", "bool", "int64", "decimal", "date", "time", "instant", "uuid"] as const;
 export const formatFunctions = ["string", "integer", "number", "date", "time", "datetime", "uuid", "relativeTime"] as const;
 export const selectorFunctions = ["plural", "ordinal", "literal"] as const;
@@ -38,7 +38,7 @@ export interface StructuredMessage extends Record<string, unknown> {
 
 export interface MessageArtifact {
   astVersion: 5;
-  profile: "rmf2-execution-v2";
+  profile: "ramf2-execution-v2";
   inputs: Array<{ name: string; type: string }>;
 }
 
@@ -46,7 +46,7 @@ export type PreviewNode =
   | { kind: "text"; value: string }
   | { kind: "element"; name: string; attributes: Record<string, string>; children: PreviewNode[] };
 
-/** One semantic block of a document message preview (RMF2 document profile v1). */
+/** One semantic block of a document message preview (RAMF2 document profile v1). */
 export type PreviewBlock = {
   name: string;
   occurrence: string;
@@ -55,7 +55,7 @@ export type PreviewBlock = {
   nodes: PreviewNode[];
 };
 
-/** How the host formatted a preview (eng/translations/Rmf2Preview.cs). */
+/** How the host formatted a preview (eng/translations/Ramf2Preview.cs). */
 export type PreviewFormatting = {
   /** The locale a user requests, the shown locale unless a regional one was chosen. */
   requestedLocale?: string;

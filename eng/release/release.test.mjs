@@ -22,7 +22,7 @@ const workflow = name => Bun.YAML.parse(readFileSync(new URL(`../../.github/work
 test("selects the newest successful push run of ci.yml on main for the exact commit", () => {
   expect(selectCiRun([run(1), run(3), run(2, { conclusion: "failure" })], { repository: REPOSITORY, sha }).id).toBe(3);
   for (const other of [{ head_sha: "b".repeat(40) }, { event: "workflow_dispatch" }, { event: "pull_request" }, { event: "merge_group" },
-    { head_branch: "feature" }, { path: ".github/workflows/release.yml" }, { head_repository: { full_name: "fork/runic-editors" } }])
+    { head_branch: "feature" }, { path: ".github/workflows/release.yml" }, { head_repository: { full_name: "fork/editors" } }])
     expect(() => selectCiRun([run(9, other)], { repository: REPOSITORY, sha })).toThrow("No push run");
 });
 
@@ -53,7 +53,7 @@ test("queries GitHub for push runs of the commit and returns the VSIX artifact i
 });
 
 test("each VSIX must carry its identity and the version CI stamps for the release", () => {
-  const vsix = mkdtempSync(join(tmpdir(), "runic-editors-vsix-"));
+  const vsix = mkdtempSync(join(tmpdir(), "rax-editors-vsix-"));
   const check = (version, overrides) => { rmSync(vsix, { recursive: true, force: true }); writeVsixFixtures(vsix, version, overrides); return () => scanVsix(vsix, version); };
   try {
     expect(check("0.12.0")().map(p => p.identity)).toEqual([
@@ -103,7 +103,7 @@ test("both extensions are Runic DevKit, with the store identities D070.5 fixed",
 });
 
 test("the candidate inventory and SHA256SUMS cover exactly the two VSIX files of the version, commit and CI run", () => {
-  const vsix = mkdtempSync(join(tmpdir(), "runic-editors-vsix-"));
+  const vsix = mkdtempSync(join(tmpdir(), "rax-editors-vsix-"));
   try {
     writeVsixFixtures(vsix, "0.12.0");
     const candidate = prepare(vsix, "0.12.0", sha, "42");
@@ -211,7 +211,7 @@ test("GitHub marks 0.y.z and prereleases as prereleases and a stable version fro
 });
 
 test("hand-written release notes are used only when the version has a notes file", () => {
-  const directory = mkdtempSync(join(tmpdir(), "runic-editors-notes-"));
+  const directory = mkdtempSync(join(tmpdir(), "rax-editors-notes-"));
   try {
     writeFileSync(join(directory, "1.2.3.md"), "# Notes\n");
     expect(releaseNotes("1.2.3", directory)).toBe(join(directory, "1.2.3.md"));
@@ -281,7 +281,7 @@ test("a full release still refuses a tag at another commit and needs the version
 });
 
 const withRelease = (body, version = "0.22.0") => {
-  const directory = mkdtempSync(join(tmpdir(), "runic-editors-fetch-"));
+  const directory = mkdtempSync(join(tmpdir(), "rax-editors-fetch-"));
   try {
     writeVsixFixtures(join(directory, "fixtures"), version);
     const bytes = Object.fromEntries(VSIX.map(entry => [entry.file, readFileSync(join(directory, "fixtures", entry.artifact, entry.file))]));
@@ -348,7 +348,7 @@ test("a store-only dry run shows the release's file and the exact publish comman
     const { run, vsix } = fetch();
     run();
     // Keep a copy outside the fixture directory for the async part.
-    fetched = mkdtempSync(join(tmpdir(), "runic-editors-fetched-"));
+    fetched = mkdtempSync(join(tmpdir(), "rax-editors-fetched-"));
     for (const entry of VSIX) {
       mkdirSync(join(fetched, entry.artifact));
       writeFileSync(join(fetched, entry.artifact, entry.file), readFileSync(join(vsix, entry.artifact, entry.file)));
@@ -386,10 +386,10 @@ test("CI uploads both VSIX artifacts for the release and requires every job in v
   // The host test runs the language server of the pinned Translations release from NuGet, never a source build.
   const vscode = jobs.vscode.steps.map(step => step.run ?? "").join("\n");
   expect(vscode).toContain("dotnet tool restore");
-  expect(vscode).not.toMatch(/runic-translations-sdk|dotnet build/);
+  expect(vscode).not.toMatch(/translations|dotnet build/);
   const visualStudio = jobs.visualstudio.steps.map(step => step.run ?? "");
   expect(visualStudio.findIndex(run => run.startsWith("msbuild visualstudio/"))).toBeLessThan(visualStudio.indexOf("python visualstudio/package.py --configuration Release"));
-  expect(visualStudio.join("\n")).not.toContain("RunicIdeReleaseVersion");
+  expect(visualStudio.join("\n")).not.toContain("RaxIdeReleaseVersion");
   // The release workflow's Visual Studio Marketplace job restores VsixPublisher in locked mode on Windows.
   expect(jobs.visualstudio["runs-on"]).toBe(workflow("release.yml").jobs["marketplace-visualstudio"]["runs-on"]);
   expect(visualStudio).toContain("dotnet restore eng/release/vsixpublisher --locked-mode");
@@ -479,7 +479,7 @@ const fakeStores = (listed = {}, { publisher = "runic-artifex", status = 200 } =
   return { fetchImpl, queries };
 };
 const withVsix = async (version, body) => {
-  const directory = mkdtempSync(join(tmpdir(), "runic-editors-stores-"));
+  const directory = mkdtempSync(join(tmpdir(), "rax-editors-stores-"));
   try {
     writeVsixFixtures(directory, version);
     const bytes = Object.fromEntries(Object.entries(STORES).map(([name, store]) => [name, readFileSync(join(directory, store.vsix.artifact, store.vsix.file))]));
@@ -546,10 +546,10 @@ test("store-check publishes a new version, skips the same bytes and refuses othe
 test("the Visual Studio store identity comes from publishManifest.json and must match MARKETPLACE", async () => {
   await withVsix("0.22.0", async vsix => {
     expect(storePackage("visualstudio", vsix, "0.22.0")).toMatchObject({ version: "0.22.0.1000", preRelease: false });
-    const directory = mkdtempSync(join(tmpdir(), "runic-editors-manifest-"));
+    const directory = mkdtempSync(join(tmpdir(), "rax-editors-manifest-"));
     try {
       const manifest = join(directory, "publishManifest.json");
-      writeFileSync(manifest, JSON.stringify({ publisher: "runic-artifex", identity: { internalName: "runic-mf2-translations" } }));
+      writeFileSync(manifest, JSON.stringify({ publisher: "runic-artifex", identity: { internalName: "rax-mf2-translations" } }));
       expect(() => storePackage("visualstudio", vsix, "0.22.0", manifest)).toThrow("not runic-artifex.runic-devkit-vs");
     } finally { rmSync(directory, { recursive: true, force: true }); }
     expect(() => storePackage("vscode", vsix, "0.23.0")).toThrow("declares version 0.22.1000, not 0.23.1000");
@@ -566,7 +566,7 @@ test("the Visual Studio store refuses a VSIX description VsixPublisher would rej
   const description = /<Description xml:space="preserve">([^<]*)<\/Description>/.exec(manifest)[1];
   expect(checkVisualStudioDescription(description)).toBeLessThan(280);
   for (const [description, error] of [["x".repeat(387), "of 387 characters"], ["", "has no <Description>"]]) {
-    const directory = mkdtempSync(join(tmpdir(), "runic-editors-description-"));
+    const directory = mkdtempSync(join(tmpdir(), "rax-editors-description-"));
     try {
       writeVsixFixtures(directory, "0.23.1", { visualStudio: { description } });
       expect(() => storePackage("visualstudio", directory, "0.23.1")).toThrow(error);
@@ -578,7 +578,7 @@ test("the Visual Studio store refuses a VSIX description VsixPublisher would rej
 });
 
 test("package.py --check-source refuses a description of 280 characters or more and an empty one", () => {
-  const directory = mkdtempSync(join(tmpdir(), "runic-editors-package-py-"));
+  const directory = mkdtempSync(join(tmpdir(), "rax-editors-package-py-"));
   try {
     const source = resolve(root, "visualstudio");
     mkdirSync(join(directory, "visualstudio"));
@@ -753,7 +753,7 @@ test("the listing files agree with the store identities and the store limits", (
   const read = path => readFileSync(new URL(`../../${path}`, import.meta.url));
   const publish = JSON.parse(read(PUBLISH_MANIFEST));
   // The listings keep the repository's name from before the rename until the rename commits (rename plan §6.5, R1).
-  const listed = "https://github.com/Runic-Artifex/runic-editors";
+  const listed = "https://github.com/Runic-Artifex/editors";
   expect(`${publish.publisher}.${publish.identity.internalName}`).toBe(MARKETPLACE.visualStudio.itemName);
   expect(publish).toMatchObject({ publisher: MARKETPLACE.publisher, overview: "overview.md", qna: false, priceCategory: "free", private: false,
     repo: listed });
@@ -786,7 +786,7 @@ test("the listing checks reject SVG images, plain http, missing icons and too ma
   expect(markdownProblems('![a](media/a.svg) <img src="https://x/b.SVG?raw=1"> [c](http://x)', "R")).toEqual([
     "R shows the SVG image media/a.svg", "R shows the SVG image https://x/b.SVG?raw=1", "R links to http://x over plain http"]);
   const icon = readFileSync(new URL("../../vscode/media/icon.png", import.meta.url));
-  const manifest = { icon: "media/icon.png", keywords: ["runic"], qna: false, homepage: "https://h", bugs: { url: "https://b" }, repository: { url: "https://r" } };
+  const manifest = { icon: "media/icon.png", keywords: ["rax"], qna: false, homepage: "https://h", bugs: { url: "https://b" }, repository: { url: "https://r" } };
   const listing = { manifest, readme: "# Runic DevKit", changelog: "", icon };
   expect(checkVscodeListing(listing)).toEqual({ width: 256, height: 256 });
   expect(() => checkVscodeListing({ ...listing, icon: undefined })).toThrow("does not contain the icon");
@@ -839,7 +839,7 @@ test("the store jobs publish the released files from the marketplace environment
 // --- Store rules (eng/release/store-rules.mjs): the stores' own offline checks, in CI and in the release dry run. ---
 
 const withStoreVsix = (write, check) => {
-  const directory = mkdtempSync(join(tmpdir(), "runic-editors-store-rules-"));
+  const directory = mkdtempSync(join(tmpdir(), "rax-editors-store-rules-"));
   try { return check(write(directory)); } finally { rmSync(directory, { recursive: true, force: true }); }
 };
 const visualStudioVsix = (options, manifest) => withStoreVsix(directory => {
@@ -869,7 +869,7 @@ test("VsixPublisher's offline checks refuse a VSIX or publish manifest the Visua
   const cases = [
     [24, "VsixPub0024", { edit: longDescription }],
     [24, "VsixPub0024", { edit: text => text.replace(/<Description xml:space="preserve">[^<]*<\/Description>/, '<Description xml:space="preserve"></Description>') }],
-    [23, "VsixPub0023", { edit: text => text.replace("<Tags>runic;", `<Tags>${"t".repeat(51)};runic;`) }],
+    [23, "VsixPub0023", { edit: text => text.replace("<Tags>rax;", `<Tags>${"t".repeat(51)};rax;`) }],
     [26, "VsixPub0026", { edit: text => text.replace("<DisplayName>Runic DevKit</DisplayName>", `<DisplayName>${"D".repeat(81)}</DisplayName>`) }],
     // On .NET 10 with ICU any well-formed tag is a culture; .NET Framework also refuses unknown ones (README, "Store rules").
     [25, "VsixPub0025", { edit: text => text.replace('Language="en-US"', 'Language="en US!"') }],
@@ -879,7 +879,7 @@ test("VsixPublisher's offline checks refuse a VSIX or publish manifest the Visua
     [21, "VsixPub0021", {}, manifest => ({ ...manifest, categories: ["coding", "build", "data", "testing"] })],
     [6, "VsixPub0006", {}, manifest => ({ ...manifest, categories: ["coding", "no such category"] })],
     [17, "VsixPub0017", {}, manifest => ({ ...manifest, identity: { ...manifest.identity, vsixId: "RunicArtifex.DevKit.VisualStudio" } })],
-    [33, "VsixPub0033", {}, manifest => ({ ...manifest, identity: { internalName: "runic_devkit_vs" } })],
+    [33, "VsixPub0033", {}, manifest => ({ ...manifest, identity: { internalName: "rax_devkit_vs" } })],
     [9, "VsixPub0009", {}, manifest => ({ ...manifest, overview: "missing.md" })],
     [28, "VsixPub0028", {}, manifest => ({ ...manifest, repo: "not a url" })],
     [5, "VsixPub0005", {}, manifest => ({ ...manifest, publisher: "" })],
@@ -914,7 +914,7 @@ test("the VsixPublisher check refuses a VsixPublisher whose binding redirects .N
 }, 300_000);
 
 const vscodeProblems = async (options, preRelease = false) => {
-  const directory = mkdtempSync(join(tmpdir(), "runic-editors-store-rules-"));
+  const directory = mkdtempSync(join(tmpdir(), "rax-editors-store-rules-"));
   try {
     const path = join(directory, "runic-devkit.vsix");
     writeVscodeStoreVsix(path, options);
@@ -940,7 +940,7 @@ test("vsce's offline checks refuse a VS Code VSIX the VS Code Marketplace upload
     ["Badge URLs must come from an HTTPS source", { edit: manifest => ({ ...manifest, badges: [{ url: "http://example.com/b.png", href: "https://example.com", description: "b" }] }) }],
     ["Badge SVGs are restricted", { edit: manifest => ({ ...manifest, badges: [{ url: "https://example.com/b.svg", href: "https://example.com", description: "b" }] }) }],
     ["Invalid extension \"publisher\"", { edit: manifest => ({ ...manifest, publisher: "Runic Artifex" }) }],
-    ["Invalid extension \"name\"", { edit: manifest => ({ ...manifest, name: "runic devkit" }) }],
+    ["Invalid extension \"name\"", { edit: manifest => ({ ...manifest, name: "rax devkit" }) }],
     ["You should not depend on 'vscode'", { edit: manifest => ({ ...manifest, dependencies: { ...manifest.dependencies, vscode: "1.1.37" } }) }],
     ["proposed API", { edit: manifest => ({ ...manifest, enabledApiProposals: ["chatProvider"] }) }],
     ["no repository", { edit: ({ repository: _repository, ...manifest }) => manifest }],

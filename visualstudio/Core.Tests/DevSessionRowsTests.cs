@@ -36,7 +36,7 @@ public class DevSessionRowsTests
         var rows = DevSessionRows.Details("/app/App.csproj", Snapshot("dev-session-ready.json"));
         Check.Same(new[]
         {
-            "dotnet runic dev: ready",
+            "dotnet rax dev: ready",
             "Development server: http://127.0.0.1:5173/ — vite",
             "Window: process 41377 — 1 start",
             "Page: index.html — http://127.0.0.1:5173/index.html",
@@ -54,12 +54,12 @@ public class DevSessionRowsTests
     [Test]
     public void A_no_window_session_shows_the_IDE_owner_and_the_watcher_and_a_stopped_one_only_its_state()
     {
-        Check.Same(new[] { "dotnet runic dev: ready (Window in the IDE)", "Frontend: watcher — /app/Frontend/dist", "Window: started by the IDE — F5" },
+        Check.Same(new[] { "dotnet rax dev: ready (Window in the IDE)", "Frontend: watcher — /app/Frontend/dist", "Window: started by the IDE — F5" },
             Lines(DevSessionRows.Details("/app/App.csproj", Snapshot("dev-session-no-window.json"))));
         var stopped = DevSessionRows.Details("/app/App.csproj", Snapshot("dev-session-ready.json", "stopped"));
-        Check.Same(new[] { "dotnet runic dev: stopped" }, Lines(stopped));
+        Check.Same(new[] { "dotnet rax dev: stopped" }, Lines(stopped));
         var none = DevSessionRows.Details("/app/App.csproj", DevSnapshot.None);
-        Check.Same(new[] { "dotnet runic dev: not started" }, Lines(none));
+        Check.Same(new[] { "dotnet rax dev: not started" }, Lines(none));
         Check.Equal(RowAction.None, none[0].Action);
         Check.Equal(RowIcon.DevStopped, none[0].Icon);
     }

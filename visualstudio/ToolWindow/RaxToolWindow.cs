@@ -11,14 +11,14 @@ namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 /// Translations) under the toolbar of <c>Commands.vsct</c> (PARITY §2.2).
 /// </summary>
 [Guid(WindowGuid)]
-public sealed class RunicToolWindow : ToolWindowPane
+public sealed class RaxToolWindow : ToolWindowPane
 {
     public const string WindowGuid = "e2eee322-91ba-482d-a465-6ce89ec51dda";
 
-    public RunicToolWindow() : base(null)
+    public RaxToolWindow() : base(null)
     {
         Caption = ToolWindowSections.Caption;
-        ToolBar = new CommandID(new Guid(RunicCommandIds.CommandSet), RunicCommandIds.ToolWindowToolbar);
-        Content = new RunicToolWindowControl();
+        ToolBar = new CommandID(new Guid(RaxCommandIds.CommandSet), RaxCommandIds.ToolWindowToolbar);
+        Content = new RaxToolWindowControl();
     }
 }

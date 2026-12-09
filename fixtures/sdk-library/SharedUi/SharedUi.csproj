@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- A client library as the VS Code host test sees it (runic-sdk's examples/shared-library-clients): a Runic SDK
+  <!-- A client library as the VS Code host test sees it (rax-sdk's examples/shared-library-clients): a Runic SDK
        project that is not a Window project, so it is no dev target. It is never built. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RunicApplicationFrontendClientLibrary>true</RunicApplicationFrontendClientLibrary>
-    <RunicApplicationFrontendDirectory>$(MSBuildProjectDirectory)/../shared-ui</RunicApplicationFrontendDirectory>
+    <RaxApplicationFrontendClientLibrary>true</RaxApplicationFrontendClientLibrary>
+    <RaxApplicationFrontendDirectory>$(MSBuildProjectDirectory)/../shared-ui</RaxApplicationFrontendDirectory>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Runic.Application.Views" Version="0.24.0" />
+    <PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" />
   </ItemGroup>
 </Project>

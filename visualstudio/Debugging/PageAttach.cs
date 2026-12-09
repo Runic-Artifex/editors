@@ -19,7 +19,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Debugging;
 /// <summary>
 /// The CDP attach of SPIKE-VS-0 §3: <c>Debugger2.GetProcesses</c> on the "JavaScript and TypeScript (Chrome DevTools/V8
 /// Inspector)" transport with the endpoint as qualifier, then a js-debug attach configuration for each page
-/// (<see cref="JsDebugAttach"/>, runic-editors#44; <c>Process2.Attach2</c> only as the fallback). Also
+/// (<see cref="JsDebugAttach"/>, editors#44; <c>Process2.Attach2</c> only as the fallback). Also
 /// remembers the endpoints of the Windows Debug the Window started, which the session file does not list.
 /// </summary>
 internal static class PageAttach
@@ -27,13 +27,13 @@ internal static class PageAttach
     /// <summary>How long a Window may take to open its endpoint and page. A paused .NET breakpoint extends it (see <see cref="WaitForPageAsync"/>).</summary>
     public static readonly TimeSpan PageTimeout = TimeSpan.FromMinutes(3);
     /// <summary>
-    /// How long a Window outside Development may take: its host does not open the endpoint (runic-sdk
+    /// How long a Window outside Development may take: its host does not open the endpoint (rax-sdk
     /// specs/desktop/development-host-profile.md), so the wait only covers an application that sets its environment itself.
     /// </summary>
     public static readonly TimeSpan NotDevelopmentTimeout = TimeSpan.FromSeconds(20);
     /// <summary>
     /// How long one page attach may take. A broken JavaScript adapter (a stale <c>.vs</c> folder) can keep it from ever
-    /// completing (runic-editors#23); DevKit then ends the adapter and says so in the Runic SDK Output pane (#44).
+    /// completing (editors#23); DevKit then ends the adapter and says so in the Runic SDK Output pane (#44).
     /// </summary>
     public static readonly TimeSpan AttachTimeout = TimeSpan.FromSeconds(60);
 
@@ -63,7 +63,7 @@ internal static class PageAttach
         }
     }
 
-    /// <summary>The process IDs of running Windows Debug the Window started with a page of <paramref name="engine"/> (Break All, runic-editors#43).</summary>
+    /// <summary>The process IDs of running Windows Debug the Window started with a page of <paramref name="engine"/> (Break All, editors#43).</summary>
     public static IReadOnlyList<int> LaunchedWindows(string engine)
     {
         lock (gate)
@@ -202,12 +202,12 @@ internal static class PageAttach
     /// <c>Debugger2.GetProcesses</c> (which starts Visual Studio's JavaScript debug adapter) and <c>Process2.Attach2</c>
     /// block Visual Studio's UI thread until the adapter answers, and cannot be cancelled. When one has not returned within
     /// <see cref="AttachTimeout"/>, or Visual Studio starts closing meanwhile, DevKit ends this Visual Studio's adapter so it
-    /// returns (<see cref="HungAttach"/>, runic-editors#23 and #44); <paramref name="attachHung"/> then runs on the thread
+    /// returns (<see cref="HungAttach"/>, editors#23 and #44); <paramref name="attachHung"/> then runs on the thread
     /// pool, after the Output pane says so.
     /// </remarks>
     public static async Task<IReadOnlyList<string>> TryAttachAsync(string url, int? windowProcessId, CancellationToken cancellationToken, Action<string>? report = null, Action? attachHung = null)
     {
-        // Adapters that an exited Visual Studio left running (runic-editors#44).
+        // Adapters that an exited Visual Studio left running (editors#44).
         await TaskScheduler.Default;
         JsAdapterProcesses.EndOrphansOnce("JavaScript debugger");
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);

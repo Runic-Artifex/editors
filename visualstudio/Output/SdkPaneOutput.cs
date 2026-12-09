@@ -8,12 +8,12 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Output;
 
 /// <summary>
-/// The "Runic SDK" Output pane as an <see cref="IRunicOutput"/> (VS Code's "Runic" channel): doctor and
-/// <c>dotnet runic dev</c> lines from any thread. Lines written before the pane exists wait for it, in order.
+/// The "Runic SDK" Output pane as an <see cref="IRaxOutput"/> (VS Code's "Runic" channel): doctor and
+/// <c>dotnet rax dev</c> lines from any thread. Lines written before the pane exists wait for it, in order.
 /// </summary>
 // OutputStringThreadSafe writes from any thread (its contract); the analyzer does not know that.
 #pragma warning disable VSTHRD010
-internal sealed class SdkPaneOutput : IRunicOutput
+internal sealed class SdkPaneOutput : IRaxOutput
 {
     public static SdkPaneOutput Instance { get; } = new();
 
@@ -40,10 +40,10 @@ internal sealed class SdkPaneOutput : IRunicOutput
             }
         }
         if (target != null) { target.OutputStringThreadSafe(line + Environment.NewLine); return; }
-        _ = ToolWindow.RunicSdkState.Background.RunAsync(async () =>
+        _ = ToolWindow.RaxSdkState.Background.RunAsync(async () =>
         {
             IVsOutputWindowPane? created = null;
-            try { created = await RunicOutput.SdkAsync(); }
+            try { created = await RaxOutput.SdkAsync(); }
             catch (Exception error) { Trace.WriteLine("Runic: the Runic SDK Output pane is unavailable: " + error.Message); }
             lock (gate)
             {

@@ -1,37 +1,37 @@
 import { test, expect } from "bun:test";
-import { ServerCommands, advertisedCommands, commandSource, refactoringRoute, renameOffset, runicProtocol, type Refactoring } from "../src/protocol.js";
+import { ServerCommands, advertisedCommands, commandSource, refactoringRoute, renameOffset, raxProtocol, type Refactoring } from "../src/protocol.js";
 import { isContentModified, outdatedActionMessage, refusedActionMessage, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "../src/refactor-retry.js";
 
-// The initialize results of Translations 0.13 (no experimental.runic) and 0.14 with the opt-in, as the servers send them.
-const commands = ["runic.extractGroup", "runic.inlineResource", "runic.markReviewed", "runic.preview", "runic.renameInput", "runic.renameSlot", "runic.renameResource", "runic.renderPreview"];
-const v1 = { capabilities: { renameProvider: true, executeCommandProvider: { commands } }, serverInfo: { name: "Runic RMF2", version: "1" } };
+// The initialize results of Translations 0.13 (no experimental.rax) and 0.14 with the opt-in, as the servers send them.
+const commands = ["rax.extractGroup", "rax.inlineResource", "rax.markReviewed", "rax.preview", "rax.renameInput", "rax.renameSlot", "rax.renameResource", "rax.renderPreview"];
+const v1 = { capabilities: { renameProvider: true, executeCommandProvider: { commands } }, serverInfo: { name: "Runic RAMF2", version: "1" } };
 const v2 = { capabilities: { renameProvider: { prepareProvider: true }, executeCommandProvider: { commands },
-  experimental: { runic: { protocol: 2, commands, requests: ["runic/documentInfo", "runic/libraryCatalogs", "runic/libraryDocument", "runic/message"] } } },
-  serverInfo: { name: "Runic RMF2", version: "0.14.0" } };
+  experimental: { rax: { protocol: 2, commands, requests: ["rax/documentInfo", "rax/libraryCatalogs", "rax/libraryDocument", "rax/message"] } } },
+  serverInfo: { name: "Runic RAMF2", version: "0.14.0" } };
 
-test("the protocol is experimental.runic.protocol, and 1 for a server that advertises none", () => {
-  expect(runicProtocol(v2)).toBe(2);
-  expect(runicProtocol(v1)).toBe(1);
-  expect(runicProtocol(undefined)).toBe(1);
-  expect(runicProtocol({ capabilities: {} })).toBe(1);
+test("the protocol is experimental.rax.protocol, and 1 for a server that advertises none", () => {
+  expect(raxProtocol(v2)).toBe(2);
+  expect(raxProtocol(v1)).toBe(1);
+  expect(raxProtocol(undefined)).toBe(1);
+  expect(raxProtocol({ capabilities: {} })).toBe(1);
   // A later revision is reported as such; malformed values fall back to protocol 1.
-  expect(runicProtocol({ capabilities: { experimental: { runic: { protocol: 3 } } } })).toBe(3);
-  for (const protocol of ["2", 0, 1.5, null, -2]) expect(runicProtocol({ capabilities: { experimental: { runic: { protocol } } } })).toBe(1);
-  expect(runicProtocol({ capabilities: { experimental: { runic: true } } })).toBe(1);
-  expect(runicProtocol({ capabilities: { experimental: "runic" } })).toBe(1);
+  expect(raxProtocol({ capabilities: { experimental: { rax: { protocol: 3 } } } })).toBe(3);
+  for (const protocol of ["2", 0, 1.5, null, -2]) expect(raxProtocol({ capabilities: { experimental: { rax: { protocol } } } })).toBe(1);
+  expect(raxProtocol({ capabilities: { experimental: { rax: true } } })).toBe(1);
+  expect(raxProtocol({ capabilities: { experimental: "rax" } })).toBe(1);
 });
 
 test("advertised commands are the executeCommandProvider's strings", () => {
   expect(advertisedCommands(v1)).toEqual(commands);
   expect(advertisedCommands(v2)).toEqual(commands);
-  expect(advertisedCommands({ capabilities: { executeCommandProvider: { commands: ["runic.preview", 3, null] } } })).toEqual(["runic.preview"]);
+  expect(advertisedCommands({ capabilities: { executeCommandProvider: { commands: ["rax.preview", 3, null] } } })).toEqual(["rax.preview"]);
   expect(advertisedCommands({ capabilities: {} })).toEqual([]);
   expect(advertisedCommands(undefined)).toEqual([]);
 });
 
-test("protocol 1 runs the runic.* commands; protocol 2 uses rename and the code action of each kind", () => {
+test("protocol 1 runs the rax.* commands; protocol 2 uses rename and the code action of each kind", () => {
   const all: Refactoring[] = ["renameInput", "renameSlot", "renameResource", "extractGroup", "inlineResource"];
-  for (const refactoring of all) expect(refactoringRoute(1, refactoring)).toEqual({ kind: "command", command: `runic.${refactoring}` });
+  for (const refactoring of all) expect(refactoringRoute(1, refactoring)).toEqual({ kind: "command", command: `rax.${refactoring}` });
   for (const protocol of [2, 3]) {
     expect(refactoringRoute(protocol, "renameInput")).toEqual({ kind: "rename" });
     expect(refactoringRoute(protocol, "renameSlot")).toEqual({ kind: "rename" });
@@ -72,39 +72,39 @@ test("server commands are registered once across clients and route by their sour
   // Two workspace folders, each with its own client, advertise the same commands.
   registry.add(advertisedCommands(v1));
   registry.add(advertisedCommands(v2));
-  expect(registry.add(["runic.preview", "runic.future"])).toEqual([]);
-  expect(registered).toEqual([...commands, "runic.future"]);
-  expect(registry.commands).toEqual([...commands, "runic.future"].sort());
-  expect(await handlers.get("runic.markReviewed")!("file:///b/de.rmf2", "payment", "de")).toBe("file:///b/de.rmf2");
-  expect(routed).toEqual([["runic.markReviewed", ["file:///b/de.rmf2", "payment", "de"]]]);
+  expect(registry.add(["rax.preview", "rax.future"])).toEqual([]);
+  expect(registered).toEqual([...commands, "rax.future"]);
+  expect(registry.commands).toEqual([...commands, "rax.future"].sort());
+  expect(await handlers.get("rax.markReviewed")!("file:///b/de.ramf2", "payment", "de")).toBe("file:///b/de.ramf2");
+  expect(routed).toEqual([["rax.markReviewed", ["file:///b/de.ramf2", "payment", "de"]]]);
   registry.dispose();
   expect(disposed).toBe(commands.length + 1);
   expect(registry.commands).toEqual([]);
   // After a dispose (deactivation), registering again starts over without a duplicate.
-  registry.add(["runic.preview"]);
-  expect(handlers.has("runic.preview")).toBe(true);
+  registry.add(["rax.preview"]);
+  expect(handlers.has("rax.preview")).toBe(true);
 });
 
 test("a command another extension registered is reported, and the others are registered", () => {
-  const taken = new Set(["runic.preview"]);
+  const taken = new Set(["rax.preview"]);
   const registry = new ServerCommands(command => {
     if (taken.has(command)) throw new Error(`command '${command}' already exists`);
     taken.add(command);
     return { dispose: () => taken.delete(command) };
   }, async () => undefined);
-  expect(registry.add(["runic.preview", "runic.markReviewed"])).toEqual(["runic.preview: command 'runic.preview' already exists"]);
-  expect(registry.commands).toEqual(["runic.markReviewed"]);
+  expect(registry.add(["rax.preview", "rax.markReviewed"])).toEqual(["rax.preview: command 'rax.preview' already exists"]);
+  expect(registry.commands).toEqual(["rax.markReviewed"]);
 });
 
 test("a command without a source URI is refused", () => {
   expect(() => commandSource([])).toThrow("names no source document");
   expect(() => commandSource([3])).toThrow("names no source document");
-  expect(commandSource(["file:///a/en.rmf2", ["shop"]])).toBe("file:///a/en.rmf2");
+  expect(commandSource(["file:///a/en.ramf2", ["shop"]])).toBe("file:///a/en.ramf2");
 });
 
 // A code action resolve the server rejects as outdated (#32): once more, then a warning instead of a silent no-op.
 class Outdated extends Error {}
-const action = { title: "Inline into ../en.rmf2" };
+const action = { title: "Inline into ../en.ramf2" };
 function host() {
   const warnings: string[] = [];
   return { warnings, outdated: (error: unknown) => error instanceof Outdated, warn: (message: string) => { warnings.push(message); }, pause: 1 };
@@ -124,23 +124,23 @@ test("a resolve that stays outdated warns with the action's title and applies no
   expect(resolved).toBe(action);
   expect(calls).toBe(2);
   expect(h.warnings).toEqual([outdatedActionMessage(action.title)]);
-  expect(h.warnings[0]).toContain('"Inline into ../en.rmf2" was not applied');
+  expect(h.warnings[0]).toContain('"Inline into ../en.ramf2" was not applied');
 });
 
 test("a refused resolve warns at once with the server's reason and applies nothing (#38)", async () => {
   const h = host(); let calls = 0;
   // vscode-languageclient rethrows the server's ResponseError (RequestFailed, -32803) of codeAction/resolve.
   const refusal = Object.assign(new Error("Every locale must define the group 'orphan' before it can be extracted."), { code: -32803 });
-  const resolved = await resolveOutdatedOnce({ title: "Extract group 'orphan' to orphan/en.rmf2" }, async () => { calls++; throw refusal; }, h);
-  expect(resolved).toEqual({ title: "Extract group 'orphan' to orphan/en.rmf2" });
+  const resolved = await resolveOutdatedOnce({ title: "Extract group 'orphan' to orphan/en.ramf2" }, async () => { calls++; throw refusal; }, h);
+  expect(resolved).toEqual({ title: "Extract group 'orphan' to orphan/en.ramf2" });
   expect(calls).toBe(1);
-  expect(h.warnings).toEqual([`Runic: "Extract group 'orphan' to orphan/en.rmf2" was not applied: Every locale must define the group 'orphan' before it can be extracted.`]);
+  expect(h.warnings).toEqual([`Runic: "Extract group 'orphan' to orphan/en.ramf2" was not applied: Every locale must define the group 'orphan' before it can be extracted.`]);
   // A host with its own refusal channel gets the refusal there, and a plain JSON-RPC error object reads the same.
   const refused: string[] = [];
   await resolveOutdatedOnce(action, async () => { throw { code: -32602, message: "Use an identifier." }; }, { ...h, refused: message => { refused.push(message); } });
   expect(refused).toEqual([refusedActionMessage(action.title, new Error("Use an identifier."))]);
-  expect(refused[0]).toBe('Runic: "Inline into ../en.rmf2" was not applied: Use an identifier.');
-  expect(refusedActionMessage(action.title, new Error(""))).toBe('Runic: "Inline into ../en.rmf2" was not applied.');
+  expect(refused[0]).toBe('Runic: "Inline into ../en.ramf2" was not applied: Use an identifier.');
+  expect(refusedActionMessage(action.title, new Error(""))).toBe('Runic: "Inline into ../en.ramf2" was not applied.');
 });
 
 test("a read the server answers with ContentModified is sent again, other errors are not (#40)", async () => {
@@ -159,7 +159,7 @@ test("a read the server answers with ContentModified is sent again, other errors
 
 test("an empty code action listing is asked for again, briefly (#40)", async () => {
   let calls = 0;
-  expect(await untilListed(async () => ++calls < 3 ? [] : ["Inline into ../en.rmf2"], 6, 1)).toEqual(["Inline into ../en.rmf2"]);
+  expect(await untilListed(async () => ++calls < 3 ? [] : ["Inline into ../en.ramf2"], 6, 1)).toEqual(["Inline into ../en.ramf2"]);
   expect(calls).toBe(3);
   calls = 0;
   expect(await untilListed(async () => { calls++; return undefined; }, 4, 1)).toEqual([]);

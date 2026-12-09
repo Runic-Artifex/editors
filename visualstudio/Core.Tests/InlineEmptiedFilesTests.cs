@@ -8,12 +8,12 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// <summary>
 /// The client-side delete of the child file Inline Resource empties for Visual Studio (Translations 0.14, protocol 2,
 /// a client without the <c>delete</c> resource operation). The actions are shaped as the server's
-/// <c>codeAction/resolve</c> answers them (Rmf2LanguageServer.WorkspaceEdit with emptyInsteadOfDelete).
+/// <c>codeAction/resolve</c> answers them (Ramf2LanguageServer.WorkspaceEdit with emptyInsteadOfDelete).
 /// </summary>
 public class InlineEmptiedFilesTests
 {
-    private const string Child = "file:///c%3A/work/app/account/en.rmf2";
-    private const string Parent = "file:///c%3A/work/app/en.rmf2";
+    private const string Child = "file:///c%3A/work/app/account/en.ramf2";
+    private const string Parent = "file:///c%3A/work/app/en.ramf2";
     private static readonly string ChildPath = InlineEmptiedFiles.PathOf(Child)!;
     private static readonly string ParentPath = InlineEmptiedFiles.PathOf(Parent)!;
     private static readonly DateTimeOffset Now = new(2026, 11, 18, 12, 0, 0, TimeSpan.Zero);
@@ -22,7 +22,7 @@ public class InlineEmptiedFilesTests
         $$"""{ "textDocument": { "uri": "{{uri}}", "version": {{(version?.ToString() ?? "null")}} }, "edits": [ { "range": { "start": { "line": {{startLine}}, "character": {{startCharacter}} }, "end": { "line": {{endLine}}, "character": {{endCharacter}} } }, "newText": "{{text}}" } ] }""";
 
     private static string Action(string kind, params string[] changes) =>
-        $$"""{ "title": "Inline into ../en.rmf2 (leaves en.rmf2 empty)", "kind": "{{kind}}", "data": { "refactor": "inlineResource" }, "edit": { "documentChanges": [ {{string.Join(", ", changes)}} ] } }""";
+        $$"""{ "title": "Inline into ../en.ramf2 (leaves en.ramf2 empty)", "kind": "{{kind}}", "data": { "refactor": "inlineResource" }, "edit": { "documentChanges": [ {{string.Join(", ", changes)}} ] } }""";
 
     // The server's resolved Inline: the parent gets the moved resources, the child (3 lines) is replaced with nothing.
     private static readonly string Inline = Action("refactor.inline",
@@ -60,7 +60,7 @@ public class InlineEmptiedFilesTests
         Check.Equal(3, emptied.EndLine); Check.Equal(0, emptied.EndCharacter);
         Check.Same(new[] { ParentPath }, emptied.Related);
         // Visual Studio sends file:///c%3A/..., the server file:///C:/... for a file it read from disk.
-        Check.True(StringComparer.OrdinalIgnoreCase.Equals(ChildPath, InlineEmptiedFiles.PathOf("file:///C:/work/app/account/en.rmf2")), ChildPath);
+        Check.True(StringComparer.OrdinalIgnoreCase.Equals(ChildPath, InlineEmptiedFiles.PathOf("file:///C:/work/app/account/en.ramf2")), ChildPath);
     }
 
     [Test]
@@ -138,7 +138,7 @@ public class InlineEmptiedFilesTests
     public void A_save_of_an_unrelated_file_decides_nothing()
     {
         var tracker = AppliedTracker();
-        Check.Equal(0, tracker.AfterSave(InlineEmptiedFiles.PathOf("file:///c%3A/work/app/de.rmf2")!, Saved(Array.Empty<byte>())).Count, "Unrelated");
+        Check.Equal(0, tracker.AfterSave(InlineEmptiedFiles.PathOf("file:///c%3A/work/app/de.ramf2")!, Saved(Array.Empty<byte>())).Count, "Unrelated");
         Check.True(tracker.IsFollowed(ChildPath), "Still followed");
     }
 }

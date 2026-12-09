@@ -18,8 +18,8 @@ args = parser.parse_args()
 root = Path(__file__).resolve().parent
 ns = {'v': 'http://schemas.microsoft.com/developer/vsx-schema/2011'}
 source_manifest = root / 'source.extension.vsixmanifest'
-# The build stamps the Identity version through this VSSDK token (GetRunicVsixVersion in the project).
-VERSION_TOKEN = '|%CurrentProject%;GetRunicVsixVersion|'
+# The build stamps the Identity version through this VSSDK token (GetRaxVsixVersion in the project).
+VERSION_TOKEN = '|%CurrentProject%;GetRaxVsixVersion|'
 
 
 def vsix_version(release):
@@ -102,7 +102,7 @@ def check_publish_manifest():
     assert 'http://' not in text and '.svg' not in text.lower(), 'overview.md must not use http or SVG images'
     assert publish.get('qna') is False, 'Marketplace Q&A stays off (D070.14)'
     assert publish.get('priceCategory') == 'free' and publish.get('private') is False, 'The extension is free and public'
-    assert publish.get('repo', '').startswith('https://github.com/Runic-Artifex/runic-editors'), 'publishManifest.json repo must be this repository'
+    assert publish.get('repo', '').startswith('https://github.com/Runic-Artifex/editors'), 'publishManifest.json repo must be this repository'
     assert not publish.get('assetFiles'), 'overview.md uses no images, so publishManifest.json has no assetFiles'
 
 
@@ -144,7 +144,7 @@ if args.check_source:
     assert source_contract['license'] == 'LICENSE.txt', 'VSIX must carry the packaged license name'
     assert {(dict(asset)['Type'], dict(asset)['Path']) for asset in source_contract['assets']} == {
         ('Microsoft.VisualStudio.MefComponent', 'RunicArtifex.DevKit.VisualStudio.dll'),
-        ('Microsoft.VisualStudio.VsPackage', 'Runic.pkgdef'),
+        ('Microsoft.VisualStudio.VsPackage', 'RunicArtifex.pkgdef'),
         ('Microsoft.VisualStudio.VsPackage', 'RunicArtifex.DevKit.VisualStudio.pkgdef'),
     }, 'Unexpected source VSIX asset contract'
     listing = dict(source_contract['listing'])
@@ -162,7 +162,7 @@ if not source.is_file():
 with zipfile.ZipFile(source) as archive:
     assert archive.testzip() is None, 'Corrupt VSIX'
     names = set(archive.namelist())
-    for name in ('manifest.json', 'catalog.json', '[Content_Types].xml', 'LICENSE.txt', 'Runic.pkgdef', 'RunicArtifex.DevKit.VisualStudio.pkgdef'):
+    for name in ('manifest.json', 'catalog.json', '[Content_Types].xml', 'LICENSE.txt', 'RunicArtifex.pkgdef', 'RunicArtifex.DevKit.VisualStudio.pkgdef'):
         assert name in names, f'Missing native installer metadata: {name}'
     manifest = ET.fromstring(archive.read('extension.vsixmanifest'))
     embedded = manifest_contract(manifest)
@@ -177,7 +177,7 @@ with zipfile.ZipFile(source) as archive:
         path = dict(embedded['listing'])[name]
         assert path in names, f'The VSIX does not contain its <{name}> {path}'
         assert png_size(archive.read(path)) == (size, size), f'<{name}> must be a {size}x{size} PNG'
-    assert 'rmf2' in json.loads(archive.read('Grammars/rmf2.tmLanguage.json'))['fileTypes']
+    assert 'ramf2' in json.loads(archive.read('Grammars/ramf2.tmLanguage.json'))['fileTypes']
 output = root / 'artifacts/runic-devkit-vs.vsix'
 output.parent.mkdir(exist_ok=True)
 if source.resolve() != output.resolve():

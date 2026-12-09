@@ -12,27 +12,27 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
 /// Tools → Runic → Override Library Message… (also the MF2 editor's context menu), as VS Code's
-/// <c>runic.translations.overrideLibraryMessage</c>: choose an installed library catalog (<c>runic/libraryCatalogs</c> from
-/// the language server), a message and a locale; <c>runic-translations overrides add</c> writes
-/// <c>overrides/&lt;catalog&gt;/&lt;locale&gt;.rmf2</c> seeded with the library's text (listing the catalog in runic.json
+/// <c>rax.translations.overrideLibraryMessage</c>: choose an installed library catalog (<c>rax/libraryCatalogs</c> from
+/// the language server), a message and a locale; <c>rax-translations overrides add</c> writes
+/// <c>overrides/&lt;catalog&gt;/&lt;locale&gt;.ramf2</c> seeded with the library's text (listing the catalog in rax.json
 /// "overrides" when needed), and the file opens at the message.
 /// </summary>
-internal sealed class OverrideLibraryMessageCommand : RunicCommandHandler
+internal sealed class OverrideLibraryMessageCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.OverrideLibraryMessage;
+    public override int Id => RaxCommandIds.OverrideLibraryMessage;
 
     public const string ServerNotRunning = "The Runic language server is not running. Open an MF2 document of the project to start it, then run Override Library Message… again.";
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         string? project = await TranslationsWorkspace.ChooseProjectAsync(cancellationToken);
         if (project == null) return;
         var client = await TranslationsWorkspace.LanguageClientAsync(cancellationToken);
         if (!client.IsRunning) throw new InvalidOperationException(ServerNotRunning);
-        var answer = await client.RequestAsync("runic/libraryCatalogs", new { uri = new Uri(project).AbsoluteUri }, cancellationToken);
+        var answer = await client.RequestAsync("rax/libraryCatalogs", new { uri = new Uri(project).AbsoluteUri }, cancellationToken);
         await TaskScheduler.Default;
         var result = LibraryCatalogs.Parse(answer.ToString(Newtonsoft.Json.Formatting.None));
-        var pane = await RunicOutput.TranslationsAsync(cancellationToken);
+        var pane = await RaxOutput.TranslationsAsync(cancellationToken);
         foreach (string warning in result.Warnings) TranslationsWorkspace.WriteLine(pane, warning);
         var catalogs = LibraryCatalogs.CatalogChoices(result);
         if (catalogs.Count == 0) throw new InvalidOperationException(LibraryCatalogs.NoCatalog);
@@ -52,13 +52,13 @@ internal sealed class OverrideLibraryMessageCommand : RunicCommandHandler
 
         if (!LibraryCatalogs.IsOverriddenIn(message, tag))
         {
-            // The tool writes the override source and possibly runic.json; unsaved edits there would be overwritten underneath the editor.
+            // The tool writes the override source and possibly rax.json; unsaved edits there would be overwritten underneath the editor.
             var open = TranslationsWorkspace.OpenDocuments();
             var unsaved = LibraryCatalogs.Unsaved(open.Select(entry => entry.Document), new[] { path, project }, ignoreCase: true);
             if (unsaved.Count > 0)
             {
                 string names = string.Join(", ", unsaved.Select(document => Path.GetFileName(document.Path)));
-                if (!await TranslationsWorkspace.ConfirmAsync($"{names} has unsaved changes that runic-translations overrides add would overwrite. Save and continue?", cancellationToken)) return;
+                if (!await TranslationsWorkspace.ConfirmAsync($"{names} has unsaved changes that rax-translations overrides add would overwrite. Save and continue?", cancellationToken)) return;
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
                 foreach (var entry in open.Where(entry => unsaved.Contains(entry.Document)))
                 {

@@ -21,7 +21,7 @@ internal sealed class RefusalReport
 
     public async Task ReportAsync(string message)
     {
-        var pane = await RunicOutput.TranslationsAsync();
+        var pane = await RaxOutput.TranslationsAsync();
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         pane.OutputStringThreadSafe(message + Environment.NewLine);
         try
@@ -45,14 +45,14 @@ internal sealed class RefusalReport
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             // The Output pane has the message already.
-            ActivityLog.TryLogWarning(RunicPackage.Title, "Could not show the Translations refusal: " + error.Message);
+            ActivityLog.TryLogWarning(RaxPackage.Title, "Could not show the Translations refusal: " + error.Message);
         }
     }
 
     /// <summary>A line in the Runic Translations Output pane only.</summary>
-    public static void Note(string message) => _ = RunicSdkState.Background.RunAsync(async () =>
+    public static void Note(string message) => _ = RaxSdkState.Background.RunAsync(async () =>
     {
-        var pane = await RunicOutput.TranslationsAsync();
+        var pane = await RaxOutput.TranslationsAsync();
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         pane.OutputStringThreadSafe(message + Environment.NewLine);
     });
@@ -68,7 +68,7 @@ internal sealed class RefusalReport
         public void OnActionItemClicked(IVsInfoBarUIElement infoBarUIElement, IVsInfoBarActionItem actionItem)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            _ = RunicSdkState.Background.RunAsync(() => RunicOutput.ShowAsync(pane));
+            _ = RaxSdkState.Background.RunAsync(() => RaxOutput.ShowAsync(pane));
         }
     }
 }

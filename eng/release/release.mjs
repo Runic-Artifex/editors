@@ -16,7 +16,7 @@
 //                                                  check, print and (without --dry-run) run each store's publish command
 //   store-verify <version> <vsix> [store...] [--wait <seconds>]
 //                                                  after publishing: each store lists these bytes with the right flag
-// Adapted from runic-translations-sdk eng/release/ci-artifact.mjs, which released these files with Runic Translations.
+// Adapted from rax-translations-sdk eng/release/ci-artifact.mjs, which released these files with Runic Translations.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -76,7 +76,7 @@ export const VSCE = "vscode/node_modules/@vscode/vsce/vsce";
 // 0.11.1000, the Visual Studio one as 0.11.0.1000), so a release from this repository must map above it.
 export const LAST_TRANSLATIONS_RELEASE = "0.11.0";
 export const SUMS = "SHA256SUMS";
-const SCHEMA = "runic.editors.release-candidate/1";
+const SCHEMA = "rax.editors.release-candidate/1";
 const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const compareVersions = (a, b) => {
   const [x, y] = [a, b].map(version => ideVersions(version).visualStudio.split(".").map(Number));
@@ -161,8 +161,8 @@ export function prepare(vsixDirectory, version, source, ciRunId) {
 }
 
 export function verify(vsixDirectory, candidate, source, version, ciRunId) {
-  assert.equal(candidate.schema, SCHEMA, "Not a runic-editors release candidate");
-  assert.equal(candidate.repository, REPOSITORY, "Not a runic-editors release candidate");
+  assert.equal(candidate.schema, SCHEMA, "Not a rax-editors release candidate");
+  assert.equal(candidate.repository, REPOSITORY, "Not a rax-editors release candidate");
   assert.equal(candidate.source, source, `Candidate is for ${candidate.source}, not ${source}`);
   assert.equal(candidate.version, version, `Candidate is for version ${candidate.version}, not ${version}`);
   assert.equal(candidate.ciRunId, ciRunId, `Candidate is for CI run ${candidate.ciRunId}, not ${ciRunId}`);

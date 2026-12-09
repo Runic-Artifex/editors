@@ -1,7 +1,7 @@
 import type { MessageArtifact } from "./message-model.js";
 export interface Preview { key: string; locale: string; ast: MessageArtifact; inputs: Array<{ name: string; type: string }>; examples: Record<string, unknown>[] }
 /**
- * A `runic.renderPreview` result. The server also reports how it formatted: the requested locale (the catalog locale
+ * A `rax.renderPreview` result. The server also reports how it formatted: the requested locale (the catalog locale
  * unless a regional one was chosen), how that request relates to the shown locale, the locale numbers and dates
  * formatted in, the text direction and the preview time zone.
  */
@@ -16,13 +16,13 @@ export function renderedPreviewHtml(preview: RenderedPreview): string {
     if (typeof run.text === "string") return escapeHtml(run.text);
     const children = (run.children ?? []).map(render).join("");
     switch (run.name) {
-      case "runic:strong": case "runic:bold": return `<strong>${children}</strong>`;
-      case "runic:em": case "runic:italic": return `<em>${children}</em>`;
-      case "runic:code": return `<code>${children}</code>`;
-      case "runic:br": return "<br>";
-      case "runic:link": return `<span role="link" aria-disabled="true">${children}</span>`;
-      case "runic:action": return `<button disabled>${children}</button>`;
-      case "runic:icon": return `<span role="img" aria-label="${escapeHtml(run.options?.ref ?? "icon")}">◇</span>`;
+      case "rax:strong": case "rax:bold": return `<strong>${children}</strong>`;
+      case "rax:em": case "rax:italic": return `<em>${children}</em>`;
+      case "rax:code": return `<code>${children}</code>`;
+      case "rax:br": return "<br>";
+      case "rax:link": return `<span role="link" aria-disabled="true">${children}</span>`;
+      case "rax:action": return `<button disabled>${children}</button>`;
+      case "rax:icon": return `<span role="img" aria-label="${escapeHtml(run.options?.ref ?? "icon")}">◇</span>`;
       default: return `<span title="${escapeHtml(run.name)}">${children || escapeHtml(run.name)}</span>`;
     }
   };
@@ -47,7 +47,7 @@ export async function resolvePreviewHtml(
   renderExecutionV2: () => Promise<RenderedPreview>,
 ): Promise<string> {
   void samples;
-  if (preview.ast.astVersion !== 5 || preview.ast.profile !== "rmf2-execution-v2") {
+  if (preview.ast.astVersion !== 5 || preview.ast.profile !== "ramf2-execution-v2") {
     throw new TypeError("The language server returned an unsupported preview contract.");
   }
   return renderedPreviewHtml(await renderExecutionV2());

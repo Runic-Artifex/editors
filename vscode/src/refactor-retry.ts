@@ -1,5 +1,5 @@
 /**
- * A code action whose resolve the server rejects as outdated (runic-editors#32). The server builds a refactoring's edit
+ * A code action whose resolve the server rejects as outdated (editors#32). The server builds a refactoring's edit
  * on `codeAction/resolve` and answers ContentModified when any revision arrives while the resolve is pending, such as
  * the `workspace/didChangeWatchedFiles` of files saved just before (#9). vscode-languageclient turns that answer into a
  * CancellationError, and VS Code then applies nothing, without a message. The resolve is run once more, after a short
@@ -7,7 +7,7 @@
  *
  * A resolve the server refuses for another reason (a `RequestFailed` answer such as Extract Group from a catalog where
  * a locale lacks the group) also applied nothing silently: vscode-languageclient only logs it. It is not retried; the
- * user is shown the server's reason (runic-editors#38). A cancellation by the user or the editor stays silent.
+ * user is shown the server's reason (editors#38). A cancellation by the user or the editor stays silent.
  */
 
 /** LSP ContentModified. */
@@ -45,7 +45,7 @@ export function isContentModified(error: unknown): boolean {
 /**
  * Sends a request that only reads, again after a short pause while the server answers it with ContentModified (a
  * save's watched-file event arrived while it was pending), at most `attempts` times; then the last error is thrown.
- * A palette refactoring asks for the message at the cursor this way, right after the user saved (runic-editors#40).
+ * A palette refactoring asks for the message at the cursor this way, right after the user saved (editors#40).
  */
 export async function retryContentModified<T>(request: () => PromiseLike<T>, attempts = 4, pause = 150): Promise<T> {
   for (let attempt = 1; ; attempt++) {
@@ -62,7 +62,7 @@ export async function retryContentModified<T>(request: () => PromiseLike<T>, att
  * A value read from VS Code's providers, read again while it is missing, at most `attempts` times (3 s by default).
  * vscode-languageclient answers a request that the server rejected with ContentModified (a save's watched-file event
  * arrived while it was pending) with an empty result: no code actions, an empty outline. A refactoring run right after
- * a save would otherwise apply nothing, or fail to find its group (runic-editors#40). Undefined when still missing.
+ * a save would otherwise apply nothing, or fail to find its group (editors#40). Undefined when still missing.
  */
 export async function untilFound<T>(read: () => PromiseLike<T | undefined>, attempts = 12, pause = 250): Promise<T | undefined> {
   for (let attempt = 1; ; attempt++) {

@@ -11,22 +11,22 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Activation;
 
 /// <summary>
-/// Reads each opened solution's files with <see cref="RunicWorkspace.Detect"/> and activates
-/// <see cref="RunicActivation.WorkspaceContext"/> for a Runic one, which loads <see cref="RunicPackage"/>. It covers what
+/// Reads each opened solution's files with <see cref="RaxWorkspace.Detect"/> and activates
+/// <see cref="RaxActivation.WorkspaceContext"/> for a Runic one, which loads <see cref="RaxPackage"/>. It covers what
 /// the rule context cannot see: Translations workspaces without a C# project and Runic SDK projects of SDKs without the
-/// <c>RunicApplication</c> capability. It registers no commands, windows or services.
+/// <c>RaxApplication</c> capability. It registers no commands, windows or services.
 /// </summary>
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
 [ProvideAutoLoad(VSConstants.UICONTEXT.SolutionExistsAndFullyLoaded_string, PackageAutoLoadFlags.BackgroundLoad)]
-[Guid(RunicActivation.ProbePackage)]
-public sealed class RunicWorkspaceProbe : AsyncPackage
+[Guid(RaxActivation.ProbePackage)]
+public sealed class RaxWorkspaceProbe : AsyncPackage
 {
     private int generation;
 
     protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
     {
         KnownUIContexts.SolutionExistsAndFullyLoadedContext.UIContextChanged += (_, args) =>
-            JoinableTaskFactory.RunAsync(() => ProbeAsync(args.Activated)).FileAndForget("RunicDevKit/WorkspaceProbe");
+            JoinableTaskFactory.RunAsync(() => ProbeAsync(args.Activated)).FileAndForget("RaxDevKit/WorkspaceProbe");
         await ProbeAsync(KnownUIContexts.SolutionExistsAndFullyLoadedContext.IsActive);
     }
 
@@ -34,7 +34,7 @@ public sealed class RunicWorkspaceProbe : AsyncPackage
     {
         int current = Interlocked.Increment(ref generation);
         await JoinableTaskFactory.SwitchToMainThreadAsync(DisposalToken);
-        var context = UIContext.FromUIContextGuid(new Guid(RunicActivation.WorkspaceContext));
+        var context = UIContext.FromUIContextGuid(new Guid(RaxActivation.WorkspaceContext));
         string? directory = null;
         if (solutionLoaded && await GetServiceAsync(typeof(SVsSolution)) is IVsSolution solution
             && ErrorHandler.Succeeded(solution.GetSolutionInfo(out string solutionDirectory, out _, out _)))
@@ -42,15 +42,15 @@ public sealed class RunicWorkspaceProbe : AsyncPackage
         if (string.IsNullOrEmpty(directory)) { context.IsActive = false; return; }
 
         await TaskScheduler.Default;
-        bool runic;
-        try { runic = RunicWorkspace.Detect(directory!).IsRunic; }
+        bool rax;
+        try { rax = RaxWorkspace.Detect(directory!).IsRax; }
         catch (Exception error)
         {
-            ActivityLog.TryLogWarning(RunicPackage.Title, "Could not read the solution directory: " + error.Message);
-            runic = false;
+            ActivityLog.TryLogWarning(RaxPackage.Title, "Could not read the solution directory: " + error.Message);
+            rax = false;
         }
         await JoinableTaskFactory.SwitchToMainThreadAsync(DisposalToken);
         // A later solution event decides.
-        if (current == generation) context.IsActive = runic;
+        if (current == generation) context.IsActive = rax;
     }
 }

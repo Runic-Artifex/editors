@@ -42,7 +42,7 @@ public sealed class EmptiedFileDecision
 /// The child file an Inline Resource refactoring empties in Visual Studio. Visual Studio 2026 does not advertise the
 /// <c>delete</c> resource operation, so the language server of Translations 0.14 (protocol 2) moves the child's
 /// resources into the ancestor file and empties the child with a text edit instead of deleting it (its action title
-/// says "leaves en.rmf2 empty"); a server-side delete could lose moved resources that are not saved yet. This class
+/// says "leaves en.ramf2 empty"); a server-side delete could lose moved resources that are not saved yet. This class
 /// decides when the extension deletes that file after all:
 /// <list type="number">
 /// <item><see cref="Offered"/>: a resolved <c>refactor.inline</c> action names the file its edit empties (one

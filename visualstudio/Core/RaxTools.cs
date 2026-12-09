@@ -8,18 +8,18 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// <summary>
 /// A Runic tool as a tool manifest names it (VS Code: <c>vscode/src/workspace.ts</c>). The rename (D079, D080.7) gives
 /// the core tool the ID <c>RunicArtifex.Tool</c> and the command <c>rax</c> (<c>dotnet rax</c> from a manifest) in place
-/// of <c>dotnet-runic</c> (<c>dotnet runic</c>), and the Translations tool <c>RunicArtifex.Translations.Tool</c> /
-/// <c>rax-translations</c> in place of <c>dotnet-runic-translations</c> / <c>runic-translations</c>.
+/// of <c>RunicArtifex.Tool</c> (<c>dotnet rax</c>), and the Translations tool <c>RunicArtifex.Translations.Tool</c> /
+/// <c>rax-translations</c> in place of <c>RunicArtifex.Translations.Tool</c> / <c>rax-translations</c>.
 /// </summary>
-public sealed class RunicToolId
+public sealed class RaxToolId
 {
-    internal RunicToolId(string id, string command, string verb, bool former) { Id = id; Command = command; Verb = verb; Former = former; }
+    internal RaxToolId(string id, string command, string verb, bool former) { Id = id; Command = command; Verb = verb; Former = former; }
 
     /// <summary>The NuGet package ID (the manifest's key; NuGet IDs are case-insensitive).</summary>
     public string Id { get; }
     /// <summary>The tool's command.</summary>
     public string Command { get; }
-    /// <summary>What follows <c>dotnet</c> to run it from a manifest: <c>dotnet runic …</c>, <c>dotnet rax …</c>.</summary>
+    /// <summary>What follows <c>dotnet</c> to run it from a manifest: <c>dotnet rax …</c>, <c>dotnet rax …</c>.</summary>
     public string Verb { get; }
     /// <summary>True for the IDs before the rename, which <c>rax migrate</c> rewrites.</summary>
     public bool Former { get; }
@@ -28,8 +28,8 @@ public sealed class RunicToolId
 /// <summary>A Runic tool a manifest lists, its pinned version, and the manifest.</summary>
 public sealed class ManifestTool
 {
-    internal ManifestTool(RunicToolId tool, string? version, string? manifest) { Tool = tool; Version = version; Manifest = manifest; }
-    public RunicToolId Tool { get; }
+    internal ManifestTool(RaxToolId tool, string? version, string? manifest) { Tool = tool; Version = version; Manifest = manifest; }
+    public RaxToolId Tool { get; }
     public string? Version { get; }
     public string? Manifest { get; }
 }
@@ -38,22 +38,22 @@ public sealed class ManifestTool
 /// Both families of tool IDs and both tool manifest locations. DevKit decides by what the manifest contains; the new ID
 /// wins when a manifest lists both (mid-migration).
 /// </summary>
-public static class RunicTools
+public static class RaxTools
 {
-    public static readonly RunicToolId Core = new("RunicArtifex.Tool", "rax", "rax", former: false);
-    public static readonly RunicToolId FormerCore = new("dotnet-runic", "dotnet-runic", "runic", former: true);  // rax-rename: keep
-    public static readonly RunicToolId Translations = new("RunicArtifex.Translations.Tool", "rax-translations", "rax-translations", former: false);
-    public static readonly RunicToolId FormerTranslations = new("dotnet-runic-translations", "runic-translations", "runic-translations", former: true);  // rax-rename: keep
+    public static readonly RaxToolId Core = new("RunicArtifex.Tool", "rax", "rax", former: false);
+    public static readonly RaxToolId FormerCore = new("dotnet-runic", "dotnet-runic", "runic", former: true);  // rax-rename: keep
+    public static readonly RaxToolId Translations = new("RunicArtifex.Translations.Tool", "rax-translations", "rax-translations", former: false);
+    public static readonly RaxToolId FormerTranslations = new("dotnet-runic-translations", "runic-translations", "runic-translations", former: true);  // rax-rename: keep
 
     /// <summary>
-    /// The core tool of a project whose tool manifests list none: <c>dotnet-runic</c> in 0.24. The rename of 0.25 makes
+    /// The core tool of a project whose tool manifests list none: <c>RunicArtifex.Tool</c> in 0.24. The rename of 0.25 makes
     /// it <see cref="Core"/> (rename plan P11), as it makes the new IDs current.
     /// </summary>
-    public static readonly RunicToolId DefaultCore = FormerCore;
+    public static readonly RaxToolId DefaultCore = FormerCore;
 
     /// <summary>Newest first: the order in which a manifest's tools are looked up.</summary>
-    public static readonly IReadOnlyList<RunicToolId> CoreTools = new[] { Core, FormerCore };
-    public static readonly IReadOnlyList<RunicToolId> TranslationsTools = new[] { Translations, FormerTranslations };
+    public static readonly IReadOnlyList<RaxToolId> CoreTools = new[] { Core, FormerCore };
+    public static readonly IReadOnlyList<RaxToolId> TranslationsTools = new[] { Translations, FormerTranslations };
 
     /// <summary>
     /// The tool manifests of one directory in the order .NET reads them: <c>.config/dotnet-tools.json</c>, then
@@ -62,7 +62,7 @@ public static class RunicTools
     public static readonly IReadOnlyList<string> ManifestNames = new[] { Path.Combine(".config", "dotnet-tools.json"), "dotnet-tools.json" };
 
     /// <summary>The migration guide the offer links until <c>rax migrate</c> runs in the workspace.</summary>
-    public const string MigrationGuide = "https://github.com/Runic-Artifex/runic-editors/blob/main/visualstudio/README.md#moving-to-the-runic-artifex-tool-ids";
+    public const string MigrationGuide = "https://github.com/Runic-Artifex/editors/blob/main/visualstudio/README.md#moving-to-the-runic-artifex-tool-ids";
 
     /// <summary>The directory a tool manifest belongs to: the parent of <c>.config</c> for <c>.config/dotnet-tools.json</c>.</summary>
     public static string ManifestDirectory(string manifest)
@@ -92,7 +92,7 @@ public static class RunicTools
     }
 
     /// <summary>The first of <paramref name="tools"/> (default: the core tools) that a manifest's text lists, by package ID in any case.</summary>
-    public static ManifestTool? Find(string manifestText, IReadOnlyList<RunicToolId>? tools = null)
+    public static ManifestTool? Find(string manifestText, IReadOnlyList<RaxToolId>? tools = null)
     {
         var entries = Tools(manifestText);
         if (entries == null) return null;
@@ -112,10 +112,10 @@ public static class RunicTools
         return null;
     }
 
-    /// <summary>The project's core tool verb: <c>rax</c> for <c>RunicArtifex.Tool</c>, else <c>runic</c>.</summary>
+    /// <summary>The project's core tool verb: <c>rax</c> for <c>RunicArtifex.Tool</c>, else <c>rax</c>.</summary>
     public static string VerbFor(string project) => (ProjectCoreTool(project)?.Tool ?? DefaultCore).Verb;
 
-    /// <summary>The Translations command a manifest's text declares in a tool's <c>commands</c>: <c>rax-translations</c> before <c>runic-translations</c>.</summary>
+    /// <summary>The Translations command a manifest's text declares in a tool's <c>commands</c>: <c>rax-translations</c> before <c>rax-translations</c>.</summary>
     public static string? TranslationsCommand(string manifestText)
     {
         var commands = (Tools(manifestText)?.Values ?? Enumerable.Empty<object?>())
@@ -123,7 +123,7 @@ public static class RunicTools
         return TranslationsTools.Select(tool => tool.Command).FirstOrDefault(commands.Contains);
     }
 
-    /// <summary>The former Runic tool IDs (<c>dotnet-runic</c>, <c>dotnet-runic-translations</c>) a manifest's text lists.</summary>
+    /// <summary>The former Runic tool IDs (<c>RunicArtifex.Tool</c>, <c>RunicArtifex.Translations.Tool</c>) a manifest's text lists.</summary>
     public static IReadOnlyList<string> FormerIds(string manifestText)
     {
         var keys = Tools(manifestText)?.Keys.ToList() ?? new List<string>();
@@ -188,7 +188,7 @@ public sealed class MigrationOffer
     {
         get
         {
-            var names = FormerIds.Select(id => id == RunicTools.FormerCore.Id
+            var names = FormerIds.Select(id => id == RaxTools.FormerCore.Id
                 ? "dotnet-runic → RunicArtifex.Tool (rax)" : "dotnet-runic-translations → RunicArtifex.Translations.Tool (rax-translations)");  // rax-rename: keep
             return "This solution's tool manifest uses the former Runic tool IDs. Runic Artifex renames them: " + string.Join("; ", names)
                 + ". rax migrate rewrites the project; DevKit shows its dry run first.";
@@ -196,7 +196,7 @@ public sealed class MigrationOffer
     }
 
     private static List<(string Path, string Text, IReadOnlyList<string> Former)> Former(IEnumerable<(string Path, string Text)> manifests)
-        => manifests.Select(manifest => (manifest.Path, manifest.Text, Former: RunicTools.FormerIds(manifest.Text))).Where(manifest => manifest.Former.Count > 0).ToList();
+        => manifests.Select(manifest => (manifest.Path, manifest.Text, Former: RaxTools.FormerIds(manifest.Text))).Where(manifest => manifest.Former.Count > 0).ToList();
 
     /// <summary>
     /// Where to look for a <c>rax</c> the manifests don't list, or null: the folder of the first manifest with a former
@@ -206,8 +206,8 @@ public sealed class MigrationOffer
     public static string? ProbeDirectory(IEnumerable<(string Path, string Text)> manifests)
     {
         var found = Former(manifests);
-        if (found.Count == 0 || found.Any(manifest => RunicTools.Find(manifest.Text)?.Tool == RunicTools.Core)) return null;
-        return RunicTools.ManifestDirectory(found[0].Path);
+        if (found.Count == 0 || found.Any(manifest => RaxTools.Find(manifest.Text)?.Tool == RaxTools.Core)) return null;
+        return RaxTools.ManifestDirectory(found[0].Path);
     }
 
     /// <summary>
@@ -218,17 +218,17 @@ public sealed class MigrationOffer
     {
         var found = Former(manifests);
         if (found.Count == 0) return null;
-        var listed = found.FirstOrDefault(manifest => RunicTools.Find(manifest.Text)?.Tool == RunicTools.Core);
-        var runner = listed.Path != null ? new MigrateRunner(RunicTools.ManifestDirectory(listed.Path), globalRax: false) : resolved;
+        var listed = found.FirstOrDefault(manifest => RaxTools.Find(manifest.Text)?.Tool == RaxTools.Core);
+        var runner = listed.Path != null ? new MigrateRunner(RaxTools.ManifestDirectory(listed.Path), globalRax: false) : resolved;
         if (runner == null) return null;
-        var ids = new[] { RunicTools.FormerCore.Id, RunicTools.FormerTranslations.Id }.Where(id => found.Any(manifest => manifest.Former.Contains(id))).ToList();
+        var ids = new[] { RaxTools.FormerCore.Id, RaxTools.FormerTranslations.Id }.Where(id => found.Any(manifest => manifest.Former.Contains(id))).ToList();
         return new MigrationOffer(found.Select(manifest => manifest.Path).ToList(), ids, runner);
     }
 
-    /// <summary>The tool manifests in and below <paramref name="root"/> (as <see cref="RunicWorkspace.Detect"/> reads them) and above it.</summary>
-    public static IReadOnlyList<(string Path, string Text)> SolutionManifests(RunicWorkspace workspace, string root)
-        => workspace.AllToolManifests.Select(path => (Path: path, Text: RunicTools.ReadManifest(path)))
-            .Concat(RunicTools.ManifestsAbove(Path.GetDirectoryName(root)))
+    /// <summary>The tool manifests in and below <paramref name="root"/> (as <see cref="RaxWorkspace.Detect"/> reads them) and above it.</summary>
+    public static IReadOnlyList<(string Path, string Text)> SolutionManifests(RaxWorkspace workspace, string root)
+        => workspace.AllToolManifests.Select(path => (Path: path, Text: RaxTools.ReadManifest(path)))
+            .Concat(RaxTools.ManifestsAbove(Path.GetDirectoryName(root)))
             .GroupBy(manifest => manifest.Path, StringComparer.OrdinalIgnoreCase).Select(group => group.First()).ToList();
 
     /// <summary>

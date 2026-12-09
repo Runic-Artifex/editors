@@ -13,7 +13,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// </summary>
 public static class DevSessionRows
 {
-    public const string Welcome = "dotnet runic dev serves the frontend and runs the Window with hot reload. Start it here, or press F5 to start it with --no-window.";
+    public const string Welcome = "dotnet rax dev serves the frontend and runs the Window with hot reload. Start it here, or press F5 to start it with --no-window.";
 
     /// <summary>
     /// The section's rows for the Window projects only (<see cref="SdkProjectState.IsWindow"/>); with only libraries and
@@ -51,7 +51,7 @@ public static class DevSessionRows
     {
         if (list == null || list.Dependencies.Count == 0) return null;
         int count = list.Dependencies.Count, unbuilt = list.Dependencies.Count(item => item.NeedsBuild);
-        string source = list.Source switch { DependencySource.Session => "from dotnet runic dev", DependencySource.Graph => "from the last build", _ => "from the last dev session" };
+        string source = list.Source switch { DependencySource.Session => "from dotnet rax dev", DependencySource.Graph => "from the last build", _ => "from the last dev session" };
         var row = new TreeRow("Frontend dependencies", RowIcon.Folder, project)
         {
             Description = $"{count} package{(count == 1 ? "" : "s")}{(unbuilt > 0 ? $", {unbuilt} not built" : "")}",
@@ -99,10 +99,10 @@ public static class DevSessionRows
         var session = snapshot.Session;
         var rows = new List<TreeRow>
         {
-            new($"dotnet runic dev: {snapshot.Label}", snapshot.State switch { DevState.Ready => RowIcon.DevReady, DevState.Starting => RowIcon.DevStarting, _ => RowIcon.DevStopped }, project)
+            new($"dotnet rax dev: {snapshot.Label}", snapshot.State switch { DevState.Ready => RowIcon.DevReady, DevState.Starting => RowIcon.DevStarting, _ => RowIcon.DevStopped }, project)
             {
                 Tooltip = snapshot.Exited
-                    ? $"The session file says \"{session?.State.ToString().ToLowerInvariant()}\", but process {session?.ProcessId} is no longer dotnet runic dev, so the session counts as stopped."
+                    ? $"The session file says \"{session?.State.ToString().ToLowerInvariant()}\", but process {session?.ProcessId} is no longer dotnet rax dev, so the session counts as stopped."
                     : DevSessions.PathFor(project),
                 Action = session != null ? RowAction.OpenFile : RowAction.None,
                 Target = session != null ? DevSessions.PathFor(project) : null,
@@ -116,7 +116,7 @@ public static class DevSessionRows
             rows.Add(new TreeRow("Frontend: watcher", RowIcon.Watcher, project) { Description = frontend.OutputDirectory });
         var window = session.Window;
         if (window?.OwnedByIde == true)
-            rows.Add(new TreeRow("Window: started by the IDE", RowIcon.IdeWindow, project) { Description = "F5", Tooltip = "dotnet runic dev --no-window: start debugging the project (F5) to start the Window." });
+            rows.Add(new TreeRow("Window: started by the IDE", RowIcon.IdeWindow, project) { Description = "F5", Tooltip = "dotnet rax dev --no-window: start debugging the project (F5) to start the Window." });
         else if (window != null)
             rows.Add(new TreeRow(window.ProcessId is { } id ? $"Window: process {id}" : "Window: not running", RowIcon.Window, project)
             {
@@ -152,7 +152,7 @@ public static class DevSessionRows
 
 /// <summary>
 /// Which dev commands the toolbar and the Tools → Runic menu enable, from the snapshots of the solution's projects (VS
-/// Code's view title buttons with <c>runic.devActive</c>; its Actions quick pick offers Start while <c>dev</c> does not run).
+/// Code's view title buttons with <c>rax.devActive</c>; its Actions quick pick offers Start while <c>dev</c> does not run).
 /// </summary>
 public sealed class DevCommandState
 {
@@ -165,7 +165,7 @@ public sealed class DevCommandState
         CanOpenSessionFile = projects.Any(project => project.Snapshot.Session != null);
     }
 
-    /// <summary>Start dotnet runic dev and its <c>--no-window</c> form: some project's <c>dev</c> does not run.</summary>
+    /// <summary>Start dotnet rax dev and its <c>--no-window</c> form: some project's <c>dev</c> does not run.</summary>
     public bool CanStart { get; }
     /// <summary>Some project's <c>dev</c> runs (Stop explains when it was started elsewhere).</summary>
     public bool CanStop { get; }

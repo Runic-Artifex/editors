@@ -17,8 +17,8 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 /// <summary>
 /// Deletes the child file that Inline Resource empties in Visual Studio once the edit is applied and saved. Visual
 /// Studio 2026 does not advertise the <c>delete</c> resource operation, so the language server (Translations 0.14,
-/// protocol 2) empties the child instead of deleting it and says so in the action's title ("leaves en.rmf2 empty").
-/// This middle layer of <see cref="RunicLanguageClient"/> reads each resolved <c>refactor.inline</c> action and the
+/// protocol 2) empties the child instead of deleting it and says so in the action's title ("leaves en.ramf2 empty").
+/// This middle layer of <see cref="RaxLanguageClient"/> reads each resolved <c>refactor.inline</c> action and the
 /// <c>textDocument/didChange</c> that applies it; after a save, <see cref="InlineEmptiedFiles"/> decides, and the file
 /// is deleted through its project item (<c>ProjectItem.Delete</c>), so source control and Solution Explorer follow.
 /// Only the exact file the edit emptied is deleted, only when it is saved and empty on disk and the files that received
@@ -44,7 +44,7 @@ internal sealed class InlineCleanup : ILanguageClientMiddleLayer2<JToken>, IVsRu
         try
         {
             if (result is JObject action && tracker.Offered(action.ToString(Formatting.None), DateTimeOffset.UtcNow))
-                _ = RunicSdkState.Background.RunAsync(async () => { await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(); Subscribe(); });
+                _ = RaxSdkState.Background.RunAsync(async () => { await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(); Subscribe(); });
         }
         catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic: inline cleanup: " + error.Message); }
         return result;
@@ -73,7 +73,7 @@ internal sealed class InlineCleanup : ILanguageClientMiddleLayer2<JToken>, IVsRu
                 case EmptiedFileOutcome.Delete:
                     // Not inside the save notification: the document is closed and removed once the save has finished.
                     string path = decision.Path;
-                    _ = RunicSdkState.Background.RunAsync(async () =>
+                    _ = RaxSdkState.Background.RunAsync(async () =>
                     {
                         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(alwaysYield: true);
                         Delete(path);
@@ -122,9 +122,9 @@ internal sealed class InlineCleanup : ILanguageClientMiddleLayer2<JToken>, IVsRu
         }
     }
 
-    private static void Log(string message) => _ = RunicSdkState.Background.RunAsync(async () =>
+    private static void Log(string message) => _ = RaxSdkState.Background.RunAsync(async () =>
     {
-        var pane = await RunicOutput.TranslationsAsync();
+        var pane = await RaxOutput.TranslationsAsync();
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         pane.OutputStringThreadSafe(message + Environment.NewLine);
     });
@@ -161,7 +161,7 @@ internal sealed class InlineCleanup : ILanguageClientMiddleLayer2<JToken>, IVsRu
     public int OnAfterDocumentWindowHide(uint docCookie, IVsWindowFrame pFrame) => VSConstants.S_OK;
 }
 
-/// <summary>Runs a message through each middle layer that handles its method, in order (<see cref="RunicLanguageClient.MiddleLayer"/>).</summary>
+/// <summary>Runs a message through each middle layer that handles its method, in order (<see cref="RaxLanguageClient.MiddleLayer"/>).</summary>
 internal sealed class MiddleLayers : ILanguageClientMiddleLayer2<JToken>
 {
     private readonly ILanguageClientMiddleLayer2<JToken>[] layers;

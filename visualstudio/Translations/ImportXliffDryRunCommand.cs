@@ -7,15 +7,15 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Import XLIFF (Dry Run)…: <c>runic-translations xliff import --dry-run</c> of an XLIFF 2.1 file the user
+/// Tools → Runic → Import XLIFF (Dry Run)…: <c>rax-translations xliff import --dry-run</c> of an XLIFF 2.1 file the user
 /// picks. It reports each unit's outcome in the Runic Translations Output pane and writes nothing, as VS Code's
-/// <c>runic.translations.importXliffDryRun</c>.
+/// <c>rax.translations.importXliffDryRun</c>.
 /// </summary>
-internal sealed class ImportXliffDryRunCommand : RunicCommandHandler
+internal sealed class ImportXliffDryRunCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.ImportXliffDryRun;
+    public override int Id => RaxCommandIds.ImportXliffDryRun;
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         string? project = await TranslationsWorkspace.ChooseProjectAsync(cancellationToken);
         if (project == null) return;

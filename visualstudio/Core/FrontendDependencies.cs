@@ -6,7 +6,7 @@ using System.Linq;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// One frontend package the page depends on: an entry of the session file's <c>dependencies[]</c> (runic-sdk 0.24,
+/// One frontend package the page depends on: an entry of the session file's <c>dependencies[]</c> (rax-sdk 0.24,
 /// "Library packages under dev"), or a package of the build's graph file (VS Code: <c>vscode/src/dependencies.ts</c>
 /// <c>DevDependency</c>). The values are open strings, so a state a later <c>dev</c> adds still shows.
 /// </summary>
@@ -82,8 +82,8 @@ public sealed class DependencyList
 }
 
 /// <summary>
-/// The frontend packages a Window project's page depends on (runic-sdk devtools-library-dx §4.2, S9): the running
-/// session's <c>dependencies[]</c>, else the build's <c>obj/runic/frontend-graph.json</c> (<c>rax.frontend-graph/1</c>,
+/// The frontend packages a Window project's page depends on (rax-sdk devtools-library-dx §4.2, S9): the running
+/// session's <c>dependencies[]</c>, else the build's <c>obj/rax/frontend-graph.json</c> (<c>rax.frontend-graph/1</c>,
 /// Views targets 0.24), else a stopped session's own list. A session file before 0.24 has no <c>dependencies</c>, and a
 /// project whose targets are older writes no graph; then there are none. Visual Studio's build and F5 build the
 /// packages through MSBuild, so the extension only shows them.
@@ -94,13 +94,13 @@ public static class FrontendDependencies
 
     /// <summary>
     /// The graph files a project's build may have written, in the order they are read: <c>obj/rax/</c> first for a
-    /// project whose tool is <c>RunicArtifex.Tool</c> (as its session file), then <c>obj/runic/</c>.
+    /// project whose tool is <c>RunicArtifex.Tool</c> (as its session file), then <c>obj/rax/</c>.
     /// </summary>
-    public static IReadOnlyList<string> GraphPaths(string project, RunicToolId? tool)
+    public static IReadOnlyList<string> GraphPaths(string project, RaxToolId? tool)
     {
         string obj = Path.Combine(Path.GetDirectoryName(project) ?? "", "obj");
         string former = Path.Combine(obj, "runic", "frontend-graph.json");  // rax-rename: keep
-        return (tool ?? RunicTools.DefaultCore).Former ? new[] { former } : new[] { Path.Combine(obj, "rax", "frontend-graph.json"), former };
+        return (tool ?? RaxTools.DefaultCore).Former ? new[] { former } : new[] { Path.Combine(obj, "rax", "frontend-graph.json"), former };
     }
 
     /// <summary>
@@ -145,7 +145,7 @@ public static class FrontendDependencies
     /// <summary>Reads the project's graph file from disk.</summary>
     public static DependencyList? Read(string project, DevSnapshot snapshot) => For(snapshot, known =>
     {
-        foreach (string path in GraphPaths(project, RunicTools.ProjectCoreTool(project)?.Tool))
+        foreach (string path in GraphPaths(project, RaxTools.ProjectCoreTool(project)?.Tool))
         {
             string text;
             try { text = File.ReadAllText(path); } catch (Exception error) when (error is IOException or UnauthorizedAccessException) { continue; }

@@ -8,13 +8,13 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// <summary>
 /// The Translations commands and section against the fixtures of VS Code's <c>vscode/test/unit.test.ts</c> (copied to
 /// <c>Core.Tests/Fixtures</c>: <c>translations-status.json</c>, <c>library-catalogs.json</c>) and the
-/// <c>fixtures/rmf2</c> project of both extensions' host tests.
+/// <c>fixtures/ramf2</c> project of both extensions' host tests.
 /// </summary>
 public class TranslationsTests
 {
     private static readonly string Repository = FindRepository();
     private static readonly string Fixtures = Path.Combine(Repository, "visualstudio", "Core.Tests", "Fixtures");
-    private static readonly string Rmf2 = Path.Combine(Repository, "fixtures", "rmf2");
+    private static readonly string Ramf2 = Path.Combine(Repository, "fixtures", "ramf2");
 
     private static string FindRepository()
     {
@@ -27,7 +27,7 @@ public class TranslationsTests
 
     private static string Temporary(string name)
     {
-        string path = Path.Combine(Path.GetTempPath(), $"runic-vs-{name}-{Guid.NewGuid():N}");
+        string path = Path.Combine(Path.GetTempPath(), $"rax-vs-{name}-{Guid.NewGuid():N}");
         Directory.CreateDirectory(path);
         return path;
     }
@@ -37,19 +37,19 @@ public class TranslationsTests
     [Test]
     public void Commands_run_the_local_tool_of_the_nearest_manifest_and_keep_argument_boundaries()
     {
-        string project = Path.Combine(Rmf2, "runic.json");
-        string output = Path.Combine(Rmf2, "out dir");
-        // fixtures/rmf2 has no tool manifest; the repository's .config/dotnet-tools.json declares runic-translations.
-        var launch = TranslationsTool.Find(Rmf2, "dotnet", null, TranslationsTool.XliffExportArguments(project, output));
+        string project = Path.Combine(Ramf2, "rax.json");
+        string output = Path.Combine(Ramf2, "out dir");
+        // fixtures/ramf2 has no tool manifest; the repository's .config/dotnet-tools.json declares rax-translations.
+        var launch = TranslationsTool.Find(Ramf2, "dotnet", null, TranslationsTool.XliffExportArguments(project, output));
         Check.Equal(Repository, launch.Directory);
-        Check.Same(new[] { "tool", "run", "runic-translations", "--", "xliff", "export", "--project", project, "--output", output }, launch.Arguments);
+        Check.Same(new[] { "tool", "run", "rax-translations", "--", "xliff", "export", "--project", project, "--output", output }, launch.Arguments);
         Check.True(launch.CommandLineArguments.EndsWith($"--output \"{output}\"", StringComparison.Ordinal), launch.CommandLineArguments);
         Check.Same(new[] { "xliff", "import", "--project", project, "--source", "de file.xliff", "--dry-run" }, TranslationsTool.XliffImportDryRunArguments(project, "de file.xliff"));
-        Check.Same(new[] { "status", "--project", "/w/runic.json", "--format", "json" }, TranslationsTool.StatusArguments("/w/runic.json"));
-        Check.Same(new[] { "import", "--from", "resx", "/w/Strings resx/Strings.resx", "--project", "/w/runic.json", "--dry-run" },
-            TranslationsTool.ImportArguments("/w/runic.json", CatalogFormat.Resx, "/w/Strings resx/Strings.resx", dryRun: true));
-        Check.Same(new[] { "import", "--from", "i18next", "/w/locales", "--project", "/w/runic.json", "--overwrite" },
-            TranslationsTool.ImportArguments("/w/runic.json", CatalogFormat.I18next, "/w/locales", dryRun: false, overwrite: true));
+        Check.Same(new[] { "status", "--project", "/w/rax.json", "--format", "json" }, TranslationsTool.StatusArguments("/w/rax.json"));
+        Check.Same(new[] { "import", "--from", "resx", "/w/Strings resx/Strings.resx", "--project", "/w/rax.json", "--dry-run" },
+            TranslationsTool.ImportArguments("/w/rax.json", CatalogFormat.Resx, "/w/Strings resx/Strings.resx", dryRun: true));
+        Check.Same(new[] { "import", "--from", "i18next", "/w/locales", "--project", "/w/rax.json", "--overwrite" },
+            TranslationsTool.ImportArguments("/w/rax.json", CatalogFormat.I18next, "/w/locales", dryRun: false, overwrite: true));
     }
 
     [Test]
@@ -60,29 +60,29 @@ public class TranslationsTests
         {
             string dll = Path.Combine(root, "server with spaces.dll");
             File.WriteAllText(dll, "fixture");
-            var launch = TranslationsTool.Find(root, "dotnet", RunicSettings.ServerAssembly(dll, null, null), TranslationsTool.StatusArguments("runic.json"));
-            Check.Same(new[] { dll, "status", "--project", "runic.json", "--format", "json" }, launch.Arguments);
+            var launch = TranslationsTool.Find(root, "dotnet", RaxSettings.ServerAssembly(dll, null, null), TranslationsTool.StatusArguments("rax.json"));
+            Check.Same(new[] { dll, "status", "--project", "rax.json", "--format", "json" }, launch.Arguments);
             Check.Equal(root, launch.Directory);
 
             string missing = Path.Combine(root, "missing.dll");
-            var error = Throws(() => TranslationsTool.Find(root, "dotnet", RunicSettings.ServerAssembly(null, missing, null), Array.Empty<string>()));
-            Check.True(error.Contains(RunicSettings.ServerAssemblyVariable) && error.Contains(missing), error);
+            var error = Throws(() => TranslationsTool.Find(root, "dotnet", RaxSettings.ServerAssembly(null, missing, null), Array.Empty<string>()));
+            Check.True(error.Contains(RaxSettings.ServerAssemblyVariable) && error.Contains(missing), error);
 
             Directory.CreateDirectory(Path.Combine(root, ".config"));
-            File.WriteAllText(Path.Combine(root, ".config", "dotnet-tools.json"), "{\"isRoot\": true, \"tools\": {\"dotnet-runic\": {\"commands\": [\"runic\"]}}}");
+            File.WriteAllText(Path.Combine(root, ".config", "dotnet-tools.json"), "{\"isRoot\": true, \"tools\": {\"RunicArtifex.Tool\": {\"commands\": [\"rax\"]}}}");
             string nested = Path.Combine(root, "app");
             Directory.CreateDirectory(nested);
             Check.Equal(TranslationsTool.ToolMissing, Throws(() => TranslationsTool.Find(nested, "dotnet", null, Array.Empty<string>())));
-            File.WriteAllText(Path.Combine(nested, "runic.json"), "{}");
+            File.WriteAllText(Path.Combine(nested, "rax.json"), "{}");
             Directory.CreateDirectory(Path.Combine(nested, ".config"));
-            File.WriteAllText(Path.Combine(nested, ".config", "dotnet-tools.json"), "{\"tools\": {\"dotnet-runic-translations\": {\"commands\": [\"runic-translations\"]}}}");
+            File.WriteAllText(Path.Combine(nested, ".config", "dotnet-tools.json"), "{\"tools\": {\"RunicArtifex.Translations.Tool\": {\"commands\": [\"rax-translations\"]}}}");
             Check.Equal(nested, TranslationsTool.Find(nested, "dotnet", null, Array.Empty<string>()).Directory);
         }
         finally { Directory.Delete(root, recursive: true); }
     }
 
     [Test]
-    public void Commands_pick_the_project_of_the_active_file_the_nearest_runic_json_within_the_solution()
+    public void Commands_pick_the_project_of_the_active_file_the_nearest_rax_json_within_the_solution()
     {
         string root = Temporary("nearest");
         try
@@ -90,17 +90,17 @@ public class TranslationsTests
             Directory.CreateDirectory(Path.Combine(root, "apps", "shop", "translations"));
             Directory.CreateDirectory(Path.Combine(root, "apps", "admin"));
             Check.Equal(null, TranslationsTool.ProjectManifest(root));
-            File.WriteAllText(Path.Combine(root, "runic.json"), "{}");
-            File.WriteAllText(Path.Combine(root, "apps", "shop", "translations", "runic.json"), "{}");
-            Check.Equal(Path.Combine(root, "apps", "shop", "translations", "runic.json"), TranslationsTool.NearestProjectManifest(Path.Combine(root, "apps", "shop", "translations", "de.rmf2"), root));
-            Check.Equal(Path.Combine(root, "runic.json"), TranslationsTool.NearestProjectManifest(Path.Combine(root, "apps", "admin", "en.rmf2"), root));
-            Check.Equal(null, TranslationsTool.NearestProjectManifest(Path.Combine(root, "apps", "admin", "en.rmf2"), Path.Combine(root, "apps")));
-            Check.Equal(null, TranslationsTool.NearestProjectManifest(Path.Combine(Path.GetTempPath(), "elsewhere.rmf2"), root));
-            Check.Equal(Path.Combine(root, "runic.json"), TranslationsTool.ProjectManifest(root));
+            File.WriteAllText(Path.Combine(root, "rax.json"), "{}");
+            File.WriteAllText(Path.Combine(root, "apps", "shop", "translations", "rax.json"), "{}");
+            Check.Equal(Path.Combine(root, "apps", "shop", "translations", "rax.json"), TranslationsTool.NearestProjectManifest(Path.Combine(root, "apps", "shop", "translations", "de.ramf2"), root));
+            Check.Equal(Path.Combine(root, "rax.json"), TranslationsTool.NearestProjectManifest(Path.Combine(root, "apps", "admin", "en.ramf2"), root));
+            Check.Equal(null, TranslationsTool.NearestProjectManifest(Path.Combine(root, "apps", "admin", "en.ramf2"), Path.Combine(root, "apps")));
+            Check.Equal(null, TranslationsTool.NearestProjectManifest(Path.Combine(Path.GetTempPath(), "elsewhere.ramf2"), root));
+            Check.Equal(Path.Combine(root, "rax.json"), TranslationsTool.ProjectManifest(root));
             // The fixture's feature directory belongs to the project above it.
-            Check.Equal(Path.Combine(Rmf2, "runic.json"), TranslationsTool.NearestProjectManifest(Path.Combine(Rmf2, "account", "de.rmf2"), Repository));
-            Check.Equal("apps/shop/translations", TranslationStatus.ProjectLabel(Path.Combine(root, "apps", "shop", "translations", "runic.json"), root));
-            Check.Equal("translations", TranslationStatus.ProjectLabel(Path.Combine(root, "apps", "shop", "translations", "runic.json"), null));
+            Check.Equal(Path.Combine(Ramf2, "rax.json"), TranslationsTool.NearestProjectManifest(Path.Combine(Ramf2, "account", "de.ramf2"), Repository));
+            Check.Equal("apps/shop/translations", TranslationStatus.ProjectLabel(Path.Combine(root, "apps", "shop", "translations", "rax.json"), root));
+            Check.Equal("translations", TranslationStatus.ProjectLabel(Path.Combine(root, "apps", "shop", "translations", "rax.json"), null));
         }
         finally { Directory.Delete(root, recursive: true); }
     }
@@ -111,16 +111,16 @@ public class TranslationsTests
         const string export = "wrote out/de.xliff\nwrote out/fr.xliff\n";
         Check.Equal("Exported 2 XLIFF document(s) to C:/out.", TranslationsTool.ExportedMessage(export, "C:/out"));
         const string dryRun = "unit payment: updated\r\ndry run: 3 updated, 1 unchanged\r\n2 existing messages were kept; --overwrite replaces them\r\n";
-        Check.Equal("dry run: 3 updated, 1 unchanged Nothing was written; run runic-translations xliff import or the Translations Editor to apply it.", TranslationsTool.XliffDryRunMessage(dryRun));
+        Check.Equal("dry run: 3 updated, 1 unchanged Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.", TranslationsTool.XliffDryRunMessage(dryRun));
         Check.True(TranslationsTool.KeptExisting(dryRun), "kept");
         Check.True(!TranslationsTool.KeptExisting("dry run: 3 new"), "nothing kept");
         Check.Equal("Dry run finished.", TranslationsTool.DryRunSummary(""));
-        Check.Equal("Imported .resx: wrote 1 file(s). See the Runic Translations output for each message.", TranslationsTool.ImportedMessage(CatalogFormat.Resx, "wrote de.rmf2\n"));
-        var failed = new TranslationsToolResult(1, "", "error: something\nRTR0001: The catalog does not compile.\n");
-        Check.Equal("runic-translations xliff export failed (RTR0001: The catalog does not compile.). See the Runic Translations output.",
-            TranslationsTool.FailureMessage(TranslationsTool.XliffExportArguments("runic.json", "out"), failed));
-        Check.Equal("runic-translations status --project failed (exit code 3). See the Runic Translations output.",
-            TranslationsTool.FailureMessage(TranslationsTool.StatusArguments("runic.json"), new TranslationsToolResult(3, " ", "")));
+        Check.Equal("Imported .resx: wrote 1 file(s). See the Runic Translations output for each message.", TranslationsTool.ImportedMessage(CatalogFormat.Resx, "wrote de.ramf2\n"));
+        var failed = new TranslationsToolResult(1, "", "error: something\nRAXTR0001: The catalog does not compile.\n");
+        Check.Equal("rax-translations xliff export failed (RAXTR0001: The catalog does not compile.). See the Runic Translations output.",
+            TranslationsTool.FailureMessage(TranslationsTool.XliffExportArguments("rax.json", "out"), failed));
+        Check.Equal("rax-translations status --project failed (exit code 3). See the Runic Translations output.",
+            TranslationsTool.FailureMessage(TranslationsTool.StatusArguments("rax.json"), new TranslationsToolResult(3, " ", "")));
     }
 
     // ---- Translation status -------------------------------------------------------------------------------------------
@@ -142,8 +142,8 @@ public class TranslationsTests
         Check.True(markdown.Contains("review file app.review.json"), markdown);
 
         Check.Equal("The catalog does not compile.", Throws(() => TranslationStatus.Parse("{\"success\": false, \"payloadType\": null, \"payload\": null, \"fault\": {\"message\": \"The catalog does not compile.\"}}")));
-        Check.Equal("runic-translations status returned no status report.", Throws(() => TranslationStatus.Parse("Unhandled exception.")));
-        Check.Equal("runic-translations status returned an invalid status report.", Throws(() => TranslationStatus.Parse("{\"payloadType\": \"runic.translations.status/1\", \"payload\": {}}")));
+        Check.Equal("rax-translations status returned no status report.", Throws(() => TranslationStatus.Parse("Unhandled exception.")));
+        Check.Equal("rax-translations status returned an invalid status report.", Throws(() => TranslationStatus.Parse("{\"payloadType\": \"rax.translations.status/1\", \"payload\": {}}")));
         Check.Equal("87.25%", TranslationStatus.Percent(87.25));
         Check.Equal("33.33%", TranslationStatus.Percent(100.0 / 3));
     }
@@ -151,7 +151,7 @@ public class TranslationsTests
     [Test]
     public void The_section_lists_each_locale_with_its_coverage_and_one_row_per_project_when_there_are_several()
     {
-        string manifest = Path.Combine(Rmf2, "runic.json");
+        string manifest = Path.Combine(Ramf2, "rax.json");
         Check.Equal(0, TranslationStatus.Rows(Array.Empty<TranslationsProjectState>(), Repository).Count);
         var state = new TranslationsProjectState(manifest);
         // Not read yet: the welcome text and Show Translation Status.
@@ -161,7 +161,7 @@ public class TranslationsTests
         state.Running = false; state.Loaded = true; state.Error = TranslationsTool.ToolMissing.Split('.')[0];
         var unavailable = TranslationStatus.Rows(new[] { state }, Repository).Single();
         Check.Equal(RowIcon.Warning, unavailable.Icon);
-        Check.Equal("Status unavailable: No project-local runic-translations tool was found", unavailable.Label);
+        Check.Equal("Status unavailable: No project-local rax-translations tool was found", unavailable.Label);
 
         state.Error = null; state.Result = TranslationStatus.Parse(Fixture("translations-status.json"));
         var rows = TranslationStatus.Rows(new[] { state }, Repository);
@@ -170,9 +170,9 @@ public class TranslationsTests
         Check.True(rows.All(row => row.Project == manifest), "rows carry the project");
         Check.Equal(TranslationStatus.CoverageLine(state.Result.Projects[0].Locales[1]), rows[1].Tooltip);
 
-        var other = new TranslationsProjectState(Path.Combine(Repository, "apps", "admin", "runic.json")) { Loaded = true };
+        var other = new TranslationsProjectState(Path.Combine(Repository, "apps", "admin", "rax.json")) { Loaded = true };
         var projects = TranslationStatus.Rows(new[] { state, other }, Repository);
-        Check.Same(new[] { "fixtures/rmf2 — app", "apps/admin" }, projects.Select(row => row.ToString()));
+        Check.Same(new[] { "fixtures/ramf2 — app", "apps/admin" }, projects.Select(row => row.ToString()));
         Check.Same(new[] { "en", "de-CH" }, projects[0].Children.Select(row => row.Label));
         Check.Same(new[] { TranslationStatus.Unavailable }, projects[1].Children.Select(row => row.Label));
     }
@@ -187,7 +187,7 @@ public class TranslationsTests
         Check.Same(new[] { "acme.table", "acme.chart" }, catalogs.Select(choice => choice.Label));
         Check.Equal("Acme.Table 1.0.0", catalogs[0].Description);
         Check.Equal("Overridden in de-CH", catalogs[0].Detail);
-        Check.True(catalogs[1].Detail!.Contains("runic.json gets an \"overrides\" entry"), catalogs[1].Detail!);
+        Check.True(catalogs[1].Detail!.Contains("rax.json gets an \"overrides\" entry"), catalogs[1].Detail!);
 
         var messages = LibraryCatalogs.MessageChoices(catalogs[0].Value);
         Check.Same(new[] { "header.sort — Sort by {$column}", "rows — .input {$count :integer}" }, messages.Select(choice => choice.ToString()));
@@ -200,15 +200,15 @@ public class TranslationsTests
         Check.Equal(LibraryCatalogs.AnotherLocale, locales[2].Label);
         Check.Equal("", locales[2].Value);
 
-        string manifest = Path.Combine("/work", "shop", "translations", "runic.json");
+        string manifest = Path.Combine("/work", "shop", "translations", "rax.json");
         // The project directory as the platform spells it (Windows turns the leading "/" into "\").
         string project = Path.GetDirectoryName(manifest)!;
         Check.Same(new[] { "overrides", "add", "acme.table", "--locale", "fr", "--key", "header_sort", "--project", project },
             TranslationsTool.OverridesAddArguments(manifest, "acme.table", "fr", "header_sort"));
-        Check.Equal(Path.Combine(project, "overrides", "acme.table", "fr.rmf2"), LibraryCatalogs.OverrideSourcePath(manifest, "acme.table", "fr"));
+        Check.Equal(Path.Combine(project, "overrides", "acme.table", "fr.ramf2"), LibraryCatalogs.OverrideSourcePath(manifest, "acme.table", "fr"));
         Check.Equal(5, LibraryCatalogs.MessageLine("# header {\n#   sort = x\n# }\nrows = Rows\nheader {\n  sort = Trier\n}\n", "header.sort"));
         Check.Equal(0, LibraryCatalogs.MessageLine("rows = Rows\n", "missing"));
-        Check.Equal(10, LibraryCatalogs.MessageLine(File.ReadAllText(Path.Combine(Rmf2, "en.rmf2")), "plain"));
+        Check.Equal(10, LibraryCatalogs.MessageLine(File.ReadAllText(Path.Combine(Ramf2, "en.ramf2")), "plain"));
     }
 
     [Test]
@@ -235,9 +235,9 @@ public class TranslationsTests
     [Test]
     public void Overrides_add_stops_for_unsaved_edits_to_the_files_it_writes()
     {
-        string source = Path.Combine("/work", "overrides", "acme.table", "de-CH.rmf2");
-        string manifest = Path.Combine("/work", "runic.json");
-        var documents = new[] { new OpenDocument(source, true), new OpenDocument(manifest, false), new OpenDocument(Path.Combine("/work", "other.rmf2"), true) };
+        string source = Path.Combine("/work", "overrides", "acme.table", "de-CH.ramf2");
+        string manifest = Path.Combine("/work", "rax.json");
+        var documents = new[] { new OpenDocument(source, true), new OpenDocument(manifest, false), new OpenDocument(Path.Combine("/work", "other.ramf2"), true) };
         Check.Same(new[] { documents[0] }, LibraryCatalogs.Unsaved(documents, new[] { source, manifest }, ignoreCase: false));
         Check.Equal(0, LibraryCatalogs.Unsaved(documents, new[] { source.ToUpperInvariant(), manifest }, ignoreCase: false).Count);
         Check.Same(new[] { documents[0] }, LibraryCatalogs.Unsaved(documents, new[] { source.ToUpperInvariant(), manifest }, ignoreCase: true));
@@ -246,26 +246,26 @@ public class TranslationsTests
     [Test]
     public void Library_documents_open_as_read_only_copies_named_after_their_source()
     {
-        const string project = "file:///work/my%20shop/translations/runic.json";
+        const string project = "file:///work/my%20shop/translations/rax.json";
         Check.Equal(project, LibraryCatalogs.DocumentProject("project=" + Uri.EscapeDataString(project)));
         Check.Equal(project, LibraryCatalogs.DocumentProject(Uri.EscapeDataString("project=" + project)));
         Check.Equal(null, LibraryCatalogs.DocumentProject("other=1"));
 
-        string uri = "runic-library:/acme.table/translations/de%20CH.rmf2?project=" + Uri.EscapeDataString(project);
-        string root = Path.Combine(Path.GetTempPath(), "RunicDevKit", "library");
+        string uri = "rax-library:/acme.table/translations/de%20CH.ramf2?project=" + Uri.EscapeDataString(project);
+        string root = Path.Combine(Path.GetTempPath(), "RaxDevKit", "library");
         string path = LibraryCatalogs.DocumentPath(root, uri)!;
         Check.True(path.StartsWith(root, StringComparison.Ordinal), path);
-        Check.True(path.EndsWith(Path.Combine("acme.table", "translations", "de CH.rmf2"), StringComparison.Ordinal), path);
+        Check.True(path.EndsWith(Path.Combine("acme.table", "translations", "de CH.ramf2"), StringComparison.Ordinal), path);
         // Another application project gets another directory; the same project the same one.
         string other = LibraryCatalogs.DocumentPath(root, uri.Replace("my%2520shop", "admin"))!;
-        Check.True(other != path && other.EndsWith("de CH.rmf2", StringComparison.Ordinal), other);
+        Check.True(other != path && other.EndsWith("de CH.ramf2", StringComparison.Ordinal), other);
         Check.Equal(path, LibraryCatalogs.DocumentPath(root, uri));
         Check.True(LibraryCatalogs.IsLibraryUri(uri), "library URI");
-        Check.True(!LibraryCatalogs.IsLibraryUri("file:///work/de.rmf2"), "file URI");
-        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "runic-library:/acme.table/../../escape.rmf2?project=x"));
-        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "runic-library:/acme.table/notes.txt?project=x"));
-        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "runic-library:/only.rmf2"));
-        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "file:///work/de.rmf2"));
+        Check.True(!LibraryCatalogs.IsLibraryUri("file:///work/de.ramf2"), "file URI");
+        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "rax-library:/acme.table/../../escape.ramf2?project=x"));
+        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "rax-library:/acme.table/notes.txt?project=x"));
+        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "rax-library:/only.ramf2"));
+        Check.Equal(null, LibraryCatalogs.DocumentPath(root, "file:///work/de.ramf2"));
     }
 
     private static string Throws(Action action)

@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// How a <c>dotnet runic dev</c> that this extension started ended: its exit code, its last output lines, and how many
+/// How a <c>dotnet rax dev</c> that this extension started ended: its exit code, its last output lines, and how many
 /// Error List rows its output gave (VS Code: <c>DevExit</c> in <c>sdk.ts</c>).
 /// </summary>
 public sealed class DevExit
@@ -55,7 +55,7 @@ public static class DevExits
     {
         var kept = exit.Lines.Select(line => line.Trim()).Where(line => line.Length > 0 && !OwnExitLine.IsMatch(line)).ToList();
         var last = kept.Skip(Math.Max(0, kept.Count - MessageLines)).ToList();
-        string sentence = $"dotnet runic dev exited with code {exit.Code} before its session was ready{(last.Count > 0 ? ": " + string.Join(" | ", last) : "")}";
+        string sentence = $"dotnet rax dev exited with code {exit.Code} before its session was ready{(last.Count > 0 ? ": " + string.Join(" | ", last) : "")}";
         if (!sentence.EndsWith(".", StringComparison.Ordinal) && !sentence.EndsWith("!", StringComparison.Ordinal) && !sentence.EndsWith("?", StringComparison.Ordinal)) sentence += ".";
         string where = exit.Problems > 0 ? " See the Error List and the Runic SDK Output pane." : " Its full output is in the Runic SDK Output pane.";
         string fix = !exit.ToolsMissing ? ""
@@ -65,7 +65,7 @@ public static class DevExits
     }
 
     /// <summary>The message when <c>dev</c> stopped and DevKit has no exit of its own to report (one started elsewhere).</summary>
-    public const string StoppedElsewhere = "dotnet runic dev stopped before its session was ready; see the Runic SDK Output pane.";
+    public const string StoppedElsewhere = "dotnet rax dev stopped before its session was ready; see the Runic SDK Output pane.";
 
     /// <summary>Keeps the last <see cref="KeptLines"/> non-empty lines of a running <c>dev</c>; thread-safe.</summary>
     public sealed class LastLines

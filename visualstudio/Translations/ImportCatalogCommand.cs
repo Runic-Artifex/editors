@@ -8,17 +8,17 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
 /// Tools → Runic → Import .resx or i18next Catalog…: migration through the local tool's importer (the Translations
-/// Editor's too), as VS Code's <c>runic.translations.importCatalog</c>. A dry run first, whose per-message outcome goes to
+/// Editor's too), as VS Code's <c>rax.translations.importCatalog</c>. A dry run first, whose per-message outcome goes to
 /// the Runic Translations Output pane, then the import after confirmation, optionally overwriting existing text.
 /// </summary>
-internal sealed class ImportCatalogCommand : RunicCommandHandler
+internal sealed class ImportCatalogCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.ImportCatalog;
+    public override int Id => RaxCommandIds.ImportCatalog;
 
     private const string Import = "Import";
     private const string Overwrite = "Import and overwrite existing";
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         string? project = await TranslationsWorkspace.ChooseProjectAsync(cancellationToken);
         if (project == null) return;

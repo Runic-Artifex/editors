@@ -6,7 +6,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
 /// The running state of a command that runs once at a time (Debug the Window), which can be released without its run
-/// returning (runic-editors#23): a debugger call that never returns, or a solution reload, must not leave the command
+/// returning (editors#23): a debugger call that never returns, or a solution reload, must not leave the command
 /// disabled until Visual Studio restarts. Each run gets a ticket; <see cref="Reset"/> or <see cref="Release"/> ends it,
 /// and a ticket that was reset no longer ends a later run.
 /// </summary>
@@ -90,7 +90,7 @@ public sealed class SingleRun
 
 /// <summary>
 /// Calls <paramref name="expired"/> once on the thread pool when a call has not finished within a time, for a call
-/// that cannot be cancelled (a page attach that never completes, runic-editors#23 and #44). Dispose it when the
+/// that cannot be cancelled (a page attach that never completes, editors#23 and #44). Dispose it when the
 /// call returns.
 /// </summary>
 public sealed class Watchdog : IDisposable

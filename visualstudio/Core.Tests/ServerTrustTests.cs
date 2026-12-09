@@ -9,7 +9,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// <summary>DEV-SEC-86: Visual Studio starts the language server outside the open solution only after the user trusts the folder.</summary>
 public class ServerTrustTests
 {
-    private static readonly string Root = Path.Combine(Path.GetTempPath(), "runic-trust");
+    private static readonly string Root = Path.Combine(Path.GetTempPath(), "rax-trust");
     private static readonly string Solution = Path.Combine(Root, "repo", "src");
 
     private static ServerTrustDecision Decide(string manifest, string? solution = null, IEnumerable<string>? trusted = null, ICollection<string>? declined = null)

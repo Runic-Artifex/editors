@@ -101,7 +101,7 @@ public class BreakAllProcessesTests
     }
 }
 
-/// <summary>runic-editors#43: Break All during Debug the Window stops only the .NET Window.</summary>
+/// <summary>editors#43: Break All during Debug the Window stops only the .NET Window.</summary>
 public class BreakAllCommandTests
 {
     [Test]

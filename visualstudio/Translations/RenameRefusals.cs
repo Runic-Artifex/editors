@@ -9,7 +9,7 @@ using StreamJsonRpc;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Shows why the language server refused F2 (runic-editors#32). The server answers a rename it cannot carry out with a
+/// Shows why the language server refused F2 (editors#32). The server answers a rename it cannot carry out with a
 /// JSON-RPC error and its reason (RequestFailed in protocol 2); Visual Studio's language client passes the error to
 /// this middle layer and then closes the rename box without a message. The layer reports the refusal that
 /// <see cref="RenameRefusal"/> decides on through <see cref="RefusalReport"/> (an InfoBar, the status bar and the Runic
@@ -29,7 +29,7 @@ internal sealed class RenameRefusals : ILanguageClientMiddleLayer2<JToken>
         try { return await sendRequest(methodParam); }
         catch (Exception error) when (Describe(methodName, error) is { } message)
         {
-            _ = RunicSdkState.Background.RunAsync(() => report.ReportAsync(message));
+            _ = RaxSdkState.Background.RunAsync(() => report.ReportAsync(message));
             throw;
         }
     }
