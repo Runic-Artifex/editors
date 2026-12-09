@@ -71,14 +71,14 @@ public static class ServerStartFailure
     /// <summary>The InfoBar text: what failed, and the next step.</summary>
     public static string Message(ServerStartAttempt attempt)
     {
-        const string prefix = "Runic Translations could not start its language server. ";
+        const string prefix = "Runic Artifex Translations could not start its language server. ";
         string where = string.IsNullOrEmpty(attempt.Directory) ? "the solution directory" : attempt.Directory!;
         return prefix + Classify(attempt) switch
         {
             ServerStartProblem.ToolMissing => "No .config/dotnet-tools.json declares the rax-translations tool. Install RunicArtifex.Translations.Tool as a local tool, then restart the language server.",
             ServerStartProblem.RestoreNeeded => $"The local rax-translations tool is not restored. Run dotnet tool restore in {where}, then restart the language server.",
             ServerStartProblem.RuntimeMissing => "The rax-translations tool needs a .NET runtime that is not installed; the Output pane names it. Install it, then restart the language server.",
-            ServerStartProblem.WrongToolVersion => "The restored rax-translations tool has no language server (lsp). Use the version of the project's Runic Translations packages in .config/dotnet-tools.json, run dotnet tool restore, then restart the language server.",
+            ServerStartProblem.WrongToolVersion => "The restored rax-translations tool has no language server (lsp). Use the version of the project's Runic Artifex Translations packages in .config/dotnet-tools.json, run dotnet tool restore, then restart the language server.",
             ServerStartProblem.DotnetMissing => $"The dotnet executable '{attempt.Dotnet}' was not found. Install .NET, or set .NET executable in Tools > Options > {RaxSettings.OptionsCategory}.",
             ServerStartProblem.AssemblyMissing => Summary(attempt.Error) + " Fix the setting, then restart the language server.",
             ServerStartProblem.NotTrusted => Summary(attempt.Error),
@@ -90,7 +90,7 @@ public static class ServerStartFailure
     public static string Summary(string? error)
     {
         string line = (error ?? "").Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim() ?? "";
-        return line.Length == 0 ? "See the Runic Translations Output pane." : line;
+        return line.Length == 0 ? "See the Runic Artifex Translations Output pane." : line;
     }
 }
 
@@ -106,8 +106,8 @@ public sealed class OneTimeNotice
 /// <summary>The two Output window panes (VS Code's two output channels).</summary>
 public static class RaxOutputPanes
 {
-    public const string SdkName = "Runic SDK";
+    public const string SdkName = "Runic Artifex SDK";
     public const string SdkGuid = "6b0f7d24-91a3-4e8c-b5d2-3f7a9c1e4d58";
-    public const string TranslationsName = "Runic Translations";
+    public const string TranslationsName = "Runic Artifex Translations";
     public const string TranslationsGuid = "e2a84c19-5d7b-4f36-8a01-c9b3e6d2f475";
 }

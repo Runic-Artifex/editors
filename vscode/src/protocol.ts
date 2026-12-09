@@ -143,6 +143,6 @@ export class ServerCommands implements DisposableLike {
 /** The source URI a `rax.*` command's arguments start with. */
 export function commandSource(args: readonly unknown[]): string {
   const source = args[0];
-  if (typeof source !== "string" || source.length === 0) throw new Error("The Runic command names no source document.");
+  if (typeof source !== "string" || source.length === 0) throw new Error("The Runic Artifex command names no source document.");
   return source;
 }

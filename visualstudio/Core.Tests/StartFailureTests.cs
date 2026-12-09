@@ -25,17 +25,17 @@ public class StartFailureTests
     [Test]
     public void The_message_says_what_to_do()
     {
-        const string prefix = "Runic Translations could not start its language server. ";
+        const string prefix = "Runic Artifex Translations could not start its language server. ";
         string restore = ServerStartFailure.Message(Stderr("Run \"dotnet tool restore\" to make the \"rax-translations\" command available."));
         Check.Equal(prefix + "The local rax-translations tool is not restored. Run dotnet tool restore in C:\\src\\app, then restart the language server.", restore);
         Check.True(ServerStartFailure.Message(new ServerStartAttempt { Known = ServerStartProblem.ToolMissing }).Contains("Install RunicArtifex.Translations.Tool as a local tool"), "tool missing");
         Check.True(ServerStartFailure.Message(new ServerStartAttempt { ExecutableMissing = true, Dotnet = "/opt/none/dotnet" })
-            .Contains("The dotnet executable '/opt/none/dotnet' was not found. Install .NET, or set .NET executable in Tools > Options > Runic DevKit."), "dotnet missing");
+            .Contains("The dotnet executable '/opt/none/dotnet' was not found. Install .NET, or set .NET executable in Tools > Options > Runic Artifex DevKit."), "dotnet missing");
         Check.True(ServerStartFailure.Message(Stderr("unknown command 'lsp'.")).Contains("has no language server (lsp)"), "wrong version");
         Check.Equal(prefix + "RAX_TRANSLATIONS_SERVER must identify an existing absolute tool DLL; x.dll is not one. Fix the setting, then restart the language server.",
             ServerStartFailure.Message(new ServerStartAttempt { Known = ServerStartProblem.AssemblyMissing, Error = "RAX_TRANSLATIONS_SERVER must identify an existing absolute tool DLL; x.dll is not one." }));
         Check.Equal(prefix + "Unhandled exception.", ServerStartFailure.Message(new ServerStartAttempt { Error = "\r\nUnhandled exception.\r\n   at Main()" }));
-        Check.Equal(prefix + "See the Runic Translations Output pane.", ServerStartFailure.Message(new ServerStartAttempt()));
+        Check.Equal(prefix + "See the Runic Artifex Translations Output pane.", ServerStartFailure.Message(new ServerStartAttempt()));
     }
 
     [Test]
@@ -56,8 +56,8 @@ public class StartFailureTests
     [Test]
     public void The_two_output_panes_have_the_VS_Code_channel_roles()
     {
-        Check.Equal("Runic SDK", RaxOutputPanes.SdkName);
-        Check.Equal("Runic Translations", RaxOutputPanes.TranslationsName);
+        Check.Equal("Runic Artifex SDK", RaxOutputPanes.SdkName);
+        Check.Equal("Runic Artifex Translations", RaxOutputPanes.TranslationsName);
         string client = File.ReadAllText(Path.Combine(Paths.Extension, "LanguageClient.cs"));
         Check.True(!client.Contains("Trace.WriteLine"), "stderr no longer goes only to the diagnostic trace");
         Check.True(client.Contains("pane.OutputStringThreadSafe(args.Data"), "stderr goes to the Translations pane");

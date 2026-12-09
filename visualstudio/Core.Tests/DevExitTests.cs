@@ -30,14 +30,14 @@ public class DevExitTests
         Check.True(!offer.Contains("(Mock.csproj)"), "the service's own exit line is not repeated: " + offer);
         Check.True(offer.Contains("Restore them now (dotnet tool restore)?"), offer);
         // The VM's message pointed at an Error List that stayed empty.
-        Check.True(!offer.Contains("Error List") && offer.Contains("Runic SDK Output pane"), offer);
+        Check.True(!offer.Contains("Error List") && offer.Contains("Runic Artifex SDK Output pane"), offer);
         Check.True(DevExits.Message(exit, offerRestore: false).Contains("run dotnet tool restore in the project's folder"), "without the offer it says what to run");
 
         var build = new DevExit(1, new[] { "Program.cs(3,1): error CS1002: ; expected", "Build FAILED." }, problems: 1);
         string failed = DevExits.Message(build, offerRestore: true);
         Check.True(!build.ToolsMissing && !failed.Contains("Restore"), failed);
         Check.True(failed.Contains("See the Error List"), "rows from dev's output: the Error List has them: " + failed);
-        Check.Equal("dotnet rax dev exited with code 3 before its session was ready. Its full output is in the Runic SDK Output pane.", DevExits.Message(new DevExit(3, Array.Empty<string>(), 0), true));
+        Check.Equal("dotnet rax dev exited with code 3 before its session was ready. Its full output is in the Runic Artifex SDK Output pane.", DevExits.Message(new DevExit(3, Array.Empty<string>(), 0), true));
         Check.Same(new[] { "tool", "restore" }, DevExits.ToolRestoreArguments);
     }
 

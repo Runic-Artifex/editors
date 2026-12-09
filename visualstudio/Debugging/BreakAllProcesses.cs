@@ -65,7 +65,7 @@ internal sealed class BreakAllProcesses : IVsDebuggerEvents
         try
         {
             if (!ReadPending()) return; // the common case touches no DTE
-            if (Get().guard.Recover()) SdkOutput.WriteLine("Debugging: " + BreakAllProcessesGuard.RestoredMessage + " (Visual Studio ended while a Runic debugging session had it off.)");
+            if (Get().guard.Recover()) SdkOutput.WriteLine("Debugging: " + BreakAllProcessesGuard.RestoredMessage + " (Visual Studio ended while a Runic Artifex debugging session had it off.)");
         }
         catch (Exception error) when (error is COMException or InvalidOperationException or ArgumentException)
         {

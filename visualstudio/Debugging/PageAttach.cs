@@ -39,8 +39,8 @@ internal static class PageAttach
 
     /// <summary>The Output pane's advice when Visual Studio's JavaScript debugger does not attach.</summary>
     public static string HungAttachMessage(string what) =>
-        $"Visual Studio's JavaScript debugger did not answer within {AttachTimeout.TotalSeconds:0} seconds while {what}; Runic DevKit stopped waiting and ends the JavaScript debug adapter that Visual Studio started for it, and Debug the Window can run again. "
-        + "If it happens again, close Visual Studio, end any node.exe running vsDebugServer.js that is left over, delete the solution's .vs folder and reopen the solution (see Troubleshooting in the Runic DevKit README).";
+        $"Visual Studio's JavaScript debugger did not answer within {AttachTimeout.TotalSeconds:0} seconds while {what}; DevKit stopped waiting and ends the JavaScript debug adapter that Visual Studio started for it, and Debug the Window can run again. "
+        + "If it happens again, close Visual Studio, end any node.exe running vsDebugServer.js that is left over, delete the solution's .vs folder and reopen the solution (see Troubleshooting in the DevKit README).";
 
     private const int CallRejected = unchecked((int)0x80010001);
 
@@ -137,7 +137,7 @@ internal static class PageAttach
             if (!answered && await AnswersAsync(url, cancellationToken))
             {
                 answered = true;
-                await status($"Runic: attaching the JavaScript debugger to {url}…");
+                await status($"Runic Artifex: attaching the JavaScript debugger to {url}…");
             }
             // Attach2 while the debugger is still starting the launched process can hang (VS 18.12): wait until it
             // runs that process, in run mode, for a moment.
@@ -307,7 +307,7 @@ internal static class PageAttach
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
                 if (DebuggedCount(dte) > before) return;
                 if (watchdog.Expired || VsClosing.IsClosing)
-                    throw new HungAttachEndedException($"Visual Studio's JavaScript debugger did not attach to {name}; Runic DevKit ended its adapter. The .NET debugger stays attached; use Attach to the Page to try again.", new TimeoutException());
+                    throw new HungAttachEndedException($"Visual Studio's JavaScript debugger did not attach to {name}; DevKit ended its adapter. The .NET debugger stays attached; use Attach to the Page to try again.", new TimeoutException());
             }
         }
     }
@@ -339,12 +339,12 @@ internal static class PageAttach
             try
             {
                 var result = await RetryAsync(call, cancellationToken);
-                if (watchdog.Expired) SdkOutput.WriteLine($"Visual Studio's JavaScript debugger returned from {what} after Runic DevKit stopped waiting.");
+                if (watchdog.Expired) SdkOutput.WriteLine($"Visual Studio's JavaScript debugger returned from {what} after DevKit stopped waiting.");
                 return result;
             }
             catch (Exception error) when ((watchdog.Expired || VsClosing.IsClosing) && error is COMException or ArgumentException or InvalidOperationException)
             {
-                throw new HungAttachEndedException($"Visual Studio's JavaScript debugger failed {what} after Runic DevKit ended its adapter ({error.Message}). The .NET debugger stays attached; use Attach to the Page to try again.", error);
+                throw new HungAttachEndedException($"Visual Studio's JavaScript debugger failed {what} after DevKit ended its adapter ({error.Message}). The .NET debugger stays attached; use Attach to the Page to try again.", error);
             }
         }
     }

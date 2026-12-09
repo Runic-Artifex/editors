@@ -28,7 +28,7 @@ public sealed class RaxSectionInfo
 
 public static class ToolWindowSections
 {
-    public const string Caption = "Runic";
+    public const string Caption = "Runic Artifex";
 
     public static IReadOnlyList<RaxSectionInfo> All { get; } = new[]
     {
@@ -42,5 +42,5 @@ public static class ToolWindowSections
     public static bool IsVisible(RaxSectionInfo section, bool scanned, int sdkProjects)
         => !section.SdkOnly || RaxActivation.ShowsSdkFeatures(scanned, sdkProjects);
 
-    public static string Placeholder(RaxSectionInfo section) => $"{section.Title} is not available yet in this build of Runic DevKit.";
+    public static string Placeholder(RaxSectionInfo section) => $"{section.Title} is not available yet in this build of DevKit.";
 }

@@ -21,7 +21,7 @@ internal sealed class OverrideLibraryMessageCommand : RaxCommandHandler
 {
     public override int Id => RaxCommandIds.OverrideLibraryMessage;
 
-    public const string ServerNotRunning = "The Runic language server is not running. Open an MF2 document of the project to start it, then run Override Library Message… again.";
+    public const string ServerNotRunning = "The Runic Artifex language server is not running. Open an MF2 document of the project to start it, then run Override Library Message… again.";
 
     public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {

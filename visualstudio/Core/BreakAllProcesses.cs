@@ -40,7 +40,7 @@ public sealed class BreakAllProcessesGuard
     public const string SuspendedMessage =
         "Turned off Tools > Options > Debugging > General > \"Break all processes when one process breaks\" while this debugging session runs: "
         + "with it on, a breakpoint in the page also stops the .NET Window, WebView2 then stops answering the JavaScript debugger, and Visual Studio hangs. "
-        + "Runic DevKit turns it on again when debugging stops.";
+        + "DevKit turns it on again when debugging stops.";
 
     /// <summary>The Output pane's line when <see cref="Restore"/> or <see cref="Recover"/> turned the option on again.</summary>
     public const string RestoredMessage = "Turned \"Break all processes when one process breaks\" on again.";

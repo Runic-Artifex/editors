@@ -49,7 +49,7 @@ public class SettingsTests
         var relative = RaxSettings.ServerAssembly(Path.Combine("..", "server", "RunicArtifex.Translations.Tool.dll"), "/env/server.dll", solution)!;
         Check.Equal(Path.GetFullPath(absolute), relative.Path, "relative to the solution directory");
         Check.Equal(RaxSettings.ServerAssemblyOption, relative.Source);
-        Check.Equal("Tools > Options > Runic DevKit > General > Language server assembly", relative.Source);
+        Check.Equal("Tools > Options > Runic Artifex DevKit > General > Language server assembly", relative.Source);
 
         Check.Equal(absolute, RaxSettings.ServerAssembly(absolute, null, null)!.Path);
 
@@ -93,7 +93,7 @@ public class SettingsTests
             Check.True(page.Contains(property), property);
         string package = File.ReadAllText(Path.Combine(Paths.Extension, "RaxPackage.cs"));
         Check.True(package.Contains("[ProvideOptionPage(typeof(RaxOptionsPage), RaxSettings.OptionsCategory, RaxSettings.OptionsPage"), "the package registers the page");
-        Check.Equal("Runic DevKit", RaxPackage_Title(package));
+        Check.Equal("Runic Artifex DevKit", RaxPackage_Title(package));
     }
 
     private static string RaxPackage_Title(string package)

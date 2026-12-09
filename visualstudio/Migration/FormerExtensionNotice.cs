@@ -20,7 +20,7 @@ internal static class FormerExtensionNotice
 {
     internal const string FormerId = "Runic.Artifex.Translations.Rmf2";  // rax-rename: keep
     internal const string FormerName = "Runic MF2 Translations";
-    internal const string Text = "Runic DevKit replaces " + FormerName + ", which is still installed. Both start a Runic language server for the same files. "
+    internal const string Text = "DevKit replaces " + FormerName + ", which is still installed. Both start a Runic Artifex language server for the same files. "
         + "Uninstall it: Extensions > Manage Extensions > Installed, select " + FormerName + ", choose Uninstall, then restart Visual Studio.";
     private const string ManageExtensions = "Open Manage Extensions";
 
@@ -42,7 +42,7 @@ internal static class FormerExtensionNotice
         catch (Exception error) when (error is not OperationCanceledException)
         {
             // The notice is advice; never fail the package over it.
-            ActivityLog.TryLogWarning("Runic DevKit", "Could not check for " + FormerName + ": " + error.Message);
+            ActivityLog.TryLogWarning("Runic Artifex DevKit", "Could not check for " + FormerName + ": " + error.Message);
         }
     }
 
@@ -76,7 +76,7 @@ internal static class FormerExtensionNotice
                 foreach (string command in ManageExtensionsCommand.Candidates)
                 {
                     try { dte.ExecuteCommand(command); return; }
-                    catch (Exception error) { ActivityLog.TryLogWarning("Runic DevKit", $"Could not open Manage Extensions with {command}: {error.Message}"); }
+                    catch (Exception error) { ActivityLog.TryLogWarning("Runic Artifex DevKit", $"Could not open Manage Extensions with {command}: {error.Message}"); }
                 }
             VsClosing.ShowMessage(ServiceProvider.GlobalProvider, ManageExtensionsCommand.Fallback, OLEMSGICON.OLEMSGICON_INFO);
         }

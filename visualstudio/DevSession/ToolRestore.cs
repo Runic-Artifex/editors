@@ -45,7 +45,7 @@ internal static class ToolRestore
     {
         string name = Path.GetFileName(project);
         string directory = Path.GetDirectoryName(project) ?? Environment.CurrentDirectory;
-        await SetStatusAsync($"Runic: restoring the local tools of {name}…");
+        await SetStatusAsync($"Runic Artifex: restoring the local tools of {name}…");
         string message;
         bool passed = false;
         try
@@ -58,7 +58,7 @@ internal static class ToolRestore
             passed = result.ExitCode == 0;
             message = passed
                 ? $"The local tools of {name} are restored. Press F5 (or Debug the Window) again."
-                : $"dotnet tool restore failed (exit code {result.ExitCode}): {result.Detail}. See the Runic SDK Output pane.";
+                : $"dotnet tool restore failed (exit code {result.ExitCode}): {result.Detail}. See the Runic Artifex SDK Output pane.";
         }
         catch (Exception error) when (error is InvalidOperationException or TimeoutException)
         {

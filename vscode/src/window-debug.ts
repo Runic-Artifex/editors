@@ -67,7 +67,7 @@ export function windowLaunchConfiguration(project: string, properties: RunProper
   return {
     console: "internalConsole",
     ...passed,
-    type: "coreclr", request: "launch", name: typeof configuration.name === "string" ? configuration.name : "Runic: Window", program, args, cwd,
+    type: "coreclr", request: "launch", name: typeof configuration.name === "string" ? configuration.name : "Runic Artifex: Window", program, args, cwd,
     env: windowEnvironment(session, profile, input.envFile, stringRecord(configuration.env)),
     launchSettingsProfile: null,
   };
@@ -158,7 +158,7 @@ export interface WindowProjectProfiles { project: string; relative: string; prof
  */
 export function windowDebugConfigurations(projects: readonly WindowProjectProfiles[]): Record<string, unknown>[] {
   return projects.flatMap(({ project, relative, profiles }) => {
-    const name = `Runic: ${basename(project).replace(/\.csproj$/i, "")}`;
+    const name = `Runic Artifex: ${basename(project).replace(/\.csproj$/i, "")}`;
     if (profiles.length <= 1) return [{ type: "rax", request: "launch", name, project: relative }];
     return profiles.map(profile => ({ type: "rax", request: "launch", name: `${name} (${profile.name})`, project: relative, launchProfile: profile.name }));
   });

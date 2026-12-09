@@ -28,13 +28,13 @@ export interface OutdatedResolveHost {
 
 /** The warning for a code action that stayed outdated. */
 export function outdatedActionMessage(title: string): string {
-  return `Runic: "${title}" was not applied because the files changed while the language server prepared it. Run it again.`;
+  return `Runic Artifex: "${title}" was not applied because the files changed while the language server prepared it. Run it again.`;
 }
 
 /** The warning for a code action the server refused, with the server's reason. */
 export function refusedActionMessage(title: string, error: unknown): string {
   const reason = (error instanceof Error ? error.message : typeof error === "object" && error !== null && "message" in error ? String(error.message) : String(error)).trim();
-  return `Runic: "${title}" was not applied${reason ? `: ${reason.replace(/^Error: /, "")}` : "."}`;
+  return `Runic Artifex: "${title}" was not applied${reason ? `: ${reason.replace(/^Error: /, "")}` : "."}`;
 }
 
 /** Whether an error is a JSON-RPC ContentModified answer (a ResponseError with that code). */
@@ -79,7 +79,7 @@ export async function untilListed<T>(list: () => PromiseLike<readonly T[] | unde
 
 /** The warning for a refactoring whose code action the server did not list within the retries. */
 export function unlistedActionMessage(refactoring: string): string {
-  return `Runic: ${refactoring} is not available here: the language server listed no such action at the cursor. Run it again once the server has read the file.`;
+  return `Runic Artifex: ${refactoring} is not available here: the language server listed no such action at the cursor. Run it again once the server has read the file.`;
 }
 
 /**

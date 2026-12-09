@@ -41,7 +41,7 @@ internal sealed class AttachToPageCommand : RaxCommandHandler
             string reasons = string.Join(" ", (snapshot.IsActive ? snapshot.Session?.UnavailableDebugEndpoints : null)?.Select(item => $"{item.Engine} {item.Url}: {item.Reason}.") ?? Enumerable.Empty<string>());
             // In front: the Window that dev started is usually in front of Visual Studio here (the 0.24 VM run).
             MessageBoxes.Show(package,
-                $"No page of {Path.GetFileName(project)} has a DevTools Protocol endpoint. Start it with Debug the Window, or run dotnet rax dev with its Window (Runic DevKit passes --debug-endpoint to the 0.22 tool for CS-WebUI; for WebView2 set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222).{(reasons.Length > 0 ? " Unavailable: " + reasons : "")}",
+                $"No page of {Path.GetFileName(project)} has a DevTools Protocol endpoint. Start it with Debug the Window, or run dotnet rax dev with its Window (DevKit passes --debug-endpoint to the 0.22 tool for CS-WebUI; for WebView2 set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222).{(reasons.Length > 0 ? " Unavailable: " + reasons : "")}",
                 OLEMSGICON.OLEMSGICON_INFO);
             return;
         }
@@ -57,7 +57,7 @@ internal sealed class AttachToPageCommand : RaxCommandHandler
         try
         {
             await BreakAllProcesses.SuspendForAsync(endpoint.Engine, "Attach to the Page");
-            await PageAttach.SetStatusAsync($"Runic: attaching the JavaScript debugger to {endpoint.Url}…");
+            await PageAttach.SetStatusAsync($"Runic Artifex: attaching the JavaScript debugger to {endpoint.Url}…");
             var pages = await PageAttach.TryAttachAsync(endpoint.Url, endpoint.WindowProcessId, cancellationToken, listing => SdkOutput.WriteLine("Attach to the Page: " + listing));
             if (pages.Count == 0) throw new System.InvalidOperationException($"The DevTools endpoint {endpoint.Url} shows no page yet; try again once the Window shows its page.");
             SdkOutput.WriteLine($"Attached the JavaScript debugger to {string.Join(", ", pages)} ({endpoint.Url}).");

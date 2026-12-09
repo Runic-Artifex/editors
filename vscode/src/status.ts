@@ -76,18 +76,18 @@ export function statusHtml(result: StatusResult): string {
  * in the tooltip.
  */
 export function statusPresentation(state: ServerState, info?: DocumentInfo, failure?: string, coverage?: StatusLocale): StatusPresentation {
-  const lines = [`Runic language server: ${state}`];
+  const lines = [`Runic Artifex language server: ${state}`];
   if (state === "failed" && failure) lines.push(failure);
   if (info?.catalog) lines.push(`Catalog: ${info.catalog}${info.library ? ` (library ${info.library}, overridden by the application)` : ""}`);
   if (info?.locale) lines.push(`Locale: ${info.locale}${info.baseLocale && info.baseLocale.toLowerCase() === info.locale.toLowerCase() ? " (base)" : ""}`);
   else if (info?.baseLocale) lines.push(`Base locale: ${info.baseLocale}`);
   if (coverage) lines.push(coverageLine(coverage));
-  lines.push(state === "failed" ? "Select to show the output." : "Select to show the Runic Translations output.");
+  lines.push(state === "failed" ? "Select to show the output." : "Select to show the Runic Artifex Translations output.");
   const label = state === "running"
-    ? `$(globe) Runic${info?.catalog ? `: ${info.catalog}` : ""}${info?.locale ? ` · ${info.locale}` : ""}${coverage ? ` ${percent(coverage.coverage)}` : ""}`
-    : state === "starting" ? "$(sync~spin) Runic: starting"
-    : state === "failed" ? "$(error) Runic: not running"
-    : "$(circle-slash) Runic: stopped";
+    ? `$(globe) Runic Artifex${info?.catalog ? `: ${info.catalog}` : ""}${info?.locale ? ` · ${info.locale}` : ""}${coverage ? ` ${percent(coverage.coverage)}` : ""}`
+    : state === "starting" ? "$(sync~spin) Runic Artifex: starting"
+    : state === "failed" ? "$(error) Runic Artifex: not running"
+    : "$(circle-slash) Runic Artifex: stopped";
   return { text: label, tooltip: lines.join("\n"), error: state === "failed" };
 }
 

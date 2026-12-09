@@ -132,7 +132,7 @@ export function translationsCommand(manifestText: string): string | undefined {
 export function toolLaunch(root: string, dotnet: string, assembly: string, toolArguments: readonly string[]): ServerLaunch {
   if (assembly) {
     const path = resolve(root, assembly);
-    if (!existsSync(path)) throw new Error(`Runic server assembly does not exist: ${path}`);
+    if (!existsSync(path)) throw new Error(`Runic Artifex server assembly does not exist: ${path}`);
     return { command: dotnet, args: [path, ...toolArguments], cwd: root };
   }
   for (const { path, text } of toolManifestsAbove(root)) {

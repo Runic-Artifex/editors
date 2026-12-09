@@ -76,14 +76,14 @@ public static class ServerTrust
     /// as the single-project template has no <c>.sln</c>), or null for a folder or a lone document.
     /// </summary>
     public static string Question(string manifestFolder, string? solutionFolder, string? openProject = null) =>
-        $"Start the Runic Translations language server in {manifestFolder}?{Environment.NewLine}{Environment.NewLine}"
+        $"Start the Runic Artifex Translations language server in {manifestFolder}?{Environment.NewLine}{Environment.NewLine}"
         + (solutionFolder != null ? $"The folder is outside the open solution's folder ({solutionFolder}). "
-            : openProject != null ? $"Visual Studio opened the project {Path.GetFileName(openProject)} without a solution file, so Runic DevKit has no solution folder to trust. "
-            : "Visual Studio has a folder or a document open without a solution file, so Runic DevKit has no solution folder to trust. ")
-        + "Runic DevKit starts the server with dotnet tool run rax-translations, and dotnet uses that folder's tool manifest, global.json and NuGet configuration, which can run code from the folder. "
-        + "Start it only if you trust the folder. Runic DevKit remembers a Yes for this folder; after a No, Tools > Runic > Restart Language Server asks again.";
+            : openProject != null ? $"Visual Studio opened the project {Path.GetFileName(openProject)} without a solution file, so DevKit has no solution folder to trust. "
+            : "Visual Studio has a folder or a document open without a solution file, so DevKit has no solution folder to trust. ")
+        + "DevKit starts the server with dotnet tool run rax-translations, and dotnet uses that folder's tool manifest, global.json and NuGet configuration, which can run code from the folder. "
+        + "Start it only if you trust the folder. DevKit remembers a Yes for this folder; after a No, Tools > Runic Artifex > Restart Language Server asks again.";
 
     /// <summary>The start failure's text after a No.</summary>
     public static string DeclinedMessage(string manifestFolder) =>
-        $"The language server was not started in {manifestFolder}, because you did not trust that folder. Use Tools > Runic > Restart Language Server to be asked again.";
+        $"The language server was not started in {manifestFolder}, because you did not trust that folder. Use Tools > Runic Artifex > Restart Language Server to be asked again.";
 }

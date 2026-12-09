@@ -38,7 +38,7 @@ internal sealed class PreviewWindow : Window
     internal PreviewWindow(RaxLanguageClient client, string uri, JObject info)
     {
         this.client = client; this.uri = uri; this.info = info;
-        Title = "Runic · " + info.Value<string>("key"); Width = 600; Height = 480;
+        Title = "Runic Artifex · " + info.Value<string>("key"); Width = 600; Height = 480;
         var panel = new StackPanel { Margin = new Thickness(16) };
         panel.Children.Add(new TextBlock { Text = "Locale" });
         foreach (var locale in (JArray)info["locales"]!) locales.Items.Add(locale.ToString());

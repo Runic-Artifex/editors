@@ -47,7 +47,7 @@ internal sealed class LibraryDocuments : ILanguageClientMiddleLayer2<JToken>
             try { location.Item[location.Key] = await MaterializeAsync(location.Uri!); }
             catch (Exception error) when (error is not OperationCanceledException and not OutOfMemoryException)
             {
-                System.Diagnostics.Trace.WriteLine($"Runic: library document {location.Uri}: {error.Message}");
+                System.Diagnostics.Trace.WriteLine($"Runic Artifex: library document {location.Uri}: {error.Message}");
             }
         }
         return result;

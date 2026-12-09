@@ -78,7 +78,7 @@ test("the working directory: cwd, else the profile's, else RunWorkingDirectory, 
   expect(cwd({ RunWorkingDirectory: "/srv/run" }, profile({ workingDirectory: "data" }), { cwd: "${workspaceFolder}/other" })).toBe("${workspaceFolder}/other");
 });
 
-test("the environment: default, profile, envFile, env, then the session's Runic variables", () => {
+test("the environment: default, profile, envFile, env, then the session's Runic Artifex variables", () => {
   const session = ideSession({ DOTNET_ENVIRONMENT: "Development", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/assets", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9333" });
   expect(windowEnvironment(session, profile({ environmentVariables: { DOTNET_ENVIRONMENT: "Staging", FROM: "profile", PROFILE_ONLY: "1" } }), { FROM: "envFile", FILE_ONLY: "1" },
     { FROM: "env", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/mine", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--lang=de" })).toEqual({
@@ -143,7 +143,7 @@ test("launchSettings.json: Project profiles in file order, comments and trailing
     { name: "Empty", commandLineArgs: undefined, environmentVariables: {}, workingDirectory: undefined, rax: undefined }]);
   // A value Visual Studio refuses (editors#79's fixture had "ACME_PORT": 5000) refuses the file, in any profile; null is unset.
   const refused = (profile: string) => () => parseLaunchProfiles(`{ "profiles": { "Mock data": ${profile} } }`);
-  expect(refused('{ "commandName": "Project", "environmentVariables": { "ACME_PORT": 5000 } }')).toThrow('the launch profile Mock data sets the variable ACME_PORT to 5000, a number, and Visual Studio reads only strings there (its F5 refuses the file: "Expected string"), so Runic DevKit does not use the file either. Write it as a string: "ACME_PORT": "5000".');
+  expect(refused('{ "commandName": "Project", "environmentVariables": { "ACME_PORT": 5000 } }')).toThrow('the launch profile Mock data sets the variable ACME_PORT to 5000, a number, and Visual Studio reads only strings there (its F5 refuses the file: "Expected string"), so DevKit does not use the file either. Write it as a string: "ACME_PORT": "5000".');
   expect(refused('{ "commandName": "IISExpress", "environmentVariables": { "DEBUG": true } }')).toThrow("DEBUG to true, a Boolean");
   expect(refused('{ "commandName": "Project", "commandLineArgs": ["/mock"] }')).toThrow("has an array as commandLineArgs");
   expect(parseLaunchProfiles('{ "profiles": { "p": { "commandName": "Project", "commandLineArgs": null, "environmentVariables": { "A": null, "B": "b" } } } }')[0])
@@ -198,18 +198,18 @@ test("Run and Debug offers one entry per Window project and launch profile (E2)"
     { project: "/w/Acme.App/Acme.App.csproj", relative: "Acme.App/Acme.App.csproj", profiles: two },
     { project: "/w/Acme.Admin/Acme.Admin.csproj", relative: "Acme.Admin/Acme.Admin.csproj", profiles: two },
   ])).toEqual([
-    { type: "rax", request: "launch", name: "Runic: Acme.App (Acme.App)", project: "Acme.App/Acme.App.csproj", launchProfile: "Acme.App" },
-    { type: "rax", request: "launch", name: "Runic: Acme.App (Mock data)", project: "Acme.App/Acme.App.csproj", launchProfile: "Mock data" },
-    { type: "rax", request: "launch", name: "Runic: Acme.Admin (Acme.App)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Acme.App" },
-    { type: "rax", request: "launch", name: "Runic: Acme.Admin (Mock data)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Mock data" },
+    { type: "rax", request: "launch", name: "Runic Artifex: Acme.App (Acme.App)", project: "Acme.App/Acme.App.csproj", launchProfile: "Acme.App" },
+    { type: "rax", request: "launch", name: "Runic Artifex: Acme.App (Mock data)", project: "Acme.App/Acme.App.csproj", launchProfile: "Mock data" },
+    { type: "rax", request: "launch", name: "Runic Artifex: Acme.Admin (Acme.App)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Acme.App" },
+    { type: "rax", request: "launch", name: "Runic Artifex: Acme.Admin (Mock data)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Mock data" },
   ]);
   // One profile, or none: one entry, which takes the first profile by default.
   expect(windowDebugConfigurations([
     { project: "/w/App.csproj", relative: "App.csproj", profiles: [{ name: "App" }] },
     { project: "/w/Other/Other.csproj", relative: "Other/Other.csproj", profiles: [] },
   ])).toEqual([
-    { type: "rax", request: "launch", name: "Runic: App", project: "App.csproj" },
-    { type: "rax", request: "launch", name: "Runic: Other", project: "Other/Other.csproj" },
+    { type: "rax", request: "launch", name: "Runic Artifex: App", project: "App.csproj" },
+    { type: "rax", request: "launch", name: "Runic Artifex: Other", project: "Other/Other.csproj" },
   ]);
   expect(windowDebugConfigurations([])).toEqual([]);
 });

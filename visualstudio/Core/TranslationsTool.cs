@@ -142,11 +142,11 @@ public static class TranslationsTool
         => $"{DryRunSummary(stdout)} Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.";
 
     /// <summary>The question after a catalog import's dry run.</summary>
-    public static string ImportDryRunQuestion(string stdout) => $"{DryRunSummary(stdout)} Nothing was written yet; the Runic Translations output lists each message.";
+    public static string ImportDryRunQuestion(string stdout) => $"{DryRunSummary(stdout)} Nothing was written yet; the Runic Artifex Translations output lists each message.";
 
     /// <summary>The message after a catalog import.</summary>
     public static string ImportedMessage(CatalogFormat from, string stdout)
-        => $"Imported {(from == CatalogFormat.Resx ? ".resx" : "i18next")}: wrote {WrittenFiles(stdout)} file(s). See the Runic Translations output for each message.";
+        => $"Imported {(from == CatalogFormat.Resx ? ".resx" : "i18next")}: wrote {WrittenFiles(stdout)} file(s). See the Runic Artifex Translations output for each message.";
 
     /// <summary>
     /// The error of a failed run: <c>rax-translations xliff export failed (&lt;last line&gt;). See the Runic Translations output.</c>
@@ -155,7 +155,7 @@ public static class TranslationsTool
     {
         string text = (result.Stderr.Trim().Length > 0 ? result.Stderr : result.Stdout).Trim();
         string last = text.Length > 0 ? Lines(text).Last() : $"exit code {result.ExitCode}";
-        return $"rax-translations {string.Join(" ", toolArguments.Take(2))} failed ({last}). See the Runic Translations output.";
+        return $"rax-translations {string.Join(" ", toolArguments.Take(2))} failed ({last}). See the Runic Artifex Translations output.";
     }
 
     /// <summary>

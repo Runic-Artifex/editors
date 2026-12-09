@@ -44,8 +44,8 @@ public sealed class EndpointOwnerCheck
     /// <summary>Why DevKit refuses to attach, for an error message (DEV-SEC-83).</summary>
     public string Refusal(string url) => Verdict switch
     {
-        EndpointOwnerVerdict.Foreign => $"The DevTools endpoint {url} is held by process {string.Join(", ", Foreign.Select(id => id.ToString(CultureInfo.InvariantCulture)))}, which is not the Window's page or another process of yours started after the Window. Runic DevKit does not attach the debugger to it. Close the program that holds port {Port.ToString(CultureInfo.InvariantCulture)}, or start the Window again.",
-        EndpointOwnerVerdict.Unknown => $"Runic DevKit could not tell which process holds the DevTools endpoint {url} (Windows did not list its TCP listeners), so it does not attach the debugger to it.",
+        EndpointOwnerVerdict.Foreign => $"The DevTools endpoint {url} is held by process {string.Join(", ", Foreign.Select(id => id.ToString(CultureInfo.InvariantCulture)))}, which is not the Window's page or another process of yours started after the Window. DevKit does not attach the debugger to it. Close the program that holds port {Port.ToString(CultureInfo.InvariantCulture)}, or start the Window again.",
+        EndpointOwnerVerdict.Unknown => $"DevKit could not tell which process holds the DevTools endpoint {url} (Windows did not list its TCP listeners), so it does not attach the debugger to it.",
         _ => $"Nothing listens on the DevTools endpoint {url}.",
     };
 }

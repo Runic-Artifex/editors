@@ -44,7 +44,7 @@ internal sealed class SdkPaneOutput : IRaxOutput
         {
             IVsOutputWindowPane? created = null;
             try { created = await RaxOutput.SdkAsync(); }
-            catch (Exception error) { Trace.WriteLine("Runic: the Runic SDK Output pane is unavailable: " + error.Message); }
+            catch (Exception error) { Trace.WriteLine("Runic Artifex: the Runic Artifex SDK Output pane is unavailable: " + error.Message); }
             lock (gate)
             {
                 creating = false;
@@ -52,7 +52,7 @@ internal sealed class SdkPaneOutput : IRaxOutput
                 {
                     string text = pending.Dequeue();
                     if (created != null) created.OutputStringThreadSafe(text + Environment.NewLine);
-                    else Trace.WriteLine("Runic: " + text);
+                    else Trace.WriteLine("Runic Artifex: " + text);
                 }
                 pane = created;
             }

@@ -79,9 +79,9 @@ public class DevSessionRowsTests
     public void The_status_text_and_the_toolbar_follow_the_state()
     {
         var ready = Snapshot("dev-session-ready.json");
-        Check.Equal("Runic dev: not started", DevSessionRows.StatusText(new[] { DevSnapshot.None }));
-        Check.Equal("Runic dev: ready", DevSessionRows.StatusText(new[] { ready }));
-        Check.Equal("Runic dev: 1 of 2 running", DevSessionRows.StatusText(new[] { ready, DevSnapshot.None }));
+        Check.Equal("Runic Artifex dev: not started", DevSessionRows.StatusText(new[] { DevSnapshot.None }));
+        Check.Equal("Runic Artifex dev: ready", DevSessionRows.StatusText(new[] { ready }));
+        Check.Equal("Runic Artifex dev: 1 of 2 running", DevSessionRows.StatusText(new[] { ready, DevSnapshot.None }));
 
         var idle = new DevCommandState(new[] { (DevSnapshot.None, false) });
         Check.True(idle.CanStart && !idle.CanStop && !idle.CanOpenServer && !idle.CanOpenSessionFile, "nothing runs");

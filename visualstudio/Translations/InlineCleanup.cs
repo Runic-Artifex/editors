@@ -34,7 +34,7 @@ internal sealed class InlineCleanup : ILanguageClientMiddleLayer2<JToken>, IVsRu
     public Task HandleNotificationAsync(string methodName, JToken methodParam, Func<JToken, Task> sendNotification)
     {
         try { if (tracker.AwaitsApply && tracker.Changed(methodParam.ToString(Formatting.None), DateTimeOffset.UtcNow)) Log("Inline Resource applied; the emptied file is deleted once it and the edited files are saved."); }
-        catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic: inline cleanup: " + error.Message); }
+        catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic Artifex: inline cleanup: " + error.Message); }
         return sendNotification(methodParam);
     }
 
@@ -46,7 +46,7 @@ internal sealed class InlineCleanup : ILanguageClientMiddleLayer2<JToken>, IVsRu
             if (result is JObject action && tracker.Offered(action.ToString(Formatting.None), DateTimeOffset.UtcNow))
                 _ = RaxSdkState.Background.RunAsync(async () => { await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(); Subscribe(); });
         }
-        catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic: inline cleanup: " + error.Message); }
+        catch (Exception error) when (error is not OutOfMemoryException) { System.Diagnostics.Trace.WriteLine("Runic Artifex: inline cleanup: " + error.Message); }
         return result;
     }
 

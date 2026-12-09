@@ -148,12 +148,12 @@ internal sealed class DevLaunchGuard : IOleCommandTarget
         var service = DevSessionService.Instance;
         try
         {
-            await SetStatusAsync($"Runic: starting dotnet rax dev --no-window for {Path.GetFileName(project)}…");
+            await SetStatusAsync($"Runic Artifex: starting dotnet rax dev --no-window for {Path.GetFileName(project)}…");
             // The user already chose to restart: no second question.
             var started = await service.StartAsync(project, noWindow: true, _ => Task.FromResult(true), cancellationToken);
             // Ends at once when that dev exits early, with its exit code and last lines (a fresh clone: Restore tools).
             await service.WaitForReadyAsync(project, started, ReadyTimeout, cancellationToken);
-            await SetStatusAsync($"Runic: dotnet rax dev --no-window is ready; starting {Path.GetFileName(project)}.");
+            await SetStatusAsync($"Runic Artifex: dotnet rax dev --no-window is ready; starting {Path.GetFileName(project)}.");
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
             if (ServiceProvider.GlobalProvider.GetService(typeof(EnvDTE.DTE)) is not EnvDTE.DTE dte) throw new InvalidOperationException("Visual Studio automation (DTE) is unavailable; start the launch again.");
             dte.ExecuteCommand(debug ? "Debug.Start" : "Debug.StartWithoutDebugging");

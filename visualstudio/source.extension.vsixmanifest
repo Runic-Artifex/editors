@@ -3,7 +3,7 @@
   <Metadata>
     <Identity Id="RunicArtifex.DevKit.VisualStudio" Version="|%CurrentProject%;GetRaxVsixVersion|" Language="en-US" Publisher="Runic Artifex" />
     <DisplayName>Runic Artifex DevKit</DisplayName>
-    <Description xml:space="preserve">Runic DevKit for Visual Studio: the Runic SDK and Runic Translations extension. The dotnet rax dev session, Debug the Window, doctor and the ViewModels tree; MF2 and RAMF2 diagnostics, navigation and refactorings. Replaces Runic MF2 Translations; uninstall that one.</Description>
+    <Description xml:space="preserve">Runic Artifex DevKit for Visual Studio: the Runic Artifex SDK and Translations extension. The dotnet rax dev session, Debug the Window, doctor and the ViewModels tree; MF2 and RAMF2 diagnostics, navigation and refactorings. Replaces Runic MF2 Translations; uninstall that one.</Description>
     <MoreInfo>https://github.com/Runic-Artifex/editors/blob/main/visualstudio/README.md</MoreInfo>
     <License>LICENSE.txt</License>
     <ReleaseNotes>https://github.com/Runic-Artifex/editors/releases</ReleaseNotes>
