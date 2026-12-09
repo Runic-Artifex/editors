@@ -268,7 +268,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
             },
           },
         };
-        const rax = client = new RaxLanguageClient("runicartifex.translations", `Runic: ${folder.name}`, { command: launch.command, args: launch.args, options: { cwd: launch.cwd } }, options);
+        const rax = client = new RaxLanguageClient("rax.translations", `Runic: ${folder.name}`, { command: launch.command, args: launch.args, options: { cwd: launch.cwd } }, options);
         rax.onDidChangeState(event => {
           // A restart clears the map before stopping the old client; only the current client reports.
           if (clients.get(key) !== pending) return;
