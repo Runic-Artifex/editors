@@ -191,6 +191,12 @@ public static class WindowDebug
     public const string WebView2ArgumentsVariable = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS";
     /// <summary>RunicArtifex.Desktop's CS-WebUI switch since 0.22 (sdk#1082): <c>0</c> or a fixed port, in Development only.</summary>
     public const string WebUiPortVariable = "RAX_WEBUI_REMOTE_DEBUGGING_PORT";
+    /// <summary>
+    /// SDK 0.24's name of the same switch, which a 0.24 project's dev session and launch profile set and its Window reads,
+    /// through 1.0.x (D079.13, D093.5): the Window gets the port under the name it asked with.
+    /// </summary>
+    public const string FormerWebUiPortVariable = "RUNIC_WEBUI_REMOTE_DEBUGGING_PORT";  // rax-rename: keep
+    private static readonly string[] WebUiPortVariables = { WebUiPortVariable, FormerWebUiPortVariable };
     public const string EnvironmentVariable = "DOTNET_ENVIRONMENT";
 
     private static readonly Regex RemoteDebuggingPort = new(@"(?:^|\s)--remote-debugging-port=(\d+)(?=\s|$)", RegexOptions.CultureInvariant);
@@ -303,18 +309,27 @@ public static class WindowDebug
         foreach (var pair in session)
             if (!string.Equals(pair.Key, EnvironmentVariable, StringComparison.OrdinalIgnoreCase)) Set(pair.Key, pair.Value);
 
-        string? webUi = session.TryGetValue(WebUiPortVariable, out string? sessionPort) ? sessionPort
-            : profile?.LastOrDefault(pair => string.Equals(pair.Key, WebUiPortVariable, StringComparison.OrdinalIgnoreCase)).Value;
+        var (webUiVariable, webUi) = WebUiPortRequest(session, profile);
         if (webUi != null)
         {
             int port = int.TryParse(webUi.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int fixedPort) && fixedPort is > 0 and < 65536 ? fixedPort : freePort();
-            Set(WebUiPortVariable, port.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Set(webUiVariable, port.ToString(System.Globalization.CultureInfo.InvariantCulture));
             return new WindowDebugPlan(PageHost.CsWebUi, port, environment, added);
         }
         environment.TryGetValue(WebView2ArgumentsVariable, out string? existing);
         var (value, webView2Port) = MergeBrowserArguments(existing, freePort());
         Set(WebView2ArgumentsVariable, value);
         return new WindowDebugPlan(PageHost.WebView2, webView2Port, environment, added);
+    }
+
+    /// <summary>The CS-WebUI port the session asks for, else the launch profile, under either name, with the name it used.</summary>
+    private static (string Name, string? Value) WebUiPortRequest(IReadOnlyDictionary<string, string> session, IReadOnlyList<KeyValuePair<string, string>>? profile)
+    {
+        foreach (string name in WebUiPortVariables)
+            if (session.TryGetValue(name, out string? value)) return (name, value);
+        foreach (string name in WebUiPortVariables)
+            if (profile?.LastOrDefault(pair => string.Equals(pair.Key, name, StringComparison.OrdinalIgnoreCase)).Value is { } value) return (name, value);
+        return (WebUiPortVariable, null);
     }
 
     /// <summary>A Win32 environment block (<c>VsDebugTargetInfo4.bstrEnv</c>): <c>name=value\0</c> each, sorted, and a final <c>\0</c>.</summary>
