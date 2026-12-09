@@ -12,7 +12,7 @@ public enum LspTraceLevel
 }
 
 /// <summary>
-/// Tools → Options → Runic DevKit, the Visual Studio counterparts of VS Code's <c>rax.*</c> settings (PARITY §5).
+/// Tools → Options → Runic Artifex DevKit, the Visual Studio counterparts of VS Code's <c>rax.*</c> settings (PARITY §5).
 /// Empty text options fall back to the environment variables the extension read before it had options.
 /// </summary>
 public static class RaxSettings

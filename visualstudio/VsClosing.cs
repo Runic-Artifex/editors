@@ -11,7 +11,7 @@ namespace RunicArtifex.DevKit.VisualStudio;
 /// Whether Visual Studio has started to close (editors#44): the package's <c>QueryClose</c>, the shell's
 /// <c>VSSPROPID_Zombie</c>, or the package's disposal. Each ends a page attach that is still waiting
 /// (<see cref="Debugging.HungAttach"/>).
-/// From then on, DevKit's late failures go to the Runic SDK Output pane instead of a modal message box, which would keep
+/// From then on, DevKit's late failures go to the Runic Artifex SDK Output pane instead of a modal message box, which would keep
 /// a closing Visual Studio open.
 /// </summary>
 /// <remarks>A close that another package or a save prompt cancels after <c>QueryClose</c> leaves the flag set; the
@@ -52,7 +52,7 @@ internal sealed class VsClosing : IVsShellPropertyEvents
     /// <summary>
     /// <see cref="VsShellUtilities.ShowMessageBox(IServiceProvider, string, string, OLEMSGICON, OLEMSGBUTTON, OLEMSGDEFBUTTON)"/>
     /// with an OK button, in front of the app's Window (<see cref="MessageBoxes"/>), or, once Visual Studio is closing, a
-    /// line in the Runic SDK Output pane.
+    /// line in the Runic Artifex SDK Output pane.
     /// </summary>
     public static void ShowMessage(IServiceProvider provider, string message, OLEMSGICON icon)
     {

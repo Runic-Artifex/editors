@@ -11,7 +11,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Settings;
 
 /// <summary>
-/// Tools → Options → Runic DevKit → General: VS Code's <c>rax.dotnetPath</c>, <c>rax.translations.serverAssembly</c>
+/// Tools → Options → Runic Artifex DevKit → General: VS Code's <c>rax.dotnetPath</c>, <c>rax.translations.serverAssembly</c>
 /// and <c>rax.translations.trace.server</c>. The deprecated <c>runicTranslations.*</c> settings have no counterpart:
 /// Visual Studio never had them. Empty text options use <c>RAX_DOTNET</c> and <c>RAX_TRANSLATIONS_SERVER</c>.
 /// </summary>

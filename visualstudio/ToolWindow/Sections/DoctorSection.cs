@@ -6,7 +6,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow.Sections;
 
 /// <summary>
-/// VS Code's Doctor view: the result of <c>dotnet rax doctor</c> per Runic SDK project, failures first, each check with
+/// VS Code's Doctor view: the result of <c>dotnet rax doctor</c> per Runic Artifex SDK project, failures first, each check with
 /// its remediation. The same findings go to the Error List (<see cref="DoctorErrorList"/>).
 /// </summary>
 internal sealed class DoctorSection : RaxToolWindowSection

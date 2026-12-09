@@ -1,26 +1,26 @@
 # Releasing the editor extensions
 
-A rax-editors release is a GitHub release with the two VSIX files that CI built
+An editors release is a GitHub release with the two VSIX files that CI built
 from the released commit and a `SHA256SUMS` file:
 
 | Asset | Extension |
 | --- | --- |
-| `runic-devkit.vsix` | VS Code, **Runic DevKit**, `runic-artifex.runic-devkit` (Runic SDK and Translations; 0.20–0.21 `runic.vsix`, `runic-artifex.runic`; until 0.11 `runic-translations.vsix`, `runic-artifex.runic-translations`) |
-| `runic-devkit-vs.vsix` | Visual Studio 2026, **Runic DevKit**, `RunicArtifex.DevKit.VisualStudio` (until 0.21 `runic-translations-visualstudio.vsix`, `Runic.Artifex.Translations.Rmf2`) |
+| `runic-devkit.vsix` | VS Code, **Runic Artifex DevKit**, `runic-artifex.runic-devkit` (Runic Artifex SDK and Translations; 0.20–0.21 `runic.vsix`, `runic-artifex.runic`; until 0.11 `runic-translations.vsix`, `runic-artifex.runic-translations`) |
+| `runic-devkit-vs.vsix` | Visual Studio 2026, **DevKit**, `RunicArtifex.DevKit.VisualStudio` (until 0.21 `runic-translations-visualstudio.vsix`, `Runic.Artifex.Translations.Rmf2`) |
 | `SHA256SUMS` | `sha256sum` lines of both VSIX files |
 
 After the GitHub release, the same files are published to the VS Code
 Marketplace and, for final versions, the Visual Studio Marketplace through trusted
-publishing ([Stores](#stores)). Runic DevKit is not on Open VSX (deferred, D070.15): users of
+publishing ([Stores](#stores)). DevKit is not on Open VSX (deferred, D070.15): users of
 VSCodium, Cursor, Windsurf and other Open VSX editors install the VSIX from the
 GitHub release.
 
-Up to 0.11.0 both extensions were released with Runic Translations
-(rax-translations-sdk), as `0.11.1000` (VS Code) and `0.11.0.1000` (Visual
+Up to 0.11.0 both extensions were released with Runic Artifex Translations
+(translations), as `0.11.1000` (VS Code) and `0.11.0.1000` (Visual
 Studio). A release from this repository must map above that:
 `eng/release/release.mjs` refuses `0.11.0` and older versions. Since 0.20 the
-VS Code extension is the one Runic extension. Since 0.22 both extensions are
-**Runic DevKit** with new identities (D070.5); the editors install them next to the
+VS Code extension is the one Runic Artifex extension. Since 0.22 both extensions are
+**DevKit** with new identities (D070.5); the editors install them next to the
 former ones, which users uninstall ([VS Code](../../vscode/README.md#moving-from-runic-or-runic-mf2-translations),
 [Visual Studio](../../visualstudio/README.md#moving-from-runic-mf2-translations)).
 
@@ -33,11 +33,11 @@ checks that `vscode/package.json` and `visualstudio/publishManifest.json` agree.
 
 ## Versioning
 
-The extensions are released in lockstep with the Runic release train (D066.32): each
+The extensions are released in lockstep with the Runic Artifex release train (D066.32): each
 release takes the train's version — 0.24.0 next (0.20.0 was the first, 0.23.1 the latest), and the train's
-`1.0.0-rc.N` and `1.0.0` — and is released last, after Runic Command Line, Runic
-Translations and Runic SDK (rax-sdk). The version says which Runic SDK and
-Translations releases the extensions belong to: the merged Runic extension
+`1.0.0-rc.N` and `1.0.0` — and is released last, after Runic Artifex Command Line, Runic Artifex
+Translations and Runic Artifex SDK (sdk). The version says which Runic Artifex SDK and
+Translations releases the extensions belong to: the merged Runic Artifex extension
 (editors#2) follows the SDK's development features, such as the `dotnet rax dev`
 session file, and the language server comes from the same train's Translations
 release. A train without extension changes still releases them with its version.
@@ -49,7 +49,7 @@ the other repositories do (D063.6, D066.13).
 
 `eng/version.json` holds the release version. Neither VSIX format accepts a SemVer
 prerelease label, so packaging stamps each extension with a version mapped from it
-([`ide-versions.mjs`](ide-versions.mjs), unchanged from rax-translations-sdk).
+([`ide-versions.mjs`](ide-versions.mjs), unchanged from translations).
 The committed manifests carry no release number: `vscode/package.json` keeps a
 `0.0.1` placeholder and `visualstudio/source.extension.vsixmanifest` carries the
 `|%CurrentProject%;GetRaxVsixVersion|` build token.
@@ -139,21 +139,21 @@ the inventory (`verify`), attests the build provenance of both VSIX files and
 version. A rerun keeps a release of this tag and commit, finishes a draft, and
 never modifies a published release. `release.test.mjs` pins this contract.
 
-## Checklist on the rax-sdk candidate
+## Checklist on the sdk candidate
 
 The Windows checklist (the [native Visual Studio check and its manual
-checklist](../../visualstudio/test/README.md)) needs the train's rax-sdk release: its
-template, `RunicArtifex.Tool` and npm packages. It runs against the rax-sdk **release
-candidate**, not after the rax-sdk publish (D077.24): the package artifact of the
-rax-sdk release commit's passed CI run, which is exactly what its publish ships.
-rax-sdk's `eng/ci/candidate-feed.mjs` serves it to the Windows machine (rax-sdk
+checklist](../../visualstudio/test/README.md)) needs the train's sdk release: its
+template, `RunicArtifex.Tool` and npm packages. It runs against the sdk **release
+candidate**, not after the sdk publish (D077.24): the package artifact of the
+sdk release commit's passed CI run, which is exactly what its publish ships.
+sdk's `eng/ci/candidate-feed.mjs` serves it to the Windows machine (sdk
 `eng/release/README.md`, "The editors checklist on the candidate").
 
 | When | What |
 | --- | --- |
-| The rax-sdk release PR's merge queue run has passed (every Windows and macOS leg) | The coordinator runs `candidate-feed.mjs prepare --commit <rax-sdk release commit> --editors-run <this release PR's CI run>`, then `push` and `serve`. The machine gets `rax-candidate\` in the test user's home: the packages, both VSIX files, `NuGet.config`, `candidate.npmrc`, `bunfig.toml` and `Use-Candidate.ps1` |
-| Right after, in parallel with rax-sdk's dry run, publish and indexing | The whole checklist on the candidate: the native check with `-NuGetConfig <home>\rax-candidate\NuGet.config -RaxToolVersion <rax-sdk version>` (and once with the default tool version), and the manual rows 1–16 on `rax-candidate\Use-Candidate.ps1 -New <name> -TemplateArguments '--frontend','react','--package-manager','bun'` |
-| rax-sdk's `indexed` job has passed | The **check on the published packages** below, then the release PR records both and merges |
+| The sdk release PR's merge queue run has passed (every Windows and macOS leg) | The coordinator runs `candidate-feed.mjs prepare --commit <rax-sdk release commit> --editors-run <this release PR's CI run>`, then `push` and `serve`. The machine gets `rax-candidate\` in the test user's home: the packages, both VSIX files, `NuGet.config`, `candidate.npmrc`, `bunfig.toml` and `Use-Candidate.ps1` |
+| Right after, in parallel with sdk's dry run, publish and indexing | The whole checklist on the candidate: the native check with `-NuGetConfig <home>\rax-candidate\NuGet.config -RaxToolVersion <rax-sdk version>` (and once with the default tool version), and the manual rows 1–16 on `rax-candidate\Use-Candidate.ps1 -New <name> -TemplateArguments '--frontend','react','--package-manager','bun'` |
+| sdk's `indexed` job has passed | The **check on the published packages** below, then the release PR records both and merges |
 | After that | `candidate-feed.mjs clean` |
 
 A project made with `Use-Candidate.ps1` restores the candidate's NuGet packages from its
@@ -162,7 +162,7 @@ the registry `serve` forwards to `127.0.0.1:48731`, with npm's and Bun's caches 
 `rax-candidate\`. Nothing global on the machine changes, so a candidate never stands
 in for a published package later, and `clean` removes it all.
 
-**Check on the published packages** (about 5 minutes, after the rax-sdk publish is
+**Check on the published packages** (about 5 minutes, after the sdk publish is
 indexed): it covers what only the real registries show. In an empty folder outside
 `rax-candidate\`:
 
@@ -179,7 +179,7 @@ A relative hive (`.\hive`) fails the install with "The template package location
 The restore and the frontend install come from nuget.org and npm (the machine's caches
 never saw the candidate). Then F5 once in each IDE: in Visual Studio (the experimental
 instance with the VSIX) F5, **Yes**, and the Window shows the page; in VS Code (with
-`runic-devkit.vsix`) F5 (**Runic: Debug the Window**), and the Window shows the page.
+`runic-devkit.vsix`) F5 (**Runic Artifex: Debug the Window**), and the Window shows the page.
 Open one help link of the Doctor section. Remove the folder afterwards.
 
 **What cannot run on the candidate**, and goes into that check:
@@ -188,10 +188,10 @@ Open one help link of the Doctor section. Remove the folder afterwards.
 | --- | --- |
 | The restore from nuget.org and npm (the package signatures nuget.org adds, the indexed versions, npm `latest`) | The candidate comes from a folder feed and a local registry |
 | The template from nuget.org (`dotnet new install RunicArtifex.Application.Templates::<version>`) | It is on nuget.org only after the publish |
-| Help links of `RunicArtifex.Tool` and the packages (row 13's help link to the tool's README) | They name rax-sdk's `v<version>` tag, which the publish creates; before it they answer 404 |
+| Help links of `RunicArtifex.Tool` and the packages (row 13's help link to the tool's README) | They name sdk's `v<version>` tag, which the publish creates; before it they answer 404 |
 
 Every other row of the checklist runs on the candidate. The Translations rows use the
-train's Translations release, which publishes before rax-sdk.
+train's Translations release, which publishes before sdk.
 
 ## Stores
 
@@ -406,7 +406,7 @@ policy the OIDC exchange fails and nothing is published.
 
 ### Publishing to the Visual Studio Marketplace
 
-The Visual Studio extension, **Runic DevKit** `runic-artifex.runic-devkit-vs`, goes
+The Visual Studio extension, **DevKit** `runic-artifex.runic-devkit-vs`, goes
 to the Visual Studio Marketplace from 0.22.0, the release Visual Studio parity
 landed in (D070.11). 0.22.0 itself was uploaded on the publisher's manage page
 (the v0.22.0 release's `runic-devkit-vs.vsix`, checked against its `SHA256SUMS`
@@ -442,9 +442,9 @@ publish on their own):
 1. Before the release PR merges, run the
    [native Visual Studio check](../../visualstudio/test/README.md) on Windows with
    the `visualstudio-vsix` artifact of the candidate commit's CI run, and work
-   through its manual checklist, on the rax-sdk release candidate and then the
+   through its manual checklist, on the sdk release candidate and then the
    short check on the published packages
-   ([Checklist on the rax-sdk candidate](#checklist-on-the-rax-sdk-candidate)).
+   ([Checklist on the sdk candidate](#checklist-on-the-sdk-candidate)).
    Record the result in the release PR.
 2. Dispatch **Release** from `main` with the version and **dry-run** checked. In the
    candidate job's log, `store-publish visualstudio … --dry-run` must show the
@@ -469,7 +469,7 @@ publish on their own):
    the page must show no Preview label from 0.23.0 on (VsixPublisher has mishandled
    the flag before: microsoft/vsmarketplace#905), the icon, the overview and no Q&A tab. Then install
    it in Visual Studio 2026 through Extensions > Manage Extensions and check that
-   Tools > Runic appears in a Runic solution.
+   Tools > Runic Artifex appears in a Runic Artifex solution.
 6. If the job failed after the GitHub release, fix the cause on `main` and
    retry the store with a store-only dispatch ([Retrying a store](#retrying-a-store)):
    **stores** `visualstudio`, dry run first. It publishes the GitHub release's own

@@ -1,4 +1,4 @@
-# Installs a Runic DevKit VSIX into a Visual Studio 2026 experimental instance and runs native-host.ps1 in the
+# Installs a Runic Artifex DevKit VSIX into a Visual Studio 2026 experimental instance and runs native-host.ps1 in the
 # signed-in desktop session (README.md in this folder). Run it over SSH or from a console of the test user; it needs no
 # elevation. Exit code 0 and "PASS" mean every automated check passed; the receipt, log and Visual Studio activity log
 # stay next to -ReceiptPath.
@@ -9,7 +9,7 @@ param(
     [string]$RootSuffix = 'RaxRamf2',
     [string]$ReceiptPath = (Join-Path (Split-Path $PSScriptRoot -Parent) "artifacts\native-host-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss')).json"),
     [string]$RaxToolVersion = '0.21.0',
-    # A NuGet.config for the temporary workspace, such as the rax-sdk release candidate's (README.md, "On the rax-sdk
+    # A NuGet.config for the temporary workspace, such as the sdk release candidate's (README.md, "On the sdk
     # release candidate"); without it the workspace restores from the machine's NuGet configuration.
     [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })][string]$NuGetConfig = '',
     [ValidateRange(60, 3600)][int]$TimeoutSeconds = 900,

@@ -1,11 +1,11 @@
-# Working on the Runic editor extensions
+# Working on the Runic Artifex editor extensions
 
 Use the locked development environment described in README.md and .envrc
 (`direnv exec . <command>`).
 
 This repository holds two independent extensions: `vscode/` (TypeScript, Bun) and
 `visualstudio/` (C#, Visual Studio SDK, Windows-only packaging). Both are
-**Runic DevKit** since 0.22 (D070.5). Keep both extensions' identities
+**Runic Artifex DevKit** since 0.22 (D070.5). Keep both extensions' identities
 (`runic-artifex.runic-devkit` and `RunicArtifex.DevKit.VisualStudio`, with the store
 names in `eng/release/release.mjs` `MARKETPLACE`, which are permanent once
 published), settings and commands stable unless a change is about them. The VS Code
@@ -16,13 +16,13 @@ identities (`vscode/src/identity.ts`, `visualstudio/Migration/`).
 The language server is not built here: the extensions run the workspace's
 `RunicArtifex.Translations.Tool` tool, and this repository tests against the version in
 `.config/dotnet-tools.json`, restored from NuGet. Do not add a build of
-rax-translations-sdk to CI. The VS Code extension's Runic SDK features run the
-project's `RunicArtifex.Tool` tool and read the contracts rax-sdk documents (the dev
+translations to CI. The VS Code extension's Runic Artifex SDK features run the
+project's `RunicArtifex.Tool` tool and read the contracts sdk documents (the dev
 session file, doctor JSON, the development source map); the host test uses
-fixtures for them, not a build of rax-sdk.
+fixtures for them, not a build of sdk.
 Both extensions accept the tool IDs before and after the rename (D079, D080.7):
-`RunicArtifex.Tool` / `dotnet rax` and `RunicArtifex.Tool` / `dotnet rax`,
-`rax-translations` and `rax-translations`, in `.config/dotnet-tools.json` or
+`dotnet-runic` / `dotnet runic` and `RunicArtifex.Tool` / `dotnet rax`, <!-- rax-rename: keep -->
+`runic-translations` and `rax-translations`, in `.config/dotnet-tools.json` or <!-- rax-rename: keep -->
 `dotnet-tools.json` (`vscode/src/workspace.ts`, `visualstudio/Core/RaxTools.cs`).
 
 Match verification to the changed behavior. Run the focused checks of the

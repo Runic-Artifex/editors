@@ -9,7 +9,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Output;
 
 /// <summary>
-/// The Output window panes "Runic SDK" and "Runic Translations" (VS Code's output channels). The language server's
+/// The Output window panes "Runic Artifex SDK" and "Runic Artifex Translations" (VS Code's output channels). The language server's
 /// standard error, start messages and trace go to the Translations pane; <c>dotnet rax</c> output goes to the SDK pane.
 /// Panes are created on first use; <see cref="IVsOutputWindowPane.OutputStringThreadSafe"/> writes from any thread.
 /// </summary>

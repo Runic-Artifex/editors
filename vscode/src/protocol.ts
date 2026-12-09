@@ -1,5 +1,5 @@
 /**
- * The Runic protocol of the Translations language server (`experimental.rax`, D070.1). The extension asks for
+ * The Runic Artifex protocol of the Translations language server (`experimental.rax`, D070.1). The extension asks for
  * protocol 2 with `initializationOptions.raxProtocol`; a server that speaks it advertises
  * `capabilities.experimental.rax.protocol` in its initialize result. Translations 0.13 advertises nothing and
  * speaks protocol 1: its `rax.*` refactoring commands return a `WorkspaceEdit` for the client to apply.

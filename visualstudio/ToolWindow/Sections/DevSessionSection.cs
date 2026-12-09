@@ -11,7 +11,7 @@ using RunicArtifex.DevKit.VisualStudio.DevSession;
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow.Sections;
 
 /// <summary>
-/// VS Code's Dev Session view: per Runic SDK project the <c>dotnet rax dev</c> state and, while it runs, the
+/// VS Code's Dev Session view: per Runic Artifex SDK project the <c>dotnet rax dev</c> state and, while it runs, the
 /// development server, the Window's owner or process, the pages, the <c>debugEndpoints</c> and the generated clients
 /// (<see cref="DevSessionRows"/>). Double-click or Enter opens a row's server, page, session file or folder; a row's
 /// context menu starts or stops its project's <c>dev</c> and opens its session file.

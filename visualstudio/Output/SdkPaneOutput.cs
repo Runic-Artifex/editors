@@ -8,7 +8,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Output;
 
 /// <summary>
-/// The "Runic SDK" Output pane as an <see cref="IRaxOutput"/> (VS Code's "Runic" channel): doctor and
+/// The "Runic Artifex SDK" Output pane as an <see cref="IRaxOutput"/> (VS Code's "Runic Artifex" channel): doctor and
 /// <c>dotnet rax dev</c> lines from any thread. Lines written before the pane exists wait for it, in order.
 /// </summary>
 // OutputStringThreadSafe writes from any thread (its contract); the analyzer does not know that.

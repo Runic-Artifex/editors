@@ -7,7 +7,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Show Translation Status (also the Translations section's toolbar): <c>rax-translations status</c> of
+/// Tools → Runic Artifex → Show Translation Status (also the Translations section's toolbar): <c>rax-translations status</c> of
 /// the project, the same report as the command line and the Translations Editor, as a read-only Markdown document (VS
 /// Code's Translation Status panel). The Translations section shows the same numbers.
 /// </summary>

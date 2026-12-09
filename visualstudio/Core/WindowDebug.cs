@@ -145,7 +145,7 @@ public sealed class WindowDebugPlan
 }
 
 /// <summary>
-/// Whether a Window runs in Development, by rax-sdk's rule (specs/desktop/development-host-profile.md, "The Development
+/// Whether a Window runs in Development, by sdk's rule (specs/desktop/development-host-profile.md, "The Development
 /// environment"): <c>DOTNET_ENVIRONMENT</c>, or else (unset or empty) <c>ASPNETCORE_ENVIRONMENT</c>, equals
 /// <c>Development</c> without case. Outside Development the host removes <c>WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS</c> and
 /// ignores <c>RAX_WEBUI_REMOTE_DEBUGGING_PORT</c> and the development server, so its page's endpoint never opens.
@@ -289,7 +289,7 @@ public static class WindowDebug
     /// otherwise WebView2, whose port goes into <c>WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS</c>, merged with the session's or
     /// Visual Studio's value. The variables, from lowest to highest (design/ide-run-debug §3.3): Visual Studio's,
     /// <c>DOTNET_ENVIRONMENT=Development</c> (as <c>dev</c> sets it; the session's own value counts as this default), the
-    /// launch profile's <paramref name="profile"/> variables, then the session's Runic variables and the port. A profile
+    /// launch profile's <paramref name="profile"/> variables, then the session's Runic Artifex variables and the port. A profile
     /// that sets <c>RAX_WEBUI_REMOTE_DEBUGGING_PORT</c> (the template's CS-WebUI profile) asks for CS-WebUI too.
     /// </summary>
     public static WindowDebugPlan Plan(IReadOnlyDictionary<string, string> visualStudio, IReadOnlyDictionary<string, string>? session, Func<int> freePort, IReadOnlyList<KeyValuePair<string, string>>? profile = null)
@@ -412,7 +412,7 @@ public static class CdpEndpoints
     public static string VersionUrl(string url) => url.TrimEnd('/') + "/json/version";
 
     /// <summary>
-    /// Which targets the CDP transport lists to attach to: the pages, not DevTools or extension pages (the Runic DevTools
+    /// Which targets the CDP transport lists to attach to: the pages, not DevTools or extension pages (the Runic Artifex DevTools
     /// extension's) and not <c>about:blank</c>.
     /// </summary>
     public static bool IsPageTarget(string? name)
@@ -467,7 +467,7 @@ public static class DevToolVersions
     public static bool SupportsStopOnInput(string? version) => SupportsDebugEndpoint(version);
 
     /// <summary>
-    /// The tool manifest's version when it has one, else <c>&lt;dotnet&gt; rax|rax --version</c> in the project's directory
+    /// The tool manifest's version when it has one, else the core tool's <c>--version</c> (either name family) in the project's directory
     /// (within 15 seconds); null when neither says.
     /// </summary>
     public static async Task<string?> DetectAsync(string dotnet, string project, string? manifestVersion, CancellationToken cancellationToken)

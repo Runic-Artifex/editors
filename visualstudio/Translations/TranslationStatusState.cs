@@ -17,7 +17,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 /// <summary>
 /// <c>rax-translations status</c> of each rax.json project of the solution, for the Translations section and Show
 /// Translation Status (VS Code: <c>extension.ts</c> <c>projectStatus</c>). The command reads the files on disk, so the
-/// status is read again after a Runic file is saved, after an import and on Refresh Translation Status. A catalog that
+/// status is read again after a Runic Artifex file is saved, after an import and on Refresh Translation Status. A catalog that
 /// does not compile has no report until it compiles again.
 /// </summary>
 internal sealed class TranslationStatusState : IVsRunningDocTableEvents

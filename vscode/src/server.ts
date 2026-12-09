@@ -118,7 +118,7 @@ export function importArguments(project: string, from: "resx" | "i18next", sourc
 }
 
 /**
- * The Translations command a tool manifest's text declares: `rax-translations` before `rax-translations` (the rename,
+ * The Translations command a tool manifest's text declares: `rax-translations` before `runic-translations` (the rename,  // rax-rename: keep
  * D080.7), by the tools' `commands`, or undefined.
  */
 export function translationsCommand(manifestText: string): string | undefined {

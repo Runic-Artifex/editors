@@ -17,7 +17,7 @@ namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
 /// The pre-F5 guard (PARITY §2.2, D070.6). Visual Studio has no <c>preLaunchTask</c>: when F5 or Ctrl+F5 starts a
-/// startup project that is a Runic SDK project and no <c>dotnet rax dev --no-window</c> (owner <c>ide</c>) runs, the
+/// startup project that is a Runic Artifex SDK project and no <c>dotnet rax dev --no-window</c> (owner <c>ide</c>) runs, the
 /// guard asks first: Yes starts <c>dev --no-window</c> (or restarts a <c>dev</c> this extension started with its own
 /// Window), cancels this launch, waits until <c>dev</c> is ready and starts the same launch again, as VS Code's
 /// <c>rax</c> debug type waits for <c>[dev] Ready</c> before it builds; No continues without it; Cancel cancels the

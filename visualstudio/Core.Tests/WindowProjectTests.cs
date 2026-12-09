@@ -8,7 +8,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// <summary>
 /// Only Window projects are <c>dotnet rax dev</c> targets (editors#77, as VS Code's #73 and
 /// <c>vscode/test/dependencies.test.ts</c>): a library or test project would stop <c>dev</c> with RAXDEV1005. The
-/// ViewModels and Doctor sections still list every Runic SDK project.
+/// ViewModels and Doctor sections still list every Runic Artifex SDK project.
 /// </summary>
 public class WindowProjectTests
 {

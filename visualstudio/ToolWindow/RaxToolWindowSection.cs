@@ -5,7 +5,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 
-/// <summary>The content of one section of the Runic tool window. Until its slice lands, a section shows a placeholder.</summary>
+/// <summary>The content of one section of the Runic Artifex tool window. Until its slice lands, a section shows a placeholder.</summary>
 internal abstract class RaxToolWindowSection
 {
     public abstract RaxSection Section { get; }

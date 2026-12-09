@@ -7,8 +7,8 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Import XLIFF (Dry Run)…: <c>rax-translations xliff import --dry-run</c> of an XLIFF 2.1 file the user
-/// picks. It reports each unit's outcome in the Runic Translations Output pane and writes nothing, as VS Code's
+/// Tools → Runic Artifex → Import XLIFF (Dry Run)…: <c>rax-translations xliff import --dry-run</c> of an XLIFF 2.1 file the user
+/// picks. It reports each unit's outcome in the Runic Artifex Translations Output pane and writes nothing, as VS Code's
 /// <c>rax.translations.importXliffDryRun</c>.
 /// </summary>
 internal sealed class ImportXliffDryRunCommand : RaxCommandHandler

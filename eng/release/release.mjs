@@ -16,7 +16,7 @@
 //                                                  check, print and (without --dry-run) run each store's publish command
 //   store-verify <version> <vsix> [store...] [--wait <seconds>]
 //                                                  after publishing: each store lists these bytes with the right flag
-// Adapted from rax-translations-sdk eng/release/ci-artifact.mjs, which released these files with Runic Translations.
+// Adapted from translations eng/release/ci-artifact.mjs, which released these files with Runic Artifex Translations.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -34,7 +34,7 @@ export const RELEASE_WORKFLOW = ".github/workflows/release.yml";
 // Explicit .exe on Windows, where the Visual Studio Marketplace job runs fetch-release.
 const GH = process.platform === "win32" ? "gh.exe" : "gh";
 // The VSIX files CI builds and stamps for a commit; each CI artifact holds one file, released under the same name.
-// Both extensions are Runic DevKit since 0.22 (D070.5); until 0.21 they were runic.vsix (runic-artifex.runic) and
+// Both extensions are Runic Artifex DevKit since 0.22 (D070.5); until 0.21 they were runic.vsix (runic-artifex.runic) and
 // runic-translations-visualstudio.vsix (Runic.Artifex.Translations.Rmf2).
 export const VSIX = [
   { artifact: "vscode-vsix", file: "runic-devkit.vsix", id: "runic-devkit", publisher: "runic-artifex", format: "vscode" },
@@ -72,7 +72,7 @@ export function checkVisualStudioDescription(description, file = STORES.visualst
   return description.length;
 }
 export const VSCE = "vscode/node_modules/@vscode/vsce/vsce";
-// Runic Translations attached both extensions to its own releases up to this version (the VS Code extension as
+// Runic Artifex Translations attached both extensions to its own releases up to this version (the VS Code extension as
 // 0.11.1000, the Visual Studio one as 0.11.0.1000), so a release from this repository must map above it.
 export const LAST_TRANSLATIONS_RELEASE = "0.11.0";
 export const SUMS = "SHA256SUMS";

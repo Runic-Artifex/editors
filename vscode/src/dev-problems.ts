@@ -8,8 +8,8 @@ import { resolve } from "node:path";
  */
 
 /**
- * An MSBuild-form line (rax-sdk `tools/RunicArtifex.Tool/README.md`, "Diagnostics"): file, line, column, severity, code,
- * message. `dev` writes a label before each line of a process it runs (`[host] `, `[app] `; rax-sdk `RunningProcess`),
+ * An MSBuild-form line (sdk `tools/RunicArtifex.Tool/README.md`, "Diagnostics"): file, line, column, severity, code,
+ * message. `dev` writes a label before each line of a process it runs (`[host] `, `[app] `; sdk `RunningProcess`),
  * which the pattern skips, so that the file is `C:\…\App.cs` and not `[host] C:\…\App.cs`. The file holds no ": " and
  * the optional subcategory before the severity no colon, so a sentence that quotes a located error (`dev`'s RAXDEV1018
  * text "…, so dev did not start: C:\…\index.ts(12,14): error TS2322: …") is not read as an error in a file named by
@@ -27,11 +27,11 @@ export const readyPattern = /^\[dev\] Ready$/;
 const formerViteTag = "runic";  // rax-rename: keep
 const viteTag = "rax";
 /**
- * `[vite] [rax] Frontend errors cleared` (rax-sdk 0.23, sdk#1212), or its 0.25 spelling: each module that
+ * `[vite] [rax] Frontend errors cleared` (SDK 0.23, sdk#1212), or its 0.25 spelling: each module that
  * failed compiles again, so the frontend errors ({@link frontendErrorCode}) go.
  */
 export const frontendClearedPattern = new RegExp(`^\\[vite\\] \\[(?:${formerViteTag}|${viteTag})\\] Frontend errors cleared$`);
-/** The former code of a frontend (Vite) error, which `dev` prints in MSBuild form after its `[vite] ` label (rax-sdk 0.23). */
+/** The former code of a frontend (Vite) error, which `dev` prints in MSBuild form after its `[vite] ` label (SDK 0.23). */
 export const formerFrontendErrorCode = "RUNICP008";  // rax-rename: keep
 /** The code of a frontend (Vite) error from 0.25. */
 export const frontendErrorCode = "RAXVITE008";
@@ -66,7 +66,7 @@ function isRooted(file: string): boolean {
 /** The label `dev` writes before a line of a process it runs: `host`, `app`, `vite`, or a package's folder (`shared-ui`). */
 const labelPattern = /^\s*\[([A-Za-z][\w-]*)\]\s+/;
 
-/** The source files of a frontend package's build tool (tsc, Vite), as rax-sdk's `FrontendDependencies` lists them. */
+/** The source files of a frontend package's build tool (tsc, Vite), as sdk's `FrontendDependencies` lists them. */
 const frontendSource = /\.(?:[cm]?[jt]sx?|svelte|vue|s?css)$/i;
 
 /**
@@ -74,7 +74,7 @@ const frontendSource = /\.(?:[cm]?[jt]sx?|svelte|vue|s?css)$/i;
  * relative C# paths), except a frontend source: a package's build tool writes it relative to the package, so it resolves
  * against the package that `packageDirectory` finds for the line's label (`[shared-ui] src/x.ts(3,1): error TS1005`, a
  * watcher's output), and without one the line is left out. That is tsc's own echo in the build's output, which the
- * Views targets report again with the full path (rax-sdk `FrontendDependencies.FindPackageFailure`), so the one
+ * Views targets report again with the full path (sdk `FrontendDependencies.FindPackageFailure`), so the one
  * error is not listed a second time in a file of the Window project that does not exist.
  */
 export function parseDevProblem(line: string, directory: string, packageDirectory?: (label: string) => string | undefined): DevProblem | undefined {

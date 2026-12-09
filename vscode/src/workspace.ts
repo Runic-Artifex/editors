@@ -2,13 +2,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 /**
- * What a workspace folder holds: Runic SDK projects (a `.csproj` of a Runic Views Window or one that references a Runic
- * SDK package) and Translations projects (`rax.json`). The Runic SDK views show only for the first; a Translations-only
+ * What a workspace folder holds: Runic Artifex SDK projects (a `.csproj` of a Runic Artifex Views Window or one that references a Runic Artifex
+ * SDK package) and Translations projects (`rax.json`). The Runic Artifex SDK views show only for the first; a Translations-only
  * workspace gets the same extension without them.
  */
 export interface WorkspaceKind {
   sdkProjects: string[];
-  /** The Runic SDK projects that `dotnet rax dev` runs ({@link isWindowProject}); the others are libraries or tests. */
+  /** The Runic Artifex SDK projects that `dotnet rax dev` runs ({@link isWindowProject}); the others are libraries or tests. */
   windowProjects: string[];
   translationsProjects: string[];
 }
@@ -33,7 +33,7 @@ const skipped = new Set(["bin", "obj", "node_modules", "artifacts", "dist", "www
 /** How deep below the folder projects are searched; a solution's projects sit one or two levels down. */
 export const searchDepth = 4;
 
-// A project of either name family is a Runic SDK project through 1.0.x (D079.13): the former package and property names
+// A project of either name family is a Runic Artifex SDK project through 1.0.x (D079.13): the former package and property names
 // of 0.24 and the renamed ones of 0.25. The rename of 0.25 keeps the former names here (rename plan P11).
 const formerPackageFamily = "Runic";  // rax-rename: keep
 const packageFamily = "RunicArtifex";
@@ -41,7 +41,7 @@ const formerPropertyPrefix = "Runic";  // rax-rename: keep
 const propertyPrefix = "Rax";
 /** The start of a package or project name of either family, as a regular expression. */
 const sdkPackage = `(?:${formerPackageFamily}|${packageFamily})\\.`;
-/** A Runic SDK project property of either family, as a regular expression. */
+/** A Runic Artifex SDK project property of either family, as a regular expression. */
 const sdkProperty = (name: string) => `(?:${formerPropertyPrefix}|${propertyPrefix})${name}`;
 const windowProjectPattern = new RegExp(`<${sdkProperty("ApplicationFrontendWindowProject")}>\\s*true\\s*<`, "i");
 const clientLibraryPattern = new RegExp(`<${sdkProperty("ApplicationFrontendClientLibrary")}>\\s*true\\s*<`, "i");
@@ -49,16 +49,16 @@ const sdkReferencePattern = new RegExp(`<(?:PackageReference|ProjectReference)\\
 const testReferencePattern = new RegExp(`<(?:PackageReference|ProjectReference)\\b[^>]*\\bInclude\\s*=\\s*"[^"]*\\b(?:Microsoft\\.NET\\.Test\\.Sdk|TUnit|xunit(?:\\.v3)?|NUnit|MSTest(?:\\.Sdk)?|${sdkPackage}Application\\.Testing)\\b[^"]*"`, "i");
 
 /**
- * True for a project file of the Runic SDK: a Window project (`RaxApplicationFrontendWindowProject`), or one that
+ * True for a project file of the Runic Artifex SDK: a Window project (`RaxApplicationFrontendWindowProject`), or one that
  * references a `RunicArtifex.Application.*`, `RunicArtifex.Desktop*` or `RunicArtifex.Platform.*` package or project, of either name family.
- * A project that references only Runic Translations packages (`RunicArtifex.Translations*`) is not one.
+ * A project that references only Runic Artifex Translations packages (`RunicArtifex.Translations*`) is not one.
  */
 export function isRaxSdkProject(projectText: string): boolean {
   return windowProjectPattern.test(projectText) || sdkReferencePattern.test(projectText);
 }
 
 /**
- * True for a Runic SDK project that `dotnet rax dev` can run, a Window project: one that sets
+ * True for a Runic Artifex SDK project that `dotnet rax dev` can run, a Window project: one that sets
  * `RaxApplicationFrontendWindowProject`, or an executable (`OutputType` `Exe` or `WinExe`, or the Web and Worker SDKs
  * without an `OutputType`) that is neither a client library (`RaxApplicationFrontendClientLibrary`) nor a test
  * project (`IsTestProject`, or a reference to a test framework or `RunicArtifex.Application.Testing`). A library is not one:
@@ -76,10 +76,10 @@ export function isWindowProject(projectText: string): boolean {
 }
 
 /**
- * A Runic tool as a tool manifest names it. The rename (D079, D080.7) gives the core tool the ID `RunicArtifex.Tool` and
- * the command `rax` (`dotnet rax` from a manifest) in place of `RunicArtifex.Tool` (`dotnet rax`), and the Translations
- * tool `RunicArtifex.Translations.Tool` / `rax-translations` in place of `RunicArtifex.Translations.Tool` /
- * `rax-translations`. DevKit accepts both and decides by what the manifest contains; the new ID wins when a manifest
+ * A Runic Artifex tool as a tool manifest names it. The rename (D079, D080.7) gives the core tool the ID `RunicArtifex.Tool` and
+ * the command `rax` (`dotnet rax` from a manifest) in place of `dotnet-runic` (`dotnet runic`), and the Translations  // rax-rename: keep
+ * tool `RunicArtifex.Translations.Tool` / `rax-translations` in place of `dotnet-runic-translations` /  // rax-rename: keep
+ * `runic-translations`. DevKit accepts both and decides by what the manifest contains; the new ID wins when a manifest  // rax-rename: keep
  * lists both (mid-migration).
  */
 export interface RaxToolId {
@@ -87,7 +87,7 @@ export interface RaxToolId {
   readonly id: string;
   /** The tool's command. */
   readonly command: string;
-  /** What follows `dotnet` to run it from a manifest: `dotnet rax …`, `dotnet rax …`. */
+  /** What follows `dotnet` to run it from a manifest: `dotnet runic …`, `dotnet rax …`. */  // rax-rename: keep
   readonly verb: string;
   /** True for the IDs before the rename, which `rax migrate` rewrites. */
   readonly former: boolean;
@@ -118,7 +118,7 @@ export function manifestDirectory(manifest: string): string {
   return basename(directory) === ".config" ? dirname(directory) : directory;
 }
 
-/** A Runic tool a manifest lists: which one, and its pinned version when the manifest has one. */
+/** A Runic Artifex tool a manifest lists: which one, and its pinned version when the manifest has one. */
 export interface ManifestTool { tool: RaxToolId; version?: string; manifest?: string }
 
 type ManifestJson = { isRoot?: unknown; tools?: Record<string, { version?: unknown; commands?: unknown }> };
@@ -141,12 +141,12 @@ export function manifestTool(manifestText: string, tools: readonly RaxToolId[] =
   return undefined;
 }
 
-/** The core tool version a tool manifest pins (`RunicArtifex.Tool` or `RunicArtifex.Tool`), or undefined. */
+/** The core tool version a tool manifest pins (`RunicArtifex.Tool` or `dotnet-runic`), or undefined. */  // rax-rename: keep
 export function raxToolVersion(manifestText: string): string | undefined {
   return manifestTool(manifestText)?.version;
 }
 
-/** The Runic tools before the rename that a manifest's text lists, as their package IDs. */
+/** The Runic Artifex tools before the rename that a manifest's text lists, as their package IDs. */
 export function formerToolIds(manifestText: string): string[] {
   const manifest = parseManifest(manifestText);
   return [formerCoreTool, formerTranslationsTool].filter(tool => manifestEntry(manifest, tool.id)).map(tool => tool.id);
@@ -184,7 +184,7 @@ export function projectCoreTool(project: string): ManifestTool | undefined {
   return undefined;
 }
 
-/** Finds the Runic SDK and Translations projects below `root` (at most `searchDepth` levels), sorted. */
+/** Finds the Runic Artifex SDK and Translations projects below `root` (at most `searchDepth` levels), sorted. */
 export function detectWorkspace(root: string, depth = searchDepth): WorkspaceKind {
   const sdkProjects: string[] = [];
   const windowProjects: string[] = [];

@@ -15,7 +15,7 @@ using SolutionEvents = Microsoft.VisualStudio.Shell.Events.SolutionEvents;
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 
 /// <summary>
-/// The Runic SDK projects of the open solution with their ViewModels tree and doctor results, shared by the tool
+/// The Runic Artifex SDK projects of the open solution with their ViewModels tree and doctor results, shared by the tool
 /// window's sections, the Refresh ViewModels and Run Doctor commands and the Error List (VS Code: <c>sdk.ts</c>
 /// <c>ProjectState</c>). The parsing and tree building live in Core; this class finds projects, watches the
 /// development source maps and runs <c>dotnet rax doctor</c>.
@@ -32,7 +32,7 @@ internal sealed class RaxSdkState
 
     /// <summary>
     /// The <c>dotnet</c> executable that runs <c>dotnet rax doctor</c> and <c>dotnet rax dev</c>: Tools → Options →
-    /// Runic DevKit → .NET executable, else <c>RAX_DOTNET</c>, else <c>dotnet</c> on PATH, as the language client uses
+    /// Runic Artifex DevKit → .NET executable, else <c>RAX_DOTNET</c>, else <c>dotnet</c> on PATH, as the language client uses
     /// (VS Code: <c>rax.dotnetPath</c>). Read at each run, so a changed option applies to the next one.
     /// </summary>
     public static async Task<string> DotnetAsync(CancellationToken cancellationToken)
@@ -64,17 +64,17 @@ internal sealed class RaxSdkState
     /// <summary>The libraries and test projects among <see cref="Projects"/>, which no dev command targets.</summary>
     public IReadOnlyList<string> Libraries => SdkSections.Libraries(Projects);
 
-    /// <summary>True once the solution has been searched for Runic SDK projects.</summary>
+    /// <summary>True once the solution has been searched for Runic Artifex SDK projects.</summary>
     public bool Scanned => scanned;
 
-    /// <summary>Finds the solution's Runic SDK projects once, and again after a solution opens or closes.</summary>
+    /// <summary>Finds the solution's Runic Artifex SDK projects once, and again after a solution opens or closes.</summary>
     public async Task EnsureScannedAsync(CancellationToken cancellationToken)
     {
         if (!scanned) await RescanAsync(cancellationToken);
     }
 
     /// <summary>
-    /// The <c>.csproj</c> files of the loaded solution that are Runic SDK projects; for a folder opened without a
+    /// The <c>.csproj</c> files of the loaded solution that are Runic Artifex SDK projects; for a folder opened without a
     /// solution, those below the folder (VS Code's workspace detection). Then reloads their source maps.
     /// </summary>
     public async Task RescanAsync(CancellationToken cancellationToken)
@@ -259,7 +259,7 @@ internal sealed class RaxSdkState
 }
 
 /// <summary>
-/// Lines for the "Runic SDK" Output pane (<see cref="Output.SdkPaneOutput"/>); without a target they go to the
+/// Lines for the "Runic Artifex SDK" Output pane (<see cref="Output.SdkPaneOutput"/>); without a target they go to the
 /// diagnostic trace.
 /// </summary>
 internal static class SdkOutput

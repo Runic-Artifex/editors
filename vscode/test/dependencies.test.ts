@@ -10,7 +10,7 @@ import { coreTool, defaultCoreTool, detectWorkspace, formerCoreTool, isWindowPro
 const temporary = (prefix: string) => mkdtempSync(join(tmpdir(), `rax-vscode-${prefix}-`));
 const apply = (text: string, change: TextChange | undefined) => change ? text.slice(0, change.start) + change.text + text.slice(change.end) : text;
 
-/** The `dependencies[]` entry of rax-sdk's README ("Session file", 0.24, devtools-library-dx S5). */
+/** The `dependencies[]` entry of sdk's README ("Session file", 0.24, devtools-library-dx S5). */
 const sharedUi = {
   package: "@acme/shared-ui", directory: "/repo/shared-ui", kind: "compiled", owner: "/repo/SharedUi/SharedUi.csproj", ownerName: "SharedUi",
   specifier: "@acme/shared-ui/generated", buildCommand: "bun run --bun build", watchCommand: null, exports: ["/repo/shared-ui/dist/index.js"],
@@ -275,7 +275,7 @@ test("the last dev's errors mark the packages they concern as failed, which the 
   expect(withDevFailures(session, [located])).toBe(session);
 });
 
-// D087: the session file's failure (rax-sdk 0.24) names the package that failed, also when no located error does.
+// D087: the session file's failure (SDK 0.24) names the package that failed, also when no located error does.
 test("the session file's failure marks its package, or the package its project owns, as failed", () => {
   const built = { ...sharedUi, state: "built", watch: "none", message: null };
   const other = { ...sharedUi, package: "@acme/charts", directory: "/repo/charts", owner: "/repo/Charts/Charts.csproj", ownerName: "Charts", state: "built", watch: "none", message: null };

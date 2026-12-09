@@ -37,7 +37,7 @@ class RaxLanguageClient extends LanguageClient {
 
 interface MessageInfo { key: string; localKey: string; isGroup: boolean; path: string[]; logicalPath: string[]; locale: string; locales: string[]; pseudoLocales?: string[]; inputs: string[]; slots: string[] }
 const clients = new Map<string, Promise<LanguageClient>>();
-/** The Runic protocol each started client's server speaks (protocol.ts). */
+/** The Runic Artifex protocol each started client's server speaks (protocol.ts). */
 const protocols = new WeakMap<LanguageClient, number>();
 /** The spelling of the names each started client's server answers (protocol.ts, D101.1). */
 const spellings = new WeakMap<LanguageClient, ServerNames>();
@@ -121,7 +121,7 @@ function setServerState(key: string, state: ServerState, failure?: string) {
   serverStates.set(key, { state, failure });
   refreshStatus();
 }
-/** Shows the server state, the catalog and the file's locale for the active Runic document. */
+/** Shows the server state, the catalog and the file's locale for the active Runic Artifex document. */
 function refreshStatus() {
   if (!statusItem) return;
   const item = statusItem;
@@ -425,7 +425,7 @@ export function activate(context: vscode.ExtensionContext) {
   output = vscode.window.createOutputChannel("Runic Artifex Translations", { log: true }); context.subscriptions.push(output);
   const item = statusItem = vscode.window.createStatusBarItem("rax.translations.status", vscode.StatusBarAlignment.Left, 100);
   item.name = "Runic Artifex Translations"; item.command = commandId("showOutput");
-  // The Runic SDK features; their views stay hidden in a workspace without a Runic SDK project.
+  // The Runic Artifex SDK features; their views stay hidden in a workspace without a Runic Artifex SDK project.
   const raxSdk = sdk = new RaxSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project) });
   context.subscriptions.push(raxSdk, { dispose: () => { if (sdk === raxSdk) sdk = undefined; } });
   noticeMovedSettings();

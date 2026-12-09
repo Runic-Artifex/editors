@@ -1,14 +1,14 @@
-# Runic editor extensions
+# Runic Artifex editor extensions
 
-The editor extensions for [Runic](https://github.com/Runic-Artifex): the Runic
+The editor extensions for [Runic Artifex](https://github.com/Runic-Artifex): the Runic Artifex
 SDK's development loop (`dotnet rax dev`, F5 of the Window, doctor, the
-ViewModel/Bridge tree) and authoring direct `.mf2` and grouped `.ramf2` Runic
-Translations resources through the Runic language server.
+ViewModel/Bridge tree) and authoring direct `.mf2` and grouped `.ramf2` Runic Artifex
+Translations resources through the Runic Artifex language server.
 
 | Directory | Extension | Package |
 | --- | --- | --- |
-| [`vscode/`](vscode/README.md) | **Runic DevKit** for VS Code: Runic SDK and Translations. Store ID `runic-artifex.runic-devkit` | `runic-devkit.vsix` |
-| [`visualstudio/`](visualstudio/README.md) | **Runic DevKit** for Visual Studio 2026 (Windows x64): Runic SDK and Translations. Store ID `runic-artifex.runic-devkit-vs`, VSIX identity `RunicArtifex.DevKit.VisualStudio` | `runic-devkit-vs.vsix` |
+| [`vscode/`](vscode/README.md) | **Runic Artifex DevKit** for VS Code: Runic Artifex SDK and Translations. Store ID `runic-artifex.runic-devkit` | `runic-devkit.vsix` |
+| [`visualstudio/`](visualstudio/README.md) | **Runic Artifex DevKit** for Visual Studio 2026 (Windows x64): Runic Artifex SDK and Translations. Store ID `runic-artifex.runic-devkit-vs`, VSIX identity `RunicArtifex.DevKit.VisualStudio` | `runic-devkit-vs.vsix` |
 
 Install them from the stores (since 0.22.0) or from a VSIX file:
 
@@ -19,25 +19,25 @@ Install them from the stores (since 0.22.0) or from a VSIX file:
 | VSCodium, Cursor, Windsurf and other Open VSX editors | Not on Open VSX (deferred, D070.15) | `runic-devkit.vsix` from the GitHub releases |
 
 Both moved here from
-[rax-translations-sdk](https://github.com/Runic-Artifex/translations)
+[translations](https://github.com/Runic-Artifex/translations)
 with their history (`tools/vscode-rax-translations`,
 `tools/visualstudio-rax-translations`). Each release
 attaches both VSIX files to
 the [GitHub releases](https://github.com/Runic-Artifex/editors/releases)
 of this repository and, since 0.22.0, publishes them to the Marketplaces above
 ([Stores](eng/release/README.md#stores)). Since 0.20 the VS Code
-extension is the one Runic extension for the Runic SDK and Translations; its Runic
-SDK views stay hidden in workspaces without a Runic SDK project. Since 0.22 the
+extension is the one Runic Artifex extension for the Runic Artifex SDK and Translations; its Runic Artifex
+SDK views stay hidden in workspaces without a Runic Artifex SDK project. Since 0.22 the
 Visual Studio extension has them too: `dotnet rax dev`, Debug the Window with
 .NET and page breakpoints in one session, doctor and the ViewModels tree. The
 [Visual Studio README](visualstudio/README.md#visual-studio-and-vs-code)
 compares the two extensions feature by feature.
 
-Since 0.22 both extensions are named **Runic DevKit** and have new identities. The
+Since 0.22 both extensions are DevKit (**Runic DevKit**, since 0.25 **Runic Artifex DevKit**) and have new identities. The
 editors install them next to the former ones, so uninstall those: **Runic**
 (`runic-artifex.runic`, 0.20–0.21) or **Runic MF2 Translations**
-(`runic-artifex.runic-translations`, up to 0.11) in VS Code ([Moving from Runic or
-Runic MF2 Translations](vscode/README.md#moving-from-rax-or-rax-mf2-translations)),
+(`runic-artifex.runic-translations`, up to 0.11) in VS Code
+([Moving from Runic or Runic MF2 Translations](vscode/README.md#moving-from-runic-or-runic-mf2-translations)),
 and **Runic MF2 Translations** (`Runic.Artifex.Translations.Rmf2`) in Visual Studio
 ([Moving from Runic MF2 Translations](visualstudio/README.md#moving-from-runic-mf2-translations)).
 Both extensions say so when they find a former one.
@@ -57,12 +57,12 @@ dotnet tool install RunicArtifex.Translations.Tool --version <VERSION>
 
 | Translations (`RunicArtifex.Translations.Tool`) | Extensions |
 | --- | --- |
-| 0.16.0 | rax-editors 0.24.0 and this repository's `main`, the 0.24 release train with Runic SDK (rax-sdk) 0.24.0 and Runic Command Line 0.15.0; CI runs the VS Code host test against this release from NuGet. Its language server speaks only protocol 2, which Runic DevKit 0.22 and later ask for; rax-editors 0.21 and earlier cannot use it |
-| 0.15.1 | rax-editors 0.23.0 and 0.23.1, with Runic SDK 0.23.0; 0.24.0 still works with it |
+| 0.16.0 | DevKit 0.24.0 and this repository's `main`, the 0.24 release train with Runic Artifex SDK (sdk) 0.24.0 and Runic Artifex Command Line 0.15.0; CI runs the VS Code host test against this release from NuGet. Its language server speaks only protocol 2, which DevKit 0.22 and later ask for; DevKit 0.21 and earlier cannot use it |
+| 0.15.1 | DevKit 0.23.0 and 0.23.1, with Runic Artifex SDK 0.23.0; 0.24.0 still works with it |
 | 0.15.0 | Use 0.15.1 instead, which fixes a flaw in 0.15.0's pack loading ([GHSA-24g5-pcc5-4fg7](https://github.com/Runic-Artifex/translations/security/advisories/GHSA-24g5-pcc5-4fg7)) |
-| 0.14.0 | rax-editors 0.22.0, with its protocol 2 refactorings (F2 for inputs and slots, Extract Group and Inline Resource); 0.23.0 still works with it |
-| 0.13.0 | rax-editors 0.21.0; 0.22.0 still works with it, without the protocol 2 refactorings |
-| 0.12.0 | rax-editors 0.20.0 |
+| 0.14.0 | DevKit 0.22.0, with its protocol 2 refactorings (F2 for inputs and slots, Extract Group and Inline Resource); 0.23.0 still works with it |
+| 0.13.0 | DevKit 0.21.0; 0.22.0 still works with it, without the protocol 2 refactorings |
+| 0.12.0 | DevKit 0.20.0 |
 | 0.11.0 and older | The VSIX files attached to that [Translations release](https://github.com/Runic-Artifex/translations/releases) |
 
 The `lsp` protocol is outside the Translations 1.0 compatibility rules, so use a

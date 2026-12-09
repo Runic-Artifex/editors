@@ -13,7 +13,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Migration;
 
 /// <summary>
 /// Runic MF2 Translations (<c>Runic.Artifex.Translations.Rmf2</c>, up to 0.21) is this extension's former identity
-/// (D070.4, D070.5). Visual Studio installs Runic DevKit next to it, and both would start a language server for the
+/// (D070.4, D070.5). Visual Studio installs Runic Artifex DevKit next to it, and both would start a language server for the
 /// same files, so an InfoBar says how to uninstall it, once per session.
 /// </summary>
 internal static class FormerExtensionNotice

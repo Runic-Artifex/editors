@@ -12,7 +12,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
 /// <summary>
 /// The dev session file, its liveness rule, <c>dotnet rax dev</c>'s output and the pre-F5 guard, against the session
-/// VS Code's <c>vscode/test/sdk.test.ts</c> uses (<c>Fixtures/dev-session-*.json</c>) and the output forms of rax-sdk's
+/// VS Code's <c>vscode/test/sdk.test.ts</c> uses (<c>Fixtures/dev-session-*.json</c>) and the output forms of sdk's
 /// IDE contract (<c>Fixtures/dev-output.txt</c>).
 /// </summary>
 public class DevSessionTests
@@ -360,7 +360,7 @@ public class DevSessionTests
         Check.Equal("RAXBRIDGE1003: The state Count has no setter.", warning.Text);
         Check.Equal("https://github.com/Runic-Artifex/sdk/blob/main/docs/diagnostics.md#raxbridge1003", warning.HelpUri);
 
-        // A C# error has no Runic catalog link; colour codes are ignored; human text is no entry.
+        // A C# error has no Runic Artifex catalog link; colour codes are ignored; human text is no entry.
         var csharp = DevOutput.Parse("\u001b[31m/app/CounterViewModel.cs(18,5): error CS1002: ; expected [/app/App.csproj]\u001b[0m", directory)!;
         Check.Equal("CS1002: ; expected", csharp.Text);
         Check.Equal("", csharp.HelpUri);
@@ -414,7 +414,7 @@ public class DevSessionTests
     [Test]
     public void A_frontend_error_stays_until_dev_says_the_frontend_errors_are_cleared()
     {
-        // editors#52: dev's [vite] lines of rax-sdk 0.23 (sdk#1212, recorded output around a .NET build).
+        // editors#52: dev's [vite] lines of SDK 0.23 (sdk#1212, recorded output around a .NET build).
         var lines = Fixture("dev-output-vite.txt").Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
         var problems = new DevProblems("/tmp/t1160/App/App.csproj", noWindow: false, toolVersion: "0.25.0");
         foreach (string line in lines.Take(5)) problems.Add(line);
@@ -479,7 +479,7 @@ public class DevSessionTests
         Check.Equal(25, entry.Column);
         Check.Equal("CS1002: ; expected", entry.Text);
         Check.Equal(Path.Combine(directory, "Counter.cs"), DevOutput.Parse("\u001b[2m[app]\u001b[22m Counter.cs(3,1): warning CS0168: unused", directory)!.File);
-        // Vite's errors have no MSBuild form; they stay in the Runic SDK pane (README "dev errors").
+        // Vite's errors have no MSBuild form; they stay in the Runic Artifex SDK pane (README "dev errors").
         Check.Equal(null, DevOutput.Parse("[vite] 21:16:18 [vite] (client) Internal server error: Transform failed with 1 error:", directory));
         Check.Equal(null, DevOutput.Parse("[vite]   File: C:/app/Frontend/src/App.tsx:7581:23", directory));
     }

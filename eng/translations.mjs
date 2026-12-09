@@ -1,4 +1,4 @@
-// The Runic Translations release the extensions are built and tested against is the RunicArtifex.Translations.Tool
+// The Runic Artifex Translations release the extensions are built and tested against is the RunicArtifex.Translations.Tool
 // version in .config/dotnet-tools.json. The VS Code extension bundles that release's rax.json schema from
 // eng/translations/project-v1.schema.json; this script takes it from the release's RunicArtifex.Translations.Tooling
 // package on nuget.org.

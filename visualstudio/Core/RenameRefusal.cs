@@ -7,7 +7,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// cannot carry out (an invalid name, a catalog that does not compile) with a JSON-RPC error and its reason, as VS Code
 /// shows it; Visual Studio's language client closes the rename box without a message. The middle layer
 /// (<c>Translations/RenameRefusals.cs</c>) sees the error and shows the text decided here in an InfoBar, the status bar
-/// and the Runic Translations Output pane.
+/// and the Runic Artifex Translations Output pane.
 /// </summary>
 public static class RenameRefusal
 {

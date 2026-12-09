@@ -27,13 +27,13 @@ internal static class PageAttach
     /// <summary>How long a Window may take to open its endpoint and page. A paused .NET breakpoint extends it (see <see cref="WaitForPageAsync"/>).</summary>
     public static readonly TimeSpan PageTimeout = TimeSpan.FromMinutes(3);
     /// <summary>
-    /// How long a Window outside Development may take: its host does not open the endpoint (rax-sdk
+    /// How long a Window outside Development may take: its host does not open the endpoint (sdk
     /// specs/desktop/development-host-profile.md), so the wait only covers an application that sets its environment itself.
     /// </summary>
     public static readonly TimeSpan NotDevelopmentTimeout = TimeSpan.FromSeconds(20);
     /// <summary>
     /// How long one page attach may take. A broken JavaScript adapter (a stale <c>.vs</c> folder) can keep it from ever
-    /// completing (editors#23); DevKit then ends the adapter and says so in the Runic SDK Output pane (#44).
+    /// completing (editors#23); DevKit then ends the adapter and says so in the Runic Artifex SDK Output pane (#44).
     /// </summary>
     public static readonly TimeSpan AttachTimeout = TimeSpan.FromSeconds(60);
 

@@ -5,7 +5,7 @@
 Only the latest release of the editor extensions is supported. The extensions
 run the workspace's `RunicArtifex.Translations.Tool` tool; report problems in the
 language server itself to
-[rax-translations-sdk](https://github.com/Runic-Artifex/translations/security/advisories/new).
+[translations](https://github.com/Runic-Artifex/translations/security/advisories/new).
 
 ## Reporting a vulnerability
 

@@ -19,7 +19,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 /// <summary>
 /// What the Translations commands share (VS Code: <c>extension.ts</c> <c>interchangeFolder</c> and <c>runLocalTool</c>):
 /// the rax.json project they act on, running the local <c>rax-translations</c> tool with its output in the
-/// "Runic Translations" Output pane, messages and documents.
+/// "Runic Artifex Translations" Output pane, messages and documents.
 /// </summary>
 internal static class TranslationsWorkspace
 {
@@ -73,7 +73,7 @@ internal static class TranslationsWorkspace
         return picked?.Value;
     }
 
-    /// <summary>The configured <c>dotnet</c> and server assembly (Tools → Options → Runic DevKit, then the environment variables).</summary>
+    /// <summary>The configured <c>dotnet</c> and server assembly (Tools → Options → Runic Artifex DevKit, then the environment variables).</summary>
     public static async Task<TranslationsToolLaunch> LaunchAsync(string project, IReadOnlyList<string> toolArguments, CancellationToken cancellationToken)
     {
         var options = await RaxOptionsPage.GetAsync(cancellationToken);
@@ -86,7 +86,7 @@ internal static class TranslationsWorkspace
 
     /// <summary>
     /// Runs the local tool for <paramref name="project"/>; unless <paramref name="quiet"/>, the command and its output go
-    /// to the Runic Translations Output pane. Returns its standard output.
+    /// to the Runic Artifex Translations Output pane. Returns its standard output.
     /// </summary>
     public static async Task<string> RunToolAsync(string project, IReadOnlyList<string> toolArguments, CancellationToken cancellationToken, bool quiet = false)
     {
@@ -167,7 +167,7 @@ internal static class TranslationsWorkspace
         return documents;
     }
 
-    /// <summary>The Runic language client (MEF), for custom requests.</summary>
+    /// <summary>The Runic Artifex language client (MEF), for custom requests.</summary>
     public static async Task<RaxLanguageClient> LanguageClientAsync(CancellationToken cancellationToken)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);

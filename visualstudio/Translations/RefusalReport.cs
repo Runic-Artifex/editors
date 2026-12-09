@@ -12,7 +12,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
 /// Tells the user that DevKit or the language server refused a Translations refactoring: the main window's InfoBar
-/// (one at a time, with "Show output"), the status bar and the Runic Translations Output pane. Shared by
+/// (one at a time, with "Show output"), the status bar and the Runic Artifex Translations Output pane. Shared by
 /// <see cref="RenameRefusals"/> and <see cref="NewFolders"/>, so a second refusal replaces the first one's InfoBar.
 /// </summary>
 internal sealed class RefusalReport
@@ -49,7 +49,7 @@ internal sealed class RefusalReport
         }
     }
 
-    /// <summary>A line in the Runic Translations Output pane only.</summary>
+    /// <summary>A line in the Runic Artifex Translations Output pane only.</summary>
     public static void Note(string message) => _ = RaxSdkState.Background.RunAsync(async () =>
     {
         var pane = await RaxOutput.TranslationsAsync();
