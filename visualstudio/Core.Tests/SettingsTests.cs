@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using TUnit.Core;
 
@@ -7,6 +8,28 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// <summary>Tools → Options → Runic DevKit and its environment-variable fallbacks.</summary>
 public class SettingsTests
 {
+    [Test]
+    public void The_options_keep_the_storage_of_DevKit_024()
+    {
+        // DialogPage\<type's full name>, with the type name of DevKit 0.24's options page.
+        Check.Equal(@"DialogPage\RunicArtifex.DevKit.VisualStudio.Settings.RunicOptionsPage", RaxSettings.OptionsStorage);  // rax-rename: keep
+    }
+
+    [Test]
+    public void The_variables_of_DevKit_024_apply_while_the_new_ones_are_not_set()
+    {
+        var environment = new Dictionary<string, string> { ["RUNIC_DOTNET"] = "/0.24/dotnet", ["RUNIC_TRANSLATIONS_SERVER"] = "/0.24/server.dll" };  // rax-rename: keep
+        string? Read(string name) => environment.TryGetValue(name, out string? value) ? value : null;
+        Check.Equal(("/0.24/dotnet", "RUNIC_DOTNET"), RaxSettings.Variable(RaxSettings.DotnetVariable, Read));  // rax-rename: keep
+        var former = RaxSettings.ServerAssembly("", RaxSettings.Variable(RaxSettings.ServerAssemblyVariable, Read), null)!;
+        Check.Equal("/0.24/server.dll", former.Path);
+        Check.Equal("RUNIC_TRANSLATIONS_SERVER", former.Source, "messages name the variable that was set");  // rax-rename: keep
+        environment["RAX_DOTNET"] = "/0.25/dotnet"; environment["RAX_TRANSLATIONS_SERVER"] = " ";
+        Check.Equal(("/0.25/dotnet", "RAX_DOTNET"), RaxSettings.Variable(RaxSettings.DotnetVariable, Read));
+        Check.Equal("RUNIC_TRANSLATIONS_SERVER", RaxSettings.Variable(RaxSettings.ServerAssemblyVariable, Read).Name, "a blank new variable is not set");  // rax-rename: keep
+        Check.Equal((null, "WEBVIEW2_USER_DATA_FOLDER"), RaxSettings.Variable("WEBVIEW2_USER_DATA_FOLDER", Read));
+    }
+
     [Test]
     public void The_dotnet_option_wins_then_RAX_DOTNET_then_dotnet()
     {

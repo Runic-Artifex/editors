@@ -30,18 +30,42 @@ export function formerExtensionsNotice(installed: (id: string) => boolean): { id
 }
 
 /**
- * New setting → the setting it replaces (here the Translations extension's). The map may chain: the rename (D079.13,
- * D080.7) moves DevKit's own `rax.*` IDs to `rax.*` in 0.25 by adding `rax.x → rax.x` entries, and `rax.x` keeps
- * its own former name, so {@link settingValue} reads `rax.x`, then `rax.x`, then `runicTranslations.x`.
+ * DevKit's own IDs before the rename (D080 Q11, D101.2): DevKit 0.24 named its commands, settings, context keys, debug
+ * type, task type, problem matchers and problem patterns with the former prefix, 0.25 names them `rax`. The former IDs
+ * stay as aliases through 1.0.x, so a user's keybindings, settings, launch.json and tasks.json keep working (D079.13).
+ */
+const formerPrefix = "runic";  // rax-rename: keep
+/** The former spelling of one of DevKit's own IDs (`rax.dev.start`, `rax-dev`, `rax`), or undefined for another ID. */
+export function formerId(id: string): string | undefined {
+  if (id === "rax") return formerPrefix;
+  return /^rax[.-]/.test(id) ? formerPrefix + id.slice("rax".length) : undefined;
+}
+/** Commands DevKit registers without contributing them to the palette (a notification's button runs them). */
+const uncontributedCommands = ["rax.tools.restore"];
+/** Each of DevKit's own commands (the manifest's and the uncontributed ones) with the former ID that runs it too. */
+export function formerCommandAliases(manifest: { contributes?: { commands?: readonly { command: string }[] } }): [former: string, current: string][] {
+  const commands = [...(manifest.contributes?.commands ?? []).map(item => item.command), ...uncontributedCommands];
+  return commands.flatMap(command => { const former = formerId(command); return former ? [[former, command] as [string, string]] : []; });
+}
+
+/**
+ * New setting → the setting it replaces. The map chains: DevKit 0.24's own setting replaced the Translations
+ * extension's, and 0.25's `rax.x` replaces 0.24's (D079.13, D080.7, D101.2), so {@link settingValue} reads `rax.x`,
+ * then DevKit 0.24's, then `runicTranslations.x`.
  */
 export const formerSettings: Readonly<Record<string, string>> = {
-  "rax.dotnetPath":
-    "runicTranslations.dotnetPath",  // rax-rename: keep
-  "rax.translations.serverAssembly":
-    "runicTranslations.serverAssembly",  // rax-rename: keep
-  "rax.translations.trace.server":
-    "runicTranslations.trace.server",  // rax-rename: keep
+  "rax.dotnetPath": "runic.dotnetPath",  // rax-rename: keep
+  "runic.dotnetPath": "runicTranslations.dotnetPath",  // rax-rename: keep
+  "rax.translations.serverAssembly": "runic.translations.serverAssembly",  // rax-rename: keep
+  "runic.translations.serverAssembly": "runicTranslations.serverAssembly",  // rax-rename: keep
+  "rax.translations.trace.server": "runic.translations.trace.server",  // rax-rename: keep
+  "runic.translations.trace.server": "runicTranslations.trace.server",  // rax-rename: keep
 };
+/** The setting a former setting applies to: the end of its chain in {@link formerSettings}. */
+export function currentSetting(former: string): string {
+  const previous = Object.entries(formerSettings).find(([, value]) => value === former)?.[0];
+  return previous ? currentSetting(previous) : former;
+}
 
 /** The Translations commands; each runs as `rax.translations.<name>` and, for compatibility, as `runicTranslations.<name>`. */
 export const translationsCommands = [
@@ -74,7 +98,7 @@ export function settingValue<T>(key: string, fallback: T, read: { inspect(key: s
   return read.get(key) ?? fallback;
 }
 
-/** Whether any former `runicTranslations.*` setting is still set, so the extension can say where it moved. */
+/** Whether any former setting (DevKit 0.24's, or the `runicTranslations.*` ones) is still set, so the extension can say where it moved. */
 export function formerSettingsInUse(inspect: (key: string) => SettingInspection<unknown> | undefined): string[] {
   return Object.values(formerSettings).filter(key => isSet(inspect(key)));
 }

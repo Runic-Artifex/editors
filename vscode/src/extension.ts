@@ -10,7 +10,7 @@ import { OneTimeNotice, errorSummary, localeStatus, parseStatus, statusHtml, sta
 import { RaxSdk } from "./sdk.js";
 import { ServerCommands, advertisedCommands, commandSource, formerNamespace, initializationOptions, refactoringRoute, renameOffset, raxProtocol, serverNames, serverNamespace, type Refactoring, type ServerNames } from "./protocol.js";
 import { isContentModified, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "./refactor-retry.js";
-import { commandId, extensionId, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
+import { commandId, currentSetting, extensionId, formerCommandAliases, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
 import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
 import { isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob } from "./workspace.js";
 import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, librarySchemes, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "./libraries.js";
@@ -441,6 +441,12 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.workspace.onDidChangeTextDocument(event => { if (isRaxDocument(event.document)) scheduleStatusRefresh(); }),
     // status reads the files on disk, so coverage follows saves (watched changes from other tools also invalidate it).
     vscode.workspace.onDidSaveTextDocument(document => { if (isRaxDocument(document) || document.uri.path.endsWith(".review.json")) invalidateProjectStatus(); }));
+  // DevKit 0.24's own command IDs run the same commands, for keybindings and tasks that name them (D101.2). A former
+  // identity that is still installed (noticeFormerExtensions) registers some of them itself; those are skipped.
+  for (const [former, current] of formerCommandAliases(context.extension.packageJSON)) {
+    try { context.subscriptions.push(vscode.commands.registerCommand(former, (...args: unknown[]) => vscode.commands.executeCommand(current, ...args))); }
+    catch (error) { output.warn(`${former} is not an alias of ${current}: ${errorSummary(error)}`); }
+  }
   // Each command runs under its rax.translations.* ID and, for keybindings of the Translations extension, its former runicTranslations.* ID.
   const register = <Options = PreviewOptions>(name: string, action: (options?: Options) => Promise<unknown>) => {
     const run = async (options?: Options) => { try { return await action(options); } catch (error) { output.appendLine(String(error)); commandErrors.push(`${name}: ${String(error)}`); void vscode.window.showErrorMessage(String(error)); } };
@@ -772,11 +778,11 @@ async function offerMigration(context: vscode.ExtensionContext) {
     void vscode.window.showInformationMessage(`rax migrate: ${migrationSummary(await run(false))}. Review the changes, then reload the window.`);
   } catch (error) { void vscode.window.showErrorMessage(String(error)); }
 }
-/** The former runicTranslations.* settings still apply; say where they moved. */
+/** The former settings (DevKit 0.24's and the Translations extension's) still apply; say where they moved. */
 function noticeMovedSettings() {
   const config = vscode.workspace.getConfiguration();
   const former = formerSettingsInUse(key => config.inspect(key));
-  if (former.length) output.warn(`${former.join(", ")} still apply; they moved to rax.dotnetPath, rax.translations.serverAssembly and rax.translations.trace.server.`);
+  if (former.length) output.warn(`${former.map(key => `${key} (now ${currentSetting(key)})`).join(", ")} still ${former.length === 1 ? "applies" : "apply"} while the new setting is not set.`);
 }
 export async function deactivate() {
   previewSelection++;

@@ -506,7 +506,7 @@ test("one notice offers to uninstall the former identities that are still instal
 
 test("the manifest keeps the Translations commands and settings under the new identity, and gates the SDK views", async () => {
   const { readFileSync } = await import("node:fs");
-  const { formerSettings, translationsCommands, commandId, formerCommandId } = await import("../src/identity.js");
+  const { currentSetting, formerSettings, translationsCommands, commandId, formerCommandId } = await import("../src/identity.js");
   const manifest = JSON.parse(readFileSync(join(import.meta.dir, "..", "package.json"), "utf8"));
   expect(`${manifest.publisher}.${manifest.name}`).toBe("runic-artifex.runic-devkit");
   const commands = new Set((manifest.contributes.commands as { command: string }[]).map(command => command.command));
@@ -518,7 +518,9 @@ test("the manifest keeps the Translations commands and settings under the new id
   const properties = manifest.contributes.configuration.properties;
   for (const [setting, former] of Object.entries(formerSettings)) {
     expect(properties[setting]).toBeDefined();
-    expect(properties[former].markdownDeprecationMessage).toContain(setting);
+    // Each former setting names the rax.* setting it applies to.
+    expect(currentSetting(former)).toStartWith("rax.");
+    expect(properties[former].markdownDeprecationMessage).toContain(`#${currentSetting(former)}#`);
   }
   expect(manifest.contributes.views.rax.map((view: { id: string; when: string }) => [view.id, view.when])).toEqual([
     ["rax.devSession", "rax.sdkProject"], ["rax.viewModels", "rax.sdkProject"], ["rax.doctor", "rax.sdkProject"], ["rax.translationsStatus", "rax.translationsProject"]]);
@@ -682,6 +684,63 @@ test("editors#52: the clear line drops only the frontend errors, and the same er
   expect(problems.add(frontendError)).toBe(true);
   expect(problems.add("[dev] Evaluating Views Window project...")).toBe(true);
   expect(problems.problems).toEqual([]);
+});
+
+// DevKit 0.24's own IDs (D080 Q11, D101.2), as its package.json declared them.
+const devKit024Commands = [
+  "runic.translations.restart", "runic.translations.showOutput", "runic.translations.preview", "runic.translations.previewSamples",  // rax-rename: keep
+  "runic.translations.previewLocale", "runic.translations.previewRequestedLocale", "runic.translations.previewTimeZone",  // rax-rename: keep
+  "runic.translations.renameInput", "runic.translations.renameSlot", "runic.translations.extractGroup", "runic.translations.inlineResource",  // rax-rename: keep
+  "runic.translations.renameResource", "runic.translations.exportXliff", "runic.translations.importXliffDryRun",  // rax-rename: keep
+  "runic.translations.overrideLibraryMessage", "runic.translations.showStatus", "runic.translations.importCatalog",  // rax-rename: keep
+  "runic.dev.start", "runic.dev.startNoWindow", "runic.dev.stop", "runic.dev.debugWindow", "runic.dev.openBrowser",  // rax-rename: keep
+  "runic.dev.openSessionFile", "runic.dev.actions", "runic.doctor.run", "runic.dependencies.build", "runic.dependencies.install",  // rax-rename: keep
+  "runic.dependencies.openPackage", "runic.dependencies.show", "runic.dependencies.run", "runic.viewModels.refresh",  // rax-rename: keep
+  "runic.openSourceLocation", "runic.translations.refreshStatusView", "runic.showOutput",  // rax-rename: keep
+];
+
+test("DevKit 0.24's own IDs stay aliases: commands, settings, the debug and task type, problem matchers (D101.2)", async () => {
+  const { formerCommandAliases, formerId, settingValue } = await import("../src/identity.js");
+  expect([formerId("rax.dev.start"), formerId("rax-dev-no-window"), formerId("rax"), formerId("ramf2"), formerId("raxProtocol")])
+    .toEqual(["runic.dev.start", "runic-dev-no-window", "runic", undefined, undefined]);  // rax-rename: keep
+  const manifest = JSON.parse(await Bun.file(join(import.meta.dir, "..", "package.json")).text());
+  const contributes = manifest.contributes;
+  // Every command: 0.24's 34 contributed ones and the notification's tool restore, each running the rax.* command.
+  const aliases = formerCommandAliases(manifest);
+  expect(aliases.map(([former]) => former).sort()).toEqual([...devKit024Commands, "runic.tools.restore"].sort());  // rax-rename: keep
+  for (const [former, current] of aliases) {
+    expect(current).toBe(`rax${former.slice(former.indexOf("."))}`);
+    expect(manifest.activationEvents).toContain(`onCommand:${former}`);
+  }
+  // Settings: a value set under DevKit 0.24's name applies while the rax.* one is not set.
+  const configuration = (values: Record<string, SettingInspection<string>>) => ({ inspect: (key: string) => values[key], get: (key: string) => values[key]?.globalValue ?? values[key]?.defaultValue });
+  expect(settingValue("rax.translations.trace.server", "off", configuration({ "rax.translations.trace.server": { defaultValue: "off" }, "runic.translations.trace.server": { globalValue: "verbose" } }))).toBe("verbose");  // rax-rename: keep
+  expect(settingValue("rax.dotnetPath", "dotnet", configuration({ "runic.dotnetPath": { globalValue: "/0.24/dotnet" }, "runicTranslations.dotnetPath": { globalValue: "/0.20/dotnet" } }))).toBe("/0.24/dotnet");  // rax-rename: keep
+  // launch.json's former debug type: hidden from the debugger list, deprecated, resolved by the extension.
+  const formerDebugger = contributes.debuggers.find((item: { type: string }) => item.type === formerId("rax"));
+  expect(formerDebugger.hiddenWhen).toBe("true");
+  expect(formerDebugger.deprecated).toContain('"type": "rax"');
+  expect(manifest.activationEvents).toContain(`onDebugResolve:${formerId("rax")}`);
+  // tasks.json's former task type takes the same properties.
+  const definition = (type: string) => contributes.taskDefinitions.find((item: { type: string }) => item.type === type);
+  expect({ ...definition(formerId("rax")!), type: "rax" }).toEqual(definition("rax"));
+  // The problem matchers and patterns under their former names are the current ones.
+  for (const key of ["problemMatchers", "problemPatterns"]) {
+    const byName = new Map<string, Record<string, unknown>>(contributes[key].map((item: { name: string }) => [item.name, item]));
+    const current = [...byName.keys()].filter(name => name.startsWith("rax-"));
+    expect(current.length).toBeGreaterThan(0);
+    for (const name of current) {
+      const { name: _name, label: _label, ...rest } = byName.get(formerId(name)!)!;
+      const { name: _currentName, label: _currentLabel, ...expected } = byName.get(name)!;
+      expect(rest).toEqual(expected);
+    }
+  }
+  // The extension resolves the former task and debug types (sdk.ts) and sets the former context keys.
+  const source = await Bun.file(join(import.meta.dir, "..", "src", "sdk.ts")).text();
+  expect(source).toContain("vscode.tasks.registerTaskProvider(formerType,");
+  expect(source).toContain("vscode.debug.registerDebugConfigurationProvider(formerType,");
+  // Only the setContext helper, which sets each key and its former spelling, sets context keys.
+  expect(source.match(/executeCommand\("setContext"/g)?.length).toBe(1);
 });
 
 test("every task type the extension creates is declared in taskDefinitions", async () => {
