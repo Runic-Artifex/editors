@@ -8,7 +8,7 @@ param(
     [string]$ReceiptPath,
     [string]$RootSuffix = 'RaxRamf2',
     # The RunicArtifex.Tool release that the temporary workspace's tool manifest pins for Run Doctor.
-    [string]$RaxToolVersion = '0.21.0',
+    [string]$RaxToolVersion = '0.25.0',
     # The VSIX version that must be installed (run-native-checks.ps1 passes the one it installed).
     [string]$ExpectedVersion = '',
     # A NuGet.config copied into the temporary workspace (the rax-sdk release candidate's, README.md).
@@ -162,12 +162,15 @@ $work = Join-Path $env:TEMP ('rax-vs-host-' + [Guid]::NewGuid().ToString('N'))
 Copy-Item "$root\fixtures\ramf2" "$work\ramf2" -Recurse
 Copy-Item "$root\fixtures\sdk-app" "$work\sdk-app" -Recurse
 $manifest = Get-Content "$root\.config\dotnet-tools.json" -Raw | ConvertFrom-Json
-$manifest.tools | Add-Member 'RunicArtifex.Tool' ([ordered]@{ version = $RaxToolVersion; commands = @('rax') })
+# A version before 0.25.0 is the former tool and command, which DevKit 0.25 still runs (D079.13).
+$formerTool = [version]($RaxToolVersion -replace '-.*$', '') -lt [version]'0.25.0'
+$coreTool = if ($formerTool) { @('dotnet-runic', 'dotnet-runic', 'runic') } else { @('RunicArtifex.Tool', 'rax', 'rax') }  # rax-rename: keep
+$manifest.tools | Add-Member $coreTool[0] ([ordered]@{ version = $RaxToolVersion; commands = @($coreTool[1]) })
 New-Item -ItemType Directory "$work\.config" | Out-Null
 $manifest | ConvertTo-Json -Depth 5 | Set-Content "$work\.config\dotnet-tools.json" -Encoding UTF8
 if ($NuGetConfig) { Copy-Item -LiteralPath $NuGetConfig "$work\NuGet.config" }
 $project = "$work\sdk-app\App.csproj"
-$sessionFile = "$work\sdk-app\obj\rax\dev-session.json"
+$sessionFile = "$work\sdk-app\obj\$($coreTool[2])\dev-session.json"
 $ide = $null; $standIn = $null; $preview = $null
 try {
     Push-Location $work
