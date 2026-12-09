@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TUnit.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
@@ -9,10 +10,42 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 public class SettingsTests
 {
     [Test]
-    public void The_options_keep_the_storage_of_DevKit_024()
+    public void The_options_of_DevKit_024_are_found_where_Visual_Studio_kept_them()
     {
-        // DialogPage\<type's full name>, with the type name of DevKit 0.24's options page.
-        Check.Equal(@"DialogPage\RunicArtifex.DevKit.VisualStudio.Settings.RunicOptionsPage", RaxSettings.OptionsStorage);  // rax-rename: keep
+        // Visual Studio keeps a DialogPage's options under its type name: 2026 in its private settings, older in DialogPage\.
+        Check.Equal("RunicArtifex.DevKit.VisualStudio.Settings.RunicOptionsPage", RaxSettings.FormerOptionsPageType);  // rax-rename: keep
+        Check.Equal(@"ApplicationPrivateSettings\RunicArtifex\DevKit\VisualStudio\Settings\RunicOptionsPage", FormerOptions.FormerCollections[0]);  // rax-rename: keep
+        Check.Equal(@"DialogPage\RunicArtifex.DevKit.VisualStudio.Settings.RunicOptionsPage", FormerOptions.FormerCollections[1]);  // rax-rename: keep
+        Check.Equal(@"ApplicationPrivateSettings\RunicArtifex\DevKit\VisualStudio\Settings\RaxOptionsPage", FormerOptions.Collections("RunicArtifex.DevKit.VisualStudio.Settings.RaxOptionsPage")[0]);
+        Check.Equal("DotnetPath,ServerAssembly,Trace", string.Join(",", FormerOptions.Names), "every option DevKit 0.24's page had");
+    }
+
+    [Test]
+    public void A_stored_option_is_read_without_its_type_prefix()
+    {
+        // The values Visual Studio 18.12 stored for DevKit 0.24 on the test machine (editors#96).
+        Check.Equal(@"C:\Program Files\dotnet\dotnet.exe", FormerOptions.StoredValue(@"0*System.String*C:\Program Files\dotnet\dotnet.exe"));
+        Check.Equal("2", FormerOptions.StoredValue("0*System.Int32*2"));
+        Check.Equal("", FormerOptions.StoredValue("0*System.String*"));
+        Check.Equal("a*b", FormerOptions.StoredValue("0*System.String*a*b"), "only the prefix is removed");
+        Check.Equal("Verbose", FormerOptions.StoredValue("Verbose"), "the registry layout stores the value itself");
+        Check.Equal(@"C:\dotnet\dotnet.exe", FormerOptions.StoredValue(@"C:\dotnet\dotnet.exe"));
+    }
+
+    [Test]
+    public void The_options_of_DevKit_024_apply_while_the_page_has_none_of_its_own()
+    {
+        var former = new Dictionary<string, string> { ["DotnetPath"] = @"0*System.String*C:\dotnet\dotnet.exe", ["Trace"] = "0*System.Int32*2" };
+        string? Former(string name) => former.TryGetValue(name, out string? value) ? value : null;
+
+        var all = FormerOptions.ToCarryOver(readBefore: false, isSet: _ => false, Former);
+        Check.Equal(@"DotnetPath=C:\dotnet\dotnet.exe;Trace=2", string.Join(";", all.Select(option => $"{option.Key}={option.Value}")), "ServerAssembly was not stored, so it is not taken");
+
+        var some = FormerOptions.ToCarryOver(readBefore: false, isSet: name => name == "DotnetPath", Former);
+        Check.Equal("Trace=2", string.Join(";", some.Select(option => $"{option.Key}={option.Value}")), "a value the page stored wins, also an empty one");
+
+        Check.Equal(0, FormerOptions.ToCarryOver(readBefore: true, isSet: _ => false, Former).Count, "once read, an option reset to its default stays reset");
+        Check.Equal(0, FormerOptions.ToCarryOver(readBefore: false, isSet: _ => false, _ => null).Count, "nothing stored by DevKit 0.24");
     }
 
     [Test]
