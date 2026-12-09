@@ -4,6 +4,41 @@ The VS Code extension's changes per runic-editors release. Releases are GitHub
 releases of [runic-editors](https://github.com/Runic-Artifex/runic-editors/releases)
 and, from 0.22.0, versions on the VS Code Marketplace.
 
+## 0.25.0
+
+**Runic Artifex.** DevKit takes the names of the 0.25 rename: its commands and
+settings are `rax.*`, the debug and task types `rax`, the problem matchers
+`$rax-dev…` and the message language `ramf2`. The command category and the
+activity bar say **Runic Artifex**, and the output channels are **Runic Artifex
+SDK** (formerly "Runic") and **Runic Artifex Translations**. The store ID stays
+`runic-artifex.runic-devkit`, so VS Code updates DevKit in place
+(editors#92, #93).
+
+- DevKit 0.24's IDs keep working through 1.0.x: its commands, the
+  `runicTranslations.*` commands, the `runic.*` settings (read when the new
+  setting isn't set, and shown as deprecated), the `runic` debug type in
+  `launch.json` and task type in `tasks.json`, the `$runic-dev…` problem
+  matchers, the context keys and the template's `runic:` task labels (E2).
+- `[rmf2]` language-specific settings no longer apply: move them to `[ramf2]`.
+  One `ramf2` language takes `.mf2`, `.ramf2` and `.rmf2` files, and the
+  grammar's scopes are `source.ramf2` (E3).
+- Projects of either name family: DevKit runs `RunicArtifex.Tool` (`dotnet rax`)
+  and `RunicArtifex.Translations.Tool` (`rax-translations`) or their former IDs
+  from a 0.24 tool manifest, reads `rax.json` and `runic.json`, a 0.24 tool's
+  session file, source map, doctor and status output, and both families of
+  diagnostic codes. Help links of a tool before 0.25 open that release's docs
+  at its tag (editors#90, #92).
+- A 0.24 project's Translations 0.16 language server works: DevKit sends its
+  options in both spellings and uses the one the server advertises, so the
+  preview, message info, library documents, the status bar and configuration
+  sync work with either release (E1).
+- The `rax migrate` offer appears once per workspace where a tool manifest
+  still lists the former IDs; an offer DevKit 0.24 already showed counts (E7).
+- The Marketplace finds DevKit by `rax` and `runic artifex` (E6).
+- Tested against `RunicArtifex.Translations.Tool` 0.17.0 (language server
+  protocol 2, in both spellings). The bundled `rax.json` schema is 0.17.0's:
+  the same rules, with the new names and codes in its descriptions.
+
 ## 0.24.0
 
 **Frontend dependencies.** With runic-sdk 0.24's library packages, the Dev
