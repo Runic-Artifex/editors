@@ -311,7 +311,7 @@ try {
     Passed 'language server started'
     $document.Selection.GotoLine(5)
     [VisualStudioAutomation]::SetForegroundWindow((Get-Process -Id $ide.Id).MainWindowHandle) | Out-Null
-    Run-Command 'Tools.RaxPreviewMessage'
+    Run-Command 'RunicArtifex.PreviewMessage'
     $preview = Preview 'payment'
     Wait-For { if ((Texts $preview) -like '*[[]shop:badge[]] Ready*') { $true } } 'Payment content did not render.' | Out-Null
     $retry = Named $preview 'Retry' ([Windows.Automation.ControlType]::Button)
@@ -337,10 +337,10 @@ try {
     $document.Activate(); $document.Selection.SelectAll(); $document.Selection.Insert($original.Replace('plain = Payment details', 'plain = UNSAVED preview marker'))
     $document.Selection.GotoLine(11)
     $before = @(Get-CimInstance Win32_Process | Where-Object {$_.ParentProcessId -eq $ide.Id -and $_.Name -eq 'dotnet.exe'} | ForEach-Object {$_.ProcessId})
-    Run-Command 'Tools.RaxRestartLanguageServer'
+    Run-Command 'RunicArtifex.RestartLanguageServer'
     $after = Wait-For { Get-CimInstance Win32_Process | Where-Object {$_.ParentProcessId -eq $ide.Id -and $_.Name -eq 'dotnet.exe' -and $_.ProcessId -notin $before} } 'Server did not restart.'
     Start-Sleep -Seconds 2
-    Run-Command 'Tools.RaxPreviewMessage'
+    Run-Command 'RunicArtifex.PreviewMessage'
     $preview = Preview 'plain'
     Wait-For { if ((Texts $preview) -like '*UNSAVED preview marker*') { $true } } 'Restart lost the unsaved buffer.' | Out-Null
     Passed 'Restart Language Server keeps the unsaved buffer'

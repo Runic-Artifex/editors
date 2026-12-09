@@ -79,15 +79,16 @@ public class CommandTableTests
             var button = Buttons().Single(element => (string)element.Attribute("id")! == command.Symbol);
             var strings = button.Element(Vsct + "Strings")!;
             Check.Equal(command.Title, (string?)strings.Element(Vsct + "ButtonText"), command.Symbol);
-            // Runic MF2 Translations' two commands keep their DTE names; the others are Runic.<symbol>.
+            // Every command is RunicArtifex.<symbol> (D101.5), Runic MF2 Translations' two former ones too.
             Check.Equal("." + (command.CanonicalName ?? "RunicArtifex." + command.Symbol), (string?)strings.Element(Vsct + "CanonicalName"), command.Symbol);
             var flags = button.Elements(Vsct + "CommandFlag").Select(flag => flag.Value).ToList();
             Check.True(flags.Contains("DynamicVisibility"), command.Symbol + " lacks DynamicVisibility");
             // Stubs and Runic SDK commands stay hidden until the package shows them.
             Check.Equal(command.Slice != RaxSlice.Implemented || command.SdkOnly, flags.Contains("DefaultInvisible"), command.Symbol + ": a stub or SDK command is DefaultInvisible");
         }
-        Check.Equal("Tools.RaxPreviewMessage", RaxCommandCatalog.Get(RaxCommandIds.PreviewMessage).CanonicalName);
-        Check.Equal("Tools.RaxRestartLanguageServer", RaxCommandCatalog.Get(RaxCommandIds.RestartLanguageServer).CanonicalName);
+        // D101.5: 0.24's names are renamed without a fallback (Visual Studio allows one name per command).
+        var names = Buttons().Select(button => (string)button.Element(Vsct + "Strings")!.Element(Vsct + "CanonicalName")!).ToList();
+        Check.True(names.All(name => name.StartsWith(".RunicArtifex.", StringComparison.Ordinal)), string.Join(", ", names));
     }
 
     [Test]

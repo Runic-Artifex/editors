@@ -13,8 +13,8 @@ public static class RaxCommandIds
     /// <summary>guidRaxCommands. New with the Runic DevKit identity (0.22).</summary>
     public const string CommandSet = "95a991f7-e4e2-4ce5-ad24-454213efa92f";
 
-    // Translations. 0x0100 and 0x0101 are the two commands of Runic MF2 Translations (Tools.RaxPreviewMessage,
-    // Tools.RaxRestartLanguageServer); their canonical names stay.
+    // Translations. 0x0100 and 0x0101 were the two commands of Runic MF2 Translations, which kept their DTE names until
+    // 0.24 (D070.5); since 0.25 every command's canonical name is RunicArtifex.<symbol> (D101.5).
     public const int PreviewMessage = 0x0100;
     public const int RestartLanguageServer = 0x0101;
     public const int ShowTranslationsOutput = 0x0102;
@@ -93,8 +93,8 @@ public static class RaxCommandCatalog
 {
     public static IReadOnlyList<RaxCommand> All { get; } = new[]
     {
-        new RaxCommand(RaxCommandIds.PreviewMessage, nameof(RaxCommandIds.PreviewMessage), "Preview Message", RaxSlice.Implemented, "Tools.RaxPreviewMessage"),
-        new RaxCommand(RaxCommandIds.RestartLanguageServer, nameof(RaxCommandIds.RestartLanguageServer), "Restart Language Server", RaxSlice.Implemented, "Tools.RaxRestartLanguageServer"),
+        new RaxCommand(RaxCommandIds.PreviewMessage, nameof(RaxCommandIds.PreviewMessage), "Preview Message", RaxSlice.Implemented),
+        new RaxCommand(RaxCommandIds.RestartLanguageServer, nameof(RaxCommandIds.RestartLanguageServer), "Restart Language Server", RaxSlice.Implemented),
         new RaxCommand(RaxCommandIds.ShowTranslationsOutput, nameof(RaxCommandIds.ShowTranslationsOutput), "Show Translations Output", RaxSlice.Implemented),
         new RaxCommand(RaxCommandIds.ExportXliff, nameof(RaxCommandIds.ExportXliff), "Export XLIFF...", RaxSlice.Implemented),
         new RaxCommand(RaxCommandIds.ImportXliffDryRun, nameof(RaxCommandIds.ImportXliffDryRun), "Import XLIFF (Dry Run)...", RaxSlice.Implemented),
