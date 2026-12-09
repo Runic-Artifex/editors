@@ -200,7 +200,7 @@ try {
     $version = $installed['RunicArtifex.DevKit.VisualStudio']
     if (!$version) { throw "Runic DevKit is not installed in the $RootSuffix hive; install it with VSIXInstaller /rootSuffix:$RootSuffix." }
     if ($ExpectedVersion -and $version -ne $ExpectedVersion) { throw "Runic DevKit $version is installed, not $ExpectedVersion." }
-    if ($installed['Runic.Artifex.Translations.Rmf2']) { throw "Uninstall Runic MF2 Translations (Runic.Artifex.Translations.Rmf2) from the $RootSuffix hive first." }
+    if ($installed['Runic.Artifex.Translations.Rmf2']) { throw "Uninstall Runic MF2 Translations (Runic.Artifex.Translations.Rmf2) from the $RootSuffix hive first." }  # rax-rename: keep
     Passed "VSIX $version installed in /RootSuffix $RootSuffix"
 
     # 2. Visual Studio opens the solution; the package autoloads on the Runic SDK project (UIContext rule).
