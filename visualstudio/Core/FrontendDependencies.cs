@@ -6,7 +6,7 @@ using System.Linq;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// One frontend package the page depends on: an entry of the session file's <c>dependencies[]</c> (rax-sdk 0.24,
+/// One frontend package the page depends on: an entry of the session file's <c>dependencies[]</c> (SDK 0.24,
 /// "Library packages under dev"), or a package of the build's graph file (VS Code: <c>vscode/src/dependencies.ts</c>
 /// <c>DevDependency</c>). The values are open strings, so a state a later <c>dev</c> adds still shows.
 /// </summary>
@@ -82,7 +82,7 @@ public sealed class DependencyList
 }
 
 /// <summary>
-/// The frontend packages a Window project's page depends on (rax-sdk devtools-library-dx §4.2, S9): the running
+/// The frontend packages a Window project's page depends on (sdk devtools-library-dx §4.2, S9): the running
 /// session's <c>dependencies[]</c>, else the build's <c>obj/rax/frontend-graph.json</c> (<c>rax.frontend-graph/1</c>,
 /// Views targets 0.24), else a stopped session's own list. A session file before 0.24 has no <c>dependencies</c>, and a
 /// project whose targets are older writes no graph; then there are none. Visual Studio's build and F5 build the

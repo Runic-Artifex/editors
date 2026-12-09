@@ -5,7 +5,7 @@ using System.Linq;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// The spelling of the Runic protocol's names (D101.1), with the rules of VS Code's <c>vscode/src/protocol.ts</c>.
+/// The spelling of the Runic Artifex protocol's names (D101.1), with the rules of VS Code's <c>vscode/src/protocol.ts</c>.
 /// Translations 0.17 answers <c>rax/…</c> requests and <c>rax.…</c> commands and advertises <c>experimental.rax</c>.
 /// Translations 0.16, which the tool manifest of a 0.24 project starts, answers only the former spelling
 /// (<see cref="FormerNamespace"/>: its requests, commands and library scheme) and advertises it under

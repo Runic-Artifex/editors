@@ -25,7 +25,7 @@ internal static class JsAdapterProcesses
         return (current.Id, JsDebugAdapters.InstallationRoot(path), sid);
     });
 
-    /// <summary>The adapters, sorted for this Visual Studio; null when the process listing failed (the failure is in the Runic SDK pane).</summary>
+    /// <summary>The adapters, sorted for this Visual Studio; null when the process listing failed (the failure is in the Runic Artifex SDK pane).</summary>
     public static AdapterCensus? Census()
     {
         var processes = List();

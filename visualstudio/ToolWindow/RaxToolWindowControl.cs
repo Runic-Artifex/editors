@@ -13,8 +13,8 @@ namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 /// <summary>
 /// One expander per <see cref="ToolWindowSections.All"/> entry, filled by that section's
 /// <see cref="RaxToolWindowSection"/> (found in this assembly, one per section), so slices change their section
-/// file only. The Runic SDK sections show only in a solution with a Runic SDK project
-/// (<see cref="ToolWindowSections.IsVisible"/>); a solution with only Runic Translations sees the Translations section alone.
+/// file only. The Runic Artifex SDK sections show only in a solution with a Runic Artifex SDK project
+/// (<see cref="ToolWindowSections.IsVisible"/>); a solution with only Runic Artifex Translations sees the Translations section alone.
 /// </summary>
 internal sealed class RaxToolWindowControl : ScrollViewer
 {

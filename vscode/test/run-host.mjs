@@ -11,7 +11,7 @@ import { execFileSync, spawn } from 'node:child_process';
 // when the server advertises it (Translations 0.14 and later). The pinned release speaks protocol 2, so a run against
 // it fails when the server does not; for a local server build, RAX_TRANSLATIONS_PROTOCOL=2
 // (`bun run test:host:protocol2`) insists on it, and without it the test follows what the server advertises.
-// The workspace has a second folder, a copy of fixtures/sdk-app (a Runic SDK project), for the Runic SDK features: a
+// The workspace has a second folder, a copy of fixtures/sdk-app (a Runic Artifex SDK project), for the Runic Artifex SDK features: a
 // stand-in for `dotnet rax dev` (a process whose command line names RunicArtifex.Tool.dll with dev) gives the session file
 // a live process ID, and a stand-in `dotnet` (rax.dotnetPath of that folder) answers `dotnet rax doctor`.
 // F5 of the `rax` type runs against test/coreclr-stand-in, a second development extension that stands in for the C#
@@ -66,7 +66,7 @@ try {
   await writeFile(join(app, 'doctor.json'), JSON.stringify(doctorEnvelope));
   // D087: while dev-session-failure exists, `dotnet rax dev` stops at its start because a frontend package's build failed
   // (RAXDEV1018, as on the 0.24 VM run, part 4, rows 8 and 9), and writes that failure into the session file before it
-  // exits, as rax-sdk 0.24 does; dev-args.log gets its directory and arguments.
+  // exits, as SDK 0.24 does; dev-args.log gets its directory and arguments.
   const source = join(app, 'shared-ui', 'src', 'index.ts');
   const typeError = `${source}(12,14): error TS2322: Type 'string' is not assignable to type 'number'.`;
   const failureMessage = `A frontend package that the page depends on failed to build, so dev did not start: ${typeError}`;
@@ -115,7 +115,7 @@ exec '${realDotnet}' "$@"
   await writeFile(join(app, '.vscode/settings.json'), JSON.stringify({ 'rax.dotnetPath': join(app, 'fake-dotnet.sh') }));
   // Inline Resource deletes a file; the test profile has no trash to move it to.
   await mkdir(join(temporary, 'profile', 'User'), { recursive: true });
-  // The language client's trace goes to the Runic Translations log, in the failure artifact (#40). vscode-languageclient
+  // The language client's trace goes to the Runic Artifex Translations log, in the failure artifact (#40). vscode-languageclient
   // traces only while that channel's level is Trace, which --log sets below.
   await writeFile(join(temporary, 'profile', 'User', 'settings.json'), JSON.stringify({ 'files.enableTrash': false, 'rax.translations.trace.server': 'messages' }));
   const workspaceFile = join(temporary, 'rax.code-workspace');

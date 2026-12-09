@@ -12,7 +12,7 @@ exports.run = async function () {
   assert.equal(vscode.extensions.getExtension('runic-artifex.runic'), undefined);  // rax-rename: keep
   assert.equal(vscode.extensions.getExtension('runic-artifex.runic-translations'), undefined);  // rax-rename: keep
   const api = await extension.activate(); const client = await api.ready(en);
-  // The Runic protocol the server speaks: 2 for a server that advertises experimental.rax (Translations 0.14, the
+  // The Runic Artifex protocol the server speaks: 2 for a server that advertises experimental.rax (Translations 0.14, the
   // NuGet tool CI restores), 1 for Translations 0.13. RAX_TRANSLATIONS_PROTOCOL (run-host.mjs sets 2 for the NuGet
   // tool) makes the run insist on one.
   const protocol = await api.protocol(en);
@@ -298,7 +298,7 @@ async function saveIfDirty(document) {
   if (document.isDirty) assert.equal(await document.save(), true, `${document.uri.fsPath} did not save`);
   assert.equal(document.isDirty, false, `${document.uri.fsPath} still has unsaved changes`);
 }
-/** The Runic SDK features in the second workspace folder, a copy of fixtures/sdk-app. */
+/** The Runic Artifex SDK features in the second workspace folder, a copy of fixtures/sdk-app. */
 async function raxSdk(api, fs) {
   const path = require('node:path');
   const [translations, appFolder] = vscode.workspace.workspaceFolders;
@@ -345,7 +345,7 @@ async function raxSdk(api, fs) {
     webRoot: path.join(appFolder.uri.fsPath, 'bin', 'Debug', 'net10.0', 'www'), pages: [], window: { owner: 'ide', program: 'App', processId: null, starts: 0, environment: { DOTNET_ENVIRONMENT: 'Development' } }, debugEndpoints: [] };
   write(session);
   await waitFor(() => sdk.devState(project).state === 'starting', () => `The session file's starting state was not followed: ${JSON.stringify(sdk.devState(project))}`);
-  // A session before rax-sdk 0.24 has no dependencies[]: no dependency rows, and nothing else changes.
+  // A session before SDK 0.24 has no dependencies[]: no dependency rows, and nothing else changes.
   assert.equal(sdk.dependencies(project), undefined);
   assert.ok(!(await sdk.devTree()).some(row => row.label === 'Frontend dependencies'));
   const sharedUiDirectory = path.join(appFolder.uri.fsPath, 'shared-ui');
@@ -781,9 +781,9 @@ async function untilApplied(api, run, applied, message) {
 /**
  * Runs a refactoring's command, failing the stage with its state when the command has not finished after `limit`
  * milliseconds, instead of the runner killing VS Code at 120 s with no report (#40). The state names the stage, the
- * time, the code action resolves since the command started and how each ended, the Runic documents' versions and
+ * time, the code action resolves since the command started and how each ended, the Runic Artifex documents' versions and
  * unsaved changes, and whether the expected change is there. The language client's trace is in the failure artifact
- * (logs/…/runic-artifex.runic-devkit/Runic Translations.log).
+ * (logs/…/runic-artifex.runic-devkit/Runic Artifex Translations.log).
  */
 async function withinApplyLimit(api, run, applied, message, limit = 15000) {
   const started = Date.now(), resolves = api.resolveLog().filter(entry => entry.started >= started - 1000).length;

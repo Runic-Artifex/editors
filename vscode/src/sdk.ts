@@ -17,7 +17,7 @@ import { launchSettingsPath, parseEnvFile, readLaunchProfiles, selectLaunchProfi
 import { defaultCoreTool, detectWorkspace, projectCoreTool, projectRaxToolVersion, type WorkspaceKind } from "./workspace.js";
 import { formerId } from "./identity.js";
 
-/** What the Runic SDK features need from the rest of the extension. */
+/** What the Runic Artifex SDK features need from the rest of the extension. */
 export interface SdkHost {
   dotnetPath(folder: vscode.WorkspaceFolder): string;
   /** `rax-translations status` of a rax.json project, through the workspace's local tool. */
@@ -70,7 +70,7 @@ function setContext(key: string, value: boolean) {
 const pollInterval = 2000;
 const doctorSource = "rax doctor";
 
-/** A node of the Runic views; `project` names the Runic SDK project it belongs to. */
+/** A node of the Runic Artifex views; `project` names the Runic Artifex SDK project it belongs to. */
 class Node extends vscode.TreeItem {
   children?: () => Node[];
   /** The folder of a frontend dependency's row. */
@@ -96,9 +96,9 @@ class Provider implements vscode.TreeDataProvider<Node> {
 }
 
 /**
- * The Runic SDK features: the `dotnet rax dev` session (start, stop, its session file, tasks with problem matchers),
- * F5 of the Window with `dev --no-window`, `dotnet rax doctor`, Runic diagnostics' code actions, the ViewModels tree
- * of the development source map, and the Translations status view. The SDK views show only in workspaces with a Runic
+ * The Runic Artifex SDK features: the `dotnet rax dev` session (start, stop, its session file, tasks with problem matchers),
+ * F5 of the Window with `dev --no-window`, `dotnet rax doctor`, Runic Artifex diagnostics' code actions, the ViewModels tree
+ * of the development source map, and the Translations status view. The SDK views show only in workspaces with a Runic Artifex
  * SDK project (`rax.sdkProject`); the Translations view with a rax.json project (`rax.translationsProject`).
  */
 export class RaxSdk implements vscode.Disposable {
@@ -117,7 +117,7 @@ export class RaxSdk implements vscode.Disposable {
   private toolRestoreOffer?: { project: string; message: string };
   /** The message of the last F5 that failed before the debugger started (the host test reads it). */
   private f5Failure?: string;
-  /** The Runic SDK projects that are not Window projects (libraries, tests): not `dev` targets. */
+  /** The Runic Artifex SDK projects that are not Window projects (libraries, tests): not `dev` targets. */
   private libraries: string[] = [];
   private readonly devView = new Provider(() => this.devRoots());
   private readonly viewModelsView = new Provider(() => this.viewModelRoots());
@@ -220,7 +220,7 @@ export class RaxSdk implements vscode.Disposable {
     this.rescanTimer = setTimeout(() => { this.rescanTimer = undefined; this.rescan(); }, 300);
   }
 
-  /** Detects the Runic SDK and Translations projects of every workspace folder and sets the context keys of the views. */
+  /** Detects the Runic Artifex SDK and Translations projects of every workspace folder and sets the context keys of the views. */
   rescan() {
     this.kinds.clear();
     const seen = new Set<string>();
@@ -280,7 +280,7 @@ export class RaxSdk implements vscode.Disposable {
       const tool = projectCoreTool(state.project)?.tool;
       // A package whose build failed in the last dev still has an earlier build's exports on disk, so its own state may read
       // "built"; the errors of that dev, which the Problems panel shows, say it failed.
-      // The session file's failure (rax-sdk 0.24) also names the package, however dev was started.
+      // The session file's failure (SDK 0.24) also names the package, however dev was started.
       const failure = this.sessionFailure(state);
       // A project whose first dev failed before any build has no graph yet: the failure's package gets a row of its own.
       const list = withFailedPackage(dependencyList(snapshot.session, isActive(snapshot), () => readFrontendGraph(frontendGraphPaths(state.project, tool))), failure, state.project);
@@ -394,7 +394,7 @@ export class RaxSdk implements vscode.Disposable {
   /** A task of the extension's `rax` type; `dev` gets the `$rax-dev` problem matcher, as the template's task does. */
   private task(state: ProjectState, command: RaxTaskDefinition["command"], noWindow = false, definition?: RaxTaskDefinition, extra: readonly string[] = [], toolVersion = projectRaxToolVersion(state.project)): vscode.Task {
     const dotnet = this.host.dotnetPath(state.folder);
-    // `dotnet rax` (RunicArtifex.Tool) or `dotnet rax` (RunicArtifex.Tool), by what the project's tool manifest lists.
+    // `dotnet runic` (`dotnet-runic`) or `dotnet rax` (`RunicArtifex.Tool`), by what the project's tool manifest lists.  // rax-rename: keep
     const verb = (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb;
     const several = [...this.projects.values()].filter(item => item.folder === state.folder).length > 1;
     const suffix = several ? ` (${basename(state.project)})` : "";
@@ -443,7 +443,7 @@ export class RaxSdk implements vscode.Disposable {
 
   /**
    * The template's task of this label (`rax: dev`, `rax: dev --no-window`, `build`) when the project is the folder's
-   * only Runic SDK project, so the workspace's own tasks.json wins; else the extension's task.
+   * only Runic Artifex SDK project, so the workspace's own tasks.json wins; else the extension's task.
    */
   private async workspaceTask(state: ProjectState, label: string): Promise<vscode.Task | undefined> {
     const own = [...this.projects.values()].filter(item => item.folder.uri.toString() === state.folder.uri.toString());
@@ -468,7 +468,7 @@ export class RaxSdk implements vscode.Disposable {
   }
 
   /**
-   * The failure that stopped the project's last `dev`, from its session file (rax-sdk 0.24, D087), or undefined: while
+   * The failure that stopped the project's last `dev`, from its session file (SDK 0.24, D087), or undefined: while
    * `dev` runs, after a stop without one, for an older tool (no `failure`), and once another `dev` task has started.
    */
   private sessionFailure(state: ProjectState): DevSessionFailure | undefined {
@@ -636,7 +636,7 @@ export class RaxSdk implements vscode.Disposable {
   }
 
   private async resolveWindowDebug(folder: vscode.WorkspaceFolder | undefined, configuration: vscode.DebugConfiguration, token?: vscode.CancellationToken): Promise<vscode.DebugConfiguration | undefined> {
-    // F5 without a launch.json in a Runic SDK workspace gets the Window.
+    // F5 without a launch.json in a Runic Artifex SDK workspace gets the Window.
     if (!configuration.type && !configuration.request && !configuration.name) configuration = { type: "rax", request: "launch", name: "Runic Artifex: Window" };
     if (configuration.type !== "rax") return configuration;
     try {
@@ -856,7 +856,7 @@ export class RaxSdk implements vscode.Disposable {
 
   /**
    * The Problems of every project's `dev` terminal (RunicArtifex.Tool 0.22 and later), as MSBuild's own lines name them, and
-   * of a stopped session's `failure` (rax-sdk 0.24, D087), which VS Code's problem matcher drops when the task that ran
+   * of a stopped session's `failure` (SDK 0.24, D087), which VS Code's problem matcher drops when the task that ran
    * `dev` ends. When DevKit's terminal read the same `dev`, a problem both name shows once.
    */
   private publishDevProblems() {
@@ -1150,7 +1150,7 @@ class DevTerminal implements vscode.Pseudoterminal {
     const write = (data: string) => this.writeEmitter.fire(terminalText(data));
     // Each stream's lines, for the Problems; the two streams interleave whole lines only.
     const output = new LineSplitter(), errors = new LineSplitter();
-    // The last lines go to the Runic channel and messages, which show colour codes raw (0.24.0 checklist P4).
+    // The last lines go to the Runic Artifex SDK channel and messages, which show colour codes raw (0.24.0 checklist P4).
     const keep = (line: string) => { if (plainLine(line).trim()) { this.lastLines.push(plainLine(line).trimEnd()); if (this.lastLines.length > lastLineCount) this.lastLines.shift(); } this.onLine(line); };
     const read = (lines: LineSplitter) => (data: string) => { write(data); for (const line of lines.push(data)) keep(line); };
     child.stdout?.setEncoding("utf8"); child.stdout?.on("data", read(output));

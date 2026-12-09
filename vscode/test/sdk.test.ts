@@ -115,7 +115,7 @@ test("the core tool is RunicArtifex.Tool (rax) or RunicArtifex.Tool (rax), in ei
     writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ tools: { "dotnet-runic": { version: "0.24.0", commands: ["dotnet-runic"] } } }));  // rax-rename: keep
     expect(projectCoreTool(project)?.tool).toBe(formerCoreTool);
     expect(devSessionPath(project, formerCoreTool)).toBe(join(root, "src", "App", "obj", "runic", "dev-session.json"));  // rax-rename: keep
-    // A nearer root manifest without a Runic tool ends the search.
+    // A nearer root manifest without a Runic Artifex tool ends the search.
     writeFileSync(join(root, "src", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: {} }));
     expect(projectCoreTool(project)).toBeUndefined();
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -533,7 +533,7 @@ test("the manifest keeps the Translations commands and settings under the new id
   }
   expect(manifest.contributes.views.rax.map((view: { id: string; when: string }) => [view.id, view.when])).toEqual([
     ["rax.devSession", "rax.sdkProject"], ["rax.viewModels", "rax.sdkProject"], ["rax.doctor", "rax.sdkProject"], ["rax.translationsStatus", "rax.translationsProject"]]);
-  // The template's background patterns (rax-sdk tools/RunicArtifex.Application.Templates/content/rax-app/.vscode/tasks.json).
+  // The template's background patterns (sdk tools/RunicArtifex.Application.Templates/content/rax-app/.vscode/tasks.json).
   const matchers = Object.fromEntries(manifest.contributes.problemMatchers.map((matcher: { name: string; background: unknown }) => [matcher.name, matcher.background]));
   expect(matchers["rax-dev"]).toEqual({ activeOnStart: true, beginsPattern: "^\\[dev\\] (Evaluating|Window exited|Reloading)", endsPattern: "^\\[dev\\] Ready$" });
   expect(matchers["rax-dev-no-window"]).toEqual({ activeOnStart: true, beginsPattern: "^\\[dev\\] Evaluating", endsPattern: "^\\[dev\\] Ready$" });
@@ -638,7 +638,7 @@ test("[dev] Ready drops a fixed build error and keeps the warnings; a new cycle 
   expect(frontend.add("[dev] Evaluating Views Window project...")).toBe(true);
 });
 
-/** dev's output with rax-sdk 0.23's frontend errors (sdk#1212, recorded), around a .NET build error. */
+/** dev's output with SDK 0.23's frontend errors (sdk#1212, recorded), around a .NET build error. */
 const viteOutput = [
   "[dev] Evaluating Views Window project...",
   "[host] /tmp/t1160/App/WorkspaceViewModel.cs(77,26): error CS1002: ; expected [/tmp/t1160/App/App.csproj]",
@@ -967,7 +967,7 @@ test("the tool probe reports missing tools only from dotnet's restore message", 
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 
-// D087: a dev that stops on a failure writes it into the session file (rax-sdk 0.24), so DevKit shows it after the task
+// D087: a dev that stops on a failure writes it into the session file (SDK 0.24), so DevKit shows it after the task
 // that ran dev has ended; VS Code removes a background task's problems then.
 test("a stopped session's failure is read with its diagnostics; a running or older session has none", () => {
   const source = "/repo/shared-ui/src/index.ts";
@@ -1009,8 +1009,8 @@ test("a problem that DevKit's terminal and the session file's failure both name 
   expect(uniqueProblems([terminal, { ...terminal, severity: "warning" as const }, { ...terminal, line: 13 }]).length).toBe(3);
 });
 
-test("dev's lines lose their colour codes and hyperlinks before they reach the Runic Artifex channel or a message", () => {
-  // Vite's colour codes showed raw in Visual Studio's Runic SDK pane (0.24.0 checklist P4); the channel is no terminal either.
+test("dev's lines lose their colour codes and hyperlinks before they reach the Runic Artifex SDK channel or a message", () => {
+  // Vite's colour codes showed raw in Visual Studio's Runic Artifex SDK pane (0.24.0 checklist P4); the channel is no terminal either.
   expect(plainLine("[vite] \x1B[2m01:23:14\x1B[22m \x1B[36m\x1B[1m[vite]\x1B[22m\x1B[39m page reload\r")).toBe("[vite] 01:23:14 [vite] page reload");
   expect(plainLine("see \x1B]8;;https://example.invalid/\x07docs\x1B]8;;\x1B\\")).toBe("see docs");
 });

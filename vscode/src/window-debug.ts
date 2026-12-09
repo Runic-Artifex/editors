@@ -44,7 +44,7 @@ export interface WindowLaunchInput {
  * - **cwd:** the configuration's `cwd`, else the profile's `workingDirectory` against the project folder, else
  *   `RunWorkingDirectory`, else the project folder;
  * - **env**, lowest first: `DOTNET_ENVIRONMENT=Development` (or the session's value) as a default, the profile's
- *   `environmentVariables`, `envFile`, `env`, and last the session's Runic variables (`window.environment`);
+ *   `environmentVariables`, `envFile`, `env`, and last the session's Runic Artifex variables (`window.environment`);
  * - `launchSettingsProfile: null`, so the C# debugger does not apply a profile a second time.
  *
  * Every other attribute of the configuration (`console`, `stopAtEntry`, `justMyCode`, `logging`, …) passes through.
@@ -154,7 +154,7 @@ export interface WindowProjectProfiles { project: string; relative: string; prof
 
 /**
  * Run and Debug's `rax` entries (dynamic and initial): one per Window project and `Project` profile, named
- * "Runic: Acme.App (Mock data)", or one "Runic: Acme.App" for a project with at most one profile.
+ * "Runic Artifex: Acme.App (Mock data)", or one "Runic Artifex: Acme.App" for a project with at most one profile.
  */
 export function windowDebugConfigurations(projects: readonly WindowProjectProfiles[]): Record<string, unknown>[] {
   return projects.flatMap(({ project, relative, profiles }) => {
@@ -165,7 +165,7 @@ export function windowDebugConfigurations(projects: readonly WindowProjectProfil
 }
 
 /**
- * The template's F5 configuration (rax-sdk `.vscode/launch.json`, "Window"): a configuration whose `preLaunchTask` is
+ * The template's F5 configuration (sdk `.vscode/launch.json`, "Window"): a configuration whose `preLaunchTask` is
  * `rax: window`, or else one named `Window`. The extension starts it instead of its own when it exists.
  */
 export function templateWindowConfiguration(configurations: unknown): string | undefined {
@@ -174,7 +174,7 @@ export function templateWindowConfiguration(configurations: unknown): string | u
   return (named.find(item => typeof item.preLaunchTask === "string" && taskLabelsOf("rax: window").includes(item.preLaunchTask) && item.request === "launch") ?? named.find(item => item.name === "Window"))?.name;
 }
 
-/** The template's task labels (rax-sdk `.vscode/tasks.json`); the extension runs a workspace task of that label when there is one. */
+/** The template's task labels (sdk `.vscode/tasks.json`); the extension runs a workspace task of that label when there is one. */
 export const templateTaskLabels = { dev: "rax: dev", devNoWindow: "rax: dev --no-window", devBrowser: "rax: dev --browser", doctor: "rax: doctor", build: "build" } as const;
 /** The 0.24 template's spelling of the same labels (its former prefix), which DevKit accepts through 1.0.x (D079.13). */
 const formerTaskLabelPrefix = "runic: ";  // rax-rename: keep

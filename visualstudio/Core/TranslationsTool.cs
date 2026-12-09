@@ -149,7 +149,7 @@ public static class TranslationsTool
         => $"Imported {(from == CatalogFormat.Resx ? ".resx" : "i18next")}: wrote {WrittenFiles(stdout)} file(s). See the Runic Artifex Translations output for each message.";
 
     /// <summary>
-    /// The error of a failed run: <c>rax-translations xliff export failed (&lt;last line&gt;). See the Runic Translations output.</c>
+    /// The error of a failed run: <c>rax-translations xliff export failed (&lt;last line&gt;). See the Runic Artifex Translations output.</c>
     /// </summary>
     public static string FailureMessage(IReadOnlyList<string> toolArguments, TranslationsToolResult result)
     {

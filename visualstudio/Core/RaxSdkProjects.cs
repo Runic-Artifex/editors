@@ -7,11 +7,11 @@ using System.Text.RegularExpressions;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// Runic SDK projects and their <c>RunicArtifex.Tool</c> tool, as VS Code's <c>vscode/src/workspace.ts</c> finds them.
+/// Runic Artifex SDK projects and their <c>RunicArtifex.Tool</c> tool, as VS Code's <c>vscode/src/workspace.ts</c> finds them.
 /// </summary>
 public static class RaxSdkProjects
 {
-    // A project of either name family is a Runic SDK project through 1.0.x (D079.13, VS Code's workspace.ts): the former
+    // A project of either name family is a Runic Artifex SDK project through 1.0.x (D079.13, VS Code's workspace.ts): the former
     // package and property names of 0.24 and the renamed ones of 0.25. The rename of 0.25 keeps the former names here
     // (rename plan P11).
     internal const string FormerPackageFamily = "Runic";  // rax-rename: keep
@@ -31,14 +31,14 @@ public static class RaxSdkProjects
     private static readonly Regex ToolVersionPattern = new(@"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$");
 
     /// <summary>
-    /// True for a project file of the Runic SDK: a Window project (<c>RaxApplicationFrontendWindowProject</c>), or one
+    /// True for a project file of the Runic Artifex SDK: a Window project (<c>RaxApplicationFrontendWindowProject</c>), or one
     /// that references a <c>RunicArtifex.Application.*</c>, <c>RunicArtifex.Desktop*</c> or <c>RunicArtifex.Platform.*</c> package or project, of
-    /// either name family. A project that references only Runic Translations packages is not one.
+    /// either name family. A project that references only Runic Artifex Translations packages is not one.
     /// </summary>
     public static bool IsSdkProject(string projectText) => WindowProject.IsMatch(projectText) || SdkReference.IsMatch(projectText);
 
     /// <summary>
-    /// True for a Runic SDK project that <c>dotnet rax dev</c> can run, a Window project (VS Code:
+    /// True for a Runic Artifex SDK project that <c>dotnet rax dev</c> can run, a Window project (VS Code:
     /// <c>isWindowProject</c>): one that sets <c>RaxApplicationFrontendWindowProject</c>, or an executable
     /// (<c>OutputType</c> <c>Exe</c> or <c>WinExe</c>, or the Web and Worker SDKs without an <c>OutputType</c>) that is
     /// neither a client library (<c>RaxApplicationFrontendClientLibrary</c>) nor a test project (<c>IsTestProject</c>,
@@ -55,7 +55,7 @@ public static class RaxSdkProjects
         return WebOrWorkerSdk.IsMatch(projectText);
     }
 
-    /// <summary>The Window projects (<see cref="IsWindowProject"/>) among Runic SDK project files; an unreadable file is none.</summary>
+    /// <summary>The Window projects (<see cref="IsWindowProject"/>) among Runic Artifex SDK project files; an unreadable file is none.</summary>
     public static IReadOnlyList<string> WindowProjects(IEnumerable<string> projectFiles)
         => projectFiles.Where(file =>
         {
@@ -63,7 +63,7 @@ public static class RaxSdkProjects
             catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return false; }
         }).ToList();
 
-    /// <summary>The <c>.csproj</c> files among a solution's project files that are Runic SDK projects, sorted and unique.</summary>
+    /// <summary>The <c>.csproj</c> files among a solution's project files that are Runic Artifex SDK projects, sorted and unique.</summary>
     public static IReadOnlyList<string> Find(IEnumerable<string> projectFiles)
     {
         var result = new List<string>();
@@ -81,7 +81,7 @@ public static class RaxSdkProjects
     private static readonly HashSet<string> Skipped = new(StringComparer.OrdinalIgnoreCase) { "bin", "obj", "node_modules", "artifacts", "dist", "www" };
 
     /// <summary>
-    /// The Runic SDK projects below a folder (at most <paramref name="depth"/> levels, skipping hidden, build and
+    /// The Runic Artifex SDK projects below a folder (at most <paramref name="depth"/> levels, skipping hidden, build and
     /// package directories), as VS Code's workspace detection finds them; for a folder opened without a solution.
     /// </summary>
     public static IReadOnlyList<string> Scan(string root, int depth = 4)
@@ -118,7 +118,7 @@ public static class RaxSdkProjects
         => toolVersion != null && ToolVersionPattern.IsMatch(toolVersion) ? "v" + toolVersion : "main";
 }
 
-/// <summary>Links to rax-sdk's documentation for Runic diagnostics and doctor checks (VS Code: <c>vscode/src/diagnostics.ts</c>).</summary>
+/// <summary>Links to sdk's documentation for Runic Artifex diagnostics and doctor checks (VS Code: <c>vscode/src/diagnostics.ts</c>).</summary>
 public static class RaxHelpLinks
 {
     /// <summary>The former families, which a tool of 0.24 or earlier prints (D079.13, D093.5).</summary>
@@ -135,7 +135,7 @@ public static class RaxHelpLinks
         => RaxSdkProjects.HelpRef(toolVersion) is var reference && Regex.Match(reference, @"^v0\.(\d+)\.") is { Success: true } match && int.Parse(match.Groups[1].Value) < 25;
     private static string Repository(string? toolVersion) => IsFormerRelease(toolVersion) ? FormerRepository : "Runic-Artifex/sdk";
 
-    /// <summary>Runic diagnostic codes from <c>dotnet rax</c>, the Bridge generator, the build targets and the Vite plugin (<c>RAXVITE</c>).</summary>
+    /// <summary>Runic Artifex diagnostic codes from <c>dotnet rax</c>, the Bridge generator, the build targets and the Vite plugin (<c>RAXVITE</c>).</summary>
     public static bool IsRaxCode(string code) => RaxCode.IsMatch(code);
 
     /// <summary>

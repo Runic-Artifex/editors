@@ -5,7 +5,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 
-/// <summary>View → Other Windows → Runic, and Tools → Runic → Runic.</summary>
+/// <summary>View → Other Windows → Runic Artifex, and Tools → Runic Artifex → Runic Artifex.</summary>
 internal sealed class ShowToolWindowCommand : RaxCommandHandler
 {
     public override int Id => RaxCommandIds.ShowToolWindow;

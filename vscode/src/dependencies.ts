@@ -4,9 +4,9 @@ import type { DevSession } from "./dev-session.js";
 import { defaultCoreTool, type RaxToolId } from "./workspace.js";
 
 /**
- * The frontend packages that a Window project's page depends on (rax-sdk devtools-library-dx §4.1, S8): a client
+ * The frontend packages that a Window project's page depends on (sdk devtools-library-dx §4.1, S8): a client
  * library's package (`RaxApplicationFrontendClientLibrary`) or a JavaScript workspace package that no .NET project
- * owns. While `dotnet rax dev` runs they come from the session file's `dependencies[]` (rax-sdk 0.24, "Library
+ * owns. While `dotnet rax dev` runs they come from the session file's `dependencies[]` (SDK 0.24, "Library
  * packages under dev"); before that, from the build's `obj/rax/frontend-graph.json` (`rax.frontend-graph/1`, written
  * by the Views targets since 0.24). An older session file has no `dependencies`; then the graph file is read instead.
  */
@@ -67,7 +67,7 @@ export function sessionDependencies(session: DevSession | undefined): DevDepende
   });
 }
 
-/** `rax.frontend-graph/1`, which the Views targets write to `obj/rax/frontend-graph.json` (rax-sdk 0.24). */
+/** `rax.frontend-graph/1`, which the Views targets write to `obj/rax/frontend-graph.json` (SDK 0.24). */
 export const frontendGraphSchema = "rax.frontend-graph/1";
 
 interface GraphPackage { directory: string; package: string | null; kind: string; build: string | null; watch: string | null; exports: string[] }
@@ -161,7 +161,7 @@ export function withOwners(list: DependencyList | undefined, libraries: readonly
 export interface DevFailure { file: string; line: number; column: number; severity: string; code: string; message: string }
 
 /**
- * What the session file's `failure` names (rax-sdk 0.24, D087): the frontend package that failed, the .NET project
+ * What the session file's `failure` names (SDK 0.24, D087): the frontend package that failed, the .NET project
  * that failed, and `dev`'s message.
  */
 export interface NamedFailure { package: string | null; project: string | null; message: string }

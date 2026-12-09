@@ -116,7 +116,7 @@ test("which profile a configuration asks for, and dev's extra arguments", () => 
 });
 
 const launchSettings = `{
-  // The template's profile, then a mock one (scenario M) and kinds Runic does not read.
+  // The template's profile, then a mock one (scenario M) and kinds Runic Artifex does not read.
   "$schema": "https://json.schemastore.org/launchsettings.json",
   "profiles": {
     "Acme.Mock": { "commandName": "Project", "environmentVariables": { "DOTNET_ENVIRONMENT": "Development" } },

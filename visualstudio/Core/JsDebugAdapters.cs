@@ -116,16 +116,16 @@ public static class JsDebugAdapters
         return added.Count > 0 ? added : own;
     }
 
-    /// <summary>The Runic SDK pane's line for orphaned adapters DevKit ended.</summary>
+    /// <summary>The Runic Artifex SDK pane's line for orphaned adapters DevKit ended.</summary>
     public static string EndedOrphansMessage(IReadOnlyList<ProcessEntry> ended) =>
         $"Ended {Count(ended.Count)} that an exited Visual Studio left running ({Ids(ended)}; editors#44).";
 
-    /// <summary>The Runic SDK pane's warning for leftover adapters DevKit does not end.</summary>
+    /// <summary>The Runic Artifex SDK pane's warning for leftover adapters DevKit does not end.</summary>
     public static string UnclearMessage(IReadOnlyList<ProcessEntry> unclear) =>
         $"{Capitalized(Count(unclear.Count))} whose Visual Studio has exited {(unclear.Count == 1 ? "is" : "are")} still running ({Ids(unclear)}), but DevKit cannot tell that {(unclear.Count == 1 ? "it belongs" : "they belong")} to you and to this Visual Studio installation, so it leaves {(unclear.Count == 1 ? "it" : "them")} alone. "
         + "If the JavaScript debugger does not attach, end these node.exe processes in Task Manager (see Troubleshooting in the DevKit README).";
 
-    /// <summary>The Runic SDK pane's line when DevKit ends this Visual Studio's adapter of a hung attach.</summary>
+    /// <summary>The Runic Artifex SDK pane's line when DevKit ends this Visual Studio's adapter of a hung attach.</summary>
     public static string EndedForHungAttachMessage(string reason, IReadOnlyList<ProcessEntry> ended) => ended.Count == 0
         ? $"{reason}: no JavaScript debug adapter of this Visual Studio runs, so DevKit cannot end the attach that is waiting."
         : $"{reason}: ended Visual Studio's JavaScript debug adapter ({Ids(ended)}) so the attach that is waiting ends.";

@@ -59,7 +59,7 @@ export function coverageLine(locale: StatusLocale): string {
   return line;
 }
 
-/** The "Runic: Show Translation Status" view: one table per project, inert (no scripts). */
+/** The "Runic Artifex: Show Translation Status" view: one table per project, inert (no scripts). */
 export function statusHtml(result: StatusResult): string {
   const escape = (value: unknown) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   const tables = result.projects.map(project => {

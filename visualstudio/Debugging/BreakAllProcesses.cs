@@ -29,7 +29,7 @@ internal sealed class BreakAllProcesses : IVsDebuggerEvents
 
     /// <summary>
     /// Before DevKit starts or joins a session with a page of <paramref name="engine"/>: turns the option off for a
-    /// WebView2 page. A failure is reported in the Runic SDK Output pane; the session goes on.
+    /// WebView2 page. A failure is reported in the Runic Artifex SDK Output pane; the session goes on.
     /// </summary>
     public static async Task SuspendForAsync(string engine, string source)
     {

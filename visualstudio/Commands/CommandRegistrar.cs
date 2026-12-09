@@ -11,9 +11,9 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.Commands;
 
 /// <summary>
-/// Registers one <see cref="OleMenuCommand"/> per entry of <see cref="RaxCommandCatalog"/> with its handler. A Runic
+/// Registers one <see cref="OleMenuCommand"/> per entry of <see cref="RaxCommandCatalog"/> with its handler. A Runic Artifex
 /// SDK command (<see cref="RaxCommand.SdkOnly"/>) stays hidden, whatever its handler says, until
-/// <see cref="RaxSdkState"/> has found a Runic SDK project (<see cref="RaxActivation.ShowsSdkFeatures"/>).
+/// <see cref="RaxSdkState"/> has found a Runic Artifex SDK project (<see cref="RaxActivation.ShowsSdkFeatures"/>).
 /// </summary>
 internal static class CommandRegistrar
 {

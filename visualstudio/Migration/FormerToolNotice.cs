@@ -70,7 +70,7 @@ internal static class FormerToolNotice
         catch (Exception error) when (error is InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception) { return false; }
     }
 
-    /// <summary><c>rax migrate --dry-run --json</c>, the report in the Runic SDK pane, then the run on confirmation.</summary>
+    /// <summary><c>rax migrate --dry-run --json</c>, the report in the Runic Artifex SDK pane, then the run on confirmation.</summary>
     private static async Task MigrateAsync(AsyncPackage package, MigrateRunner runner)
     {
         string dotnet = await RaxSdkState.DotnetAsync(package.DisposalToken);

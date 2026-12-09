@@ -7,14 +7,14 @@ using System.Text.RegularExpressions;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// When Visual Studio loads the Runic DevKit package (PARITY §5): only in a solution with a Runic project. Two UI
-/// contexts load it, and the Tools → Runic menu is visible in either:
+/// When Visual Studio loads the Runic Artifex DevKit package (PARITY §5): only in a solution with a Runic Artifex project. Two UI
+/// contexts load it, and the Tools → Runic Artifex menu is visible in either:
 /// <list type="bullet">
-/// <item><see cref="RuleContext"/>, a rule Visual Studio evaluates without loading anything of Runic: a project
-/// with the <c>RaxApplication</c> capability (Runic Views, sdk#1080), a project that imports Runic
+/// <item><see cref="RuleContext"/>, a rule Visual Studio evaluates without loading anything of Runic Artifex: a project
+/// with the <c>RaxApplication</c> capability (Runic Artifex Views, sdk#1080), a project that imports Runic Artifex
 /// Translations' build props, or an active <c>.mf2</c>/<c>.ramf2</c> editor (the language client's content type).</item>
 /// <item><see cref="WorkspaceContext"/>, which a small probe package sets after reading the solution's files with
-/// <see cref="RaxWorkspace.Detect"/>: Runic SDK projects of SDKs without the capability, and Translations
+/// <see cref="RaxWorkspace.Detect"/>: Runic Artifex SDK projects of SDKs without the capability, and Translations
 /// workspaces without a C# project (a <c>rax.json</c>, or a tool manifest with the former Translations tool ID (0.24) or,
 /// after the rename, <c>RunicArtifex.Translations.Tool</c>; <see cref="RaxTools"/>).</item>
 /// </list>
@@ -49,9 +49,9 @@ public static class RaxActivation
     public const string FormerSdkCapability = "RunicApplication";  // rax-rename: keep
 
     /// <summary>
-    /// Whether the Runic SDK commands (Tools → Runic, the tool window's toolbar, the Error List's Run Doctor) and the
+    /// Whether the Runic Artifex SDK commands (Tools → Runic Artifex, the tool window's toolbar, the Error List's Run Doctor) and the
     /// Dev Session, ViewModels and Doctor sections show: once the solution's projects have been read and one of them is a
-    /// Runic SDK project. Until then, and in a solution with only Runic Translations, they stay hidden, and the
+    /// Runic Artifex SDK project. Until then, and in a solution with only Runic Artifex Translations, they stay hidden, and the
     /// Translations commands and section show alone (README "Where to find it").
     /// </summary>
     public static bool ShowsSdkFeatures(bool scanned, int sdkProjects) => scanned && sdkProjects > 0;
@@ -87,7 +87,7 @@ public sealed class RaxWorkspace
         SdkProjects = sdkProjects; TranslationsProjects = translationsProjects; ToolManifests = toolManifests; AllToolManifests = allToolManifests;
     }
 
-    /// <summary><c>.csproj</c> files of the Runic SDK (<see cref="IsRaxSdkProject"/>), sorted.</summary>
+    /// <summary><c>.csproj</c> files of the Runic Artifex SDK (<see cref="IsRaxSdkProject"/>), sorted.</summary>
     public IReadOnlyList<string> SdkProjects { get; }
     /// <summary><c>rax.json</c> files, sorted.</summary>
     public IReadOnlyList<string> TranslationsProjects { get; }
@@ -98,13 +98,13 @@ public sealed class RaxWorkspace
 
     public bool HasSdkProject => SdkProjects.Count > 0;
     public bool IsTranslationsWorkspace => TranslationsProjects.Count > 0 || ToolManifests.Count > 0;
-    /// <summary>True when the Runic DevKit package should load for this solution.</summary>
+    /// <summary>True when the Runic Artifex DevKit package should load for this solution.</summary>
     public bool IsRax => HasSdkProject || IsTranslationsWorkspace;
 
     /// <summary>
-    /// A project file of the Runic SDK: a Window project (<c>RaxApplicationFrontendWindowProject</c>), or one that
+    /// A project file of the Runic Artifex SDK: a Window project (<c>RaxApplicationFrontendWindowProject</c>), or one that
     /// references a <c>RunicArtifex.Application.*</c>, <c>RunicArtifex.Desktop*</c> or <c>RunicArtifex.Platform.*</c> package or project, of
-    /// either name family. A project that references only Runic Translations packages is not one.
+    /// either name family. A project that references only Runic Artifex Translations packages is not one.
     /// </summary>
     public static bool IsRaxSdkProject(string projectText) => RaxSdkProjects.IsSdkProject(projectText);
 
@@ -153,7 +153,7 @@ public sealed class RaxWorkspace
 
     private static string Read(string file)
     {
-        // An unreadable file is not a Runic one.
+        // An unreadable file is not a Runic Artifex one.
         try { return File.ReadAllText(file); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return ""; }
     }

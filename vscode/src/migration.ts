@@ -2,7 +2,7 @@ import { coreTool, formerToolIds, manifestDirectory, manifestTool } from "./work
 
 /**
  * The offer to move a project to the Runic Artifex tool IDs (D079.13, D080.7). `rax migrate` ships with the rename
- * (rax-sdk 0.25, in `RunicArtifex.Tool`), so the offer shows only where that tool is available: a tool manifest lists
+ * (SDK 0.25, in `RunicArtifex.Tool`), so the offer shows only where that tool is available: a tool manifest lists
  * it, or `dotnet rax --version` / `rax --version` runs. Before the rename ships nothing shows.
  */
 export const migrationGuideUri = "https://github.com/Runic-Artifex/editors/blob/main/vscode/README.md#moving-to-the-runic-artifex-tool-ids";

@@ -40,7 +40,7 @@ internal static class ToolRestore
         else SdkOutput.WriteLine($"Restore tools: not run for {Path.GetFileName(project)}; run dotnet tool restore in {Path.GetDirectoryName(project)} before starting again.");
     }
 
-    /// <summary><c>dotnet tool restore</c> in the project's folder; its output goes to the Runic SDK Output pane.</summary>
+    /// <summary><c>dotnet tool restore</c> in the project's folder; its output goes to the Runic Artifex SDK Output pane.</summary>
     public static async Task RestoreAsync(RaxPackage package, string project, CancellationToken cancellationToken)
     {
         string name = Path.GetFileName(project);

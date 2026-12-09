@@ -33,7 +33,7 @@ export function supportsDevSdk022(version: string | undefined): boolean {
 /**
  * The arguments of `dotnet rax dev` for a project. `debugEndpoint` adds `--debug-endpoint` (0.22) to a `dev` with its
  * Window, so a CS-WebUI Window opens its DevTools Protocol port because an IDE asked; `--no-window` needs nothing.
- * `verb` is the project's core tool (`rax` for `RunicArtifex.Tool`, `rax` for `RunicArtifex.Tool`; workspace.ts).
+ * `verb` is the project's core tool (`runic` for `dotnet-runic`, `rax` for `RunicArtifex.Tool`; workspace.ts).  // rax-rename: keep
  */
 export function devArguments(project: string, noWindow: boolean, debugEndpoint = false, verb = "rax"): string[] {
   return [verb, "dev", ...(noWindow ? ["--no-window"] : debugEndpoint ? ["--debug-endpoint"] : []), "--project", project];

@@ -14,11 +14,11 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
-/// The <c>dotnet rax dev</c> session of each Runic SDK project of the solution (VS Code: <c>sdk.ts</c>, the dev parts
+/// The <c>dotnet rax dev</c> session of each Runic Artifex SDK project of the solution (VS Code: <c>sdk.ts</c>, the dev parts
 /// of <c>ProjectState</c>). It follows each project's session file (<see cref="DevSessionFollower"/>) after a file
 /// watcher event and every 2 seconds, because a killed <c>dev</c> leaves <c>"ready"</c> behind (the follower then
 /// touches <c>obj/rax/dev-stopped</c>, so the next F5 builds); starts <c>dev</c> and
-/// <c>dev --no-window</c> as child processes whose output goes to the "Runic SDK" Output pane and whose diagnostics go
+/// <c>dev --no-window</c> as child processes whose output goes to the "Runic Artifex SDK" Output pane and whose diagnostics go
 /// to the Error List (<see cref="DevErrorList"/>); and stops the ones it started. A <c>dev</c> started elsewhere (a
 /// terminal) is followed but cannot be stopped from here: Windows has no clean Ctrl+C for another console (PARITY §7.3).
 /// </summary>
@@ -37,7 +37,7 @@ internal sealed class DevSessionService
 
     private DevSessionService() { }
 
-    /// <summary>The follower's lines (a touched <c>dev-stopped</c>) for the Runic SDK pane, wherever <see cref="SdkOutput"/> points.</summary>
+    /// <summary>The follower's lines (a touched <c>dev-stopped</c>) for the Runic Artifex SDK pane, wherever <see cref="SdkOutput"/> points.</summary>
     private sealed class SdkLines : IRaxOutput
     {
         public static SdkLines Instance { get; } = new();
@@ -85,7 +85,7 @@ internal sealed class DevSessionService
 
     public string SessionPath(string project) => DevSessions.PathFor(project);
 
-    /// <summary>Which dev commands are enabled (the toolbar and Tools → Runic).</summary>
+    /// <summary>Which dev commands are enabled (the toolbar and Tools → Runic Artifex).</summary>
     public DevCommandState CommandState()
     {
         lock (gate) return new DevCommandState(entries.Values.Select(entry => (entry.Follower.Snapshot, entry.Run is { HasExited: false })).ToList());
@@ -98,7 +98,7 @@ internal sealed class DevSessionService
         initialized = true;
         RaxSdkState.Instance.Changed += (_, _) => Sync();
         package.DisposalToken.Register(StopAllOwned);
-        // A dev started from Tools > Runic or the Dev Session view that exits for missing tools: the same offer as F5's.
+        // A dev started from Tools > Runic Artifex or the Dev Session view that exits for missing tools: the same offer as F5's.
         ExitedWithoutWaiter += (project, exit) => _ = package.JoinableTaskFactory.RunAsync(() => ToolRestore.ReportAsync(package, project, exit, package.DisposalToken));
         await DevLaunchGuard.AdviseAsync(package, cancellationToken);
         await TaskScheduler.Default;
@@ -179,7 +179,7 @@ internal sealed class DevSessionService
         Raise();
     }
 
-    /// <summary>VS Code's "Runic dev" status bar item; Visual Studio's status text is shared, so it shows on each change.</summary>
+    /// <summary>VS Code's "Runic Artifex dev" status bar item; Visual Studio's status text is shared, so it shows on each change.</summary>
     private static async Task ShowStatusAsync(string text)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();

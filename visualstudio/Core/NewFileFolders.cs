@@ -148,7 +148,7 @@ public static class NewFileFolders
         return inner.Length > outer.Length && outer.Select((segment, index) => Paths.Equals(segment, inner[index])).All(same => same);
     }
 
-    /// <summary>The message when DevKit refuses an edit, for the InfoBar and the Runic Translations pane.</summary>
+    /// <summary>The message when DevKit refuses an edit, for the InfoBar and the Runic Artifex Translations pane.</summary>
     public static string Refusal(string title, string reason) =>
         $"Runic Artifex Translations did not apply \"{title}\": {reason} Nothing was changed.";
 
@@ -156,7 +156,7 @@ public static class NewFileFolders
     public static string CreateFailed(NewFileFolderPlan plan, string folder, string error) =>
         Refusal(plan.Title, $"it creates {string.Join(", ", plan.Files)}, and DevKit could not create the folder {folder}: {RenameRefusal.Reason(error)}");
 
-    /// <summary>The note after DevKit created folders, for the Runic Translations pane.</summary>
+    /// <summary>The note after DevKit created folders, for the Runic Artifex Translations pane.</summary>
     public static string Created(NewFileFolderPlan plan) =>
         $"{plan.Title}: created {string.Join(", ", plan.Folders)} for {string.Join(", ", plan.Files)} (Visual Studio does not create a new file's folder).";
 

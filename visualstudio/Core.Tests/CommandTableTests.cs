@@ -83,7 +83,7 @@ public class CommandTableTests
             Check.Equal("." + (command.CanonicalName ?? "RunicArtifex." + command.Symbol), (string?)strings.Element(Vsct + "CanonicalName"), command.Symbol);
             var flags = button.Elements(Vsct + "CommandFlag").Select(flag => flag.Value).ToList();
             Check.True(flags.Contains("DynamicVisibility"), command.Symbol + " lacks DynamicVisibility");
-            // Stubs and Runic SDK commands stay hidden until the package shows them.
+            // Stubs and Runic Artifex SDK commands stay hidden until the package shows them.
             Check.Equal(command.Slice != RaxSlice.Implemented || command.SdkOnly, flags.Contains("DefaultInvisible"), command.Symbol + ": a stub or SDK command is DefaultInvisible");
         }
         // D101.5: 0.24's names are renamed without a fallback (Visual Studio allows one name per command).
@@ -111,7 +111,7 @@ public class CommandTableTests
         // View > Other Windows group was.
         foreach (var group in Table.Descendants(Vsct + "Group"))
             Check.True(!((string)group.Element(Vsct + "Parent")!.Attribute("id")!).StartsWith("IDG_", StringComparison.Ordinal), (string)group.Attribute("id")! + " has a group as its parent");
-        // View > Other Windows > Runic opens the tool window: the button sits in that submenu's own group.
+        // View > Other Windows > Runic Artifex opens the tool window: the button sits in that submenu's own group.
         var placements = Table.Descendants(Vsct + "CommandPlacement").Where(placement => (string?)placement.Attribute("id") == nameof(RaxCommandIds.ShowToolWindow));
         Check.True(placements.Any(placement => placement.Element(Vsct + "Parent") is { } parent
             && (string?)parent.Attribute("guid") == "guidSHLMainMenu" && (string?)parent.Attribute("id") == "IDG_VS_WNDO_OTRWNDWS1"), "ShowToolWindow is not in View > Other Windows");

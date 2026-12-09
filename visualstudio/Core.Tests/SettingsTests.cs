@@ -5,7 +5,7 @@ using TUnit.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
-/// <summary>Tools → Options → Runic DevKit and its environment-variable fallbacks.</summary>
+/// <summary>Tools → Options → Runic Artifex DevKit and its environment-variable fallbacks.</summary>
 public class SettingsTests
 {
     [Test]

@@ -22,7 +22,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 /// <c>textDocument/didChange</c> that applies it; after a save, <see cref="InlineEmptiedFiles"/> decides, and the file
 /// is deleted through its project item (<c>ProjectItem.Delete</c>), so source control and Solution Explorer follow.
 /// Only the exact file the edit emptied is deleted, only when it is saved and empty on disk and the files that received
-/// its resources are saved too. A file in no project is left empty, with a note in the Runic Translations pane.
+/// its resources are saved too. A file in no project is left empty, with a note in the Runic Artifex Translations pane.
 /// </summary>
 internal sealed class InlineCleanup : ILanguageClientMiddleLayer2<JToken>, IVsRunningDocTableEvents
 {

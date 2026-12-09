@@ -233,7 +233,7 @@ public class SdkSectionTests
     {
         string app = Path.Combine(Repository, "fixtures", "sdk-app", "App.csproj");
         Check.Same(new[] { app }, RaxSdkProjects.Find(new[] { app, app, Path.Combine(Repository, "fixtures", "ramf2", "rax.json"), "Miscellaneous Files" }));
-        // fixtures/sdk-library's client library (the VS Code host test's dependency) is a Runic SDK project too.
+        // fixtures/sdk-library's client library (the VS Code host test's dependency) is a Runic Artifex SDK project too.
         string library = Path.Combine(Repository, "fixtures", "sdk-library", "SharedUi", "SharedUi.csproj");
         Check.Same(new[] { app, library }, RaxSdkProjects.Scan(Path.Combine(Repository, "fixtures")));
         Check.True(RaxSdkProjects.IsSdkProject("<Project><ItemGroup><ProjectReference Include=\"../RunicArtifex.Desktop.Host/RunicArtifex.Desktop.Host.csproj\" /></ItemGroup></Project>"), "RunicArtifex.Desktop reference");

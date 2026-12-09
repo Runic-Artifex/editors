@@ -12,7 +12,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 /// Shows why the language server refused F2 (editors#32). The server answers a rename it cannot carry out with a
 /// JSON-RPC error and its reason (RequestFailed in protocol 2); Visual Studio's language client passes the error to
 /// this middle layer and then closes the rename box without a message. The layer reports the refusal that
-/// <see cref="RenameRefusal"/> decides on through <see cref="RefusalReport"/> (an InfoBar, the status bar and the Runic
+/// <see cref="RenameRefusal"/> decides on through <see cref="RefusalReport"/> (an InfoBar, the status bar and the Runic Artifex
 /// Translations Output pane), and lets the error continue to Visual Studio unchanged.
 /// </summary>
 internal sealed class RenameRefusals : ILanguageClientMiddleLayer2<JToken>

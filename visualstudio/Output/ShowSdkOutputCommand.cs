@@ -5,7 +5,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Output;
 
-/// <summary>Tools → Runic → Show Runic SDK Output, also on the Runic tool window's toolbar: the "Runic SDK" Output pane.</summary>
+/// <summary>Tools → Runic Artifex → Show Runic Artifex SDK Output, also on the Runic Artifex tool window's toolbar: the "Runic Artifex SDK" Output pane.</summary>
 internal sealed class ShowSdkOutputCommand : RaxCommandHandler
 {
     public override int Id => RaxCommandIds.ShowSdkOutput;

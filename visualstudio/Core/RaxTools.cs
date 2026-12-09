@@ -6,7 +6,7 @@ using System.Linq;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// A Runic tool as a tool manifest names it (VS Code: <c>vscode/src/workspace.ts</c>). The rename (D079, D080.7) gives
+/// A Runic Artifex tool as a tool manifest names it (VS Code: <c>vscode/src/workspace.ts</c>). The rename (D079, D080.7) gives
 /// the core tool the ID <c>RunicArtifex.Tool</c> and the command <c>rax</c> (<c>dotnet rax</c> from a manifest) in place
 /// of <c>RunicArtifex.Tool</c> (<c>dotnet rax</c>), and the Translations tool <c>RunicArtifex.Translations.Tool</c> /
 /// <c>rax-translations</c> in place of <c>RunicArtifex.Translations.Tool</c> / <c>rax-translations</c>.
@@ -25,7 +25,7 @@ public sealed class RaxToolId
     public bool Former { get; }
 }
 
-/// <summary>A Runic tool a manifest lists, its pinned version, and the manifest.</summary>
+/// <summary>A Runic Artifex tool a manifest lists, its pinned version, and the manifest.</summary>
 public sealed class ManifestTool
 {
     internal ManifestTool(RaxToolId tool, string? version, string? manifest) { Tool = tool; Version = version; Manifest = manifest; }

@@ -12,8 +12,8 @@ namespace RunicArtifex.DevKit.VisualStudio.Activation;
 
 /// <summary>
 /// Reads each opened solution's files with <see cref="RaxWorkspace.Detect"/> and activates
-/// <see cref="RaxActivation.WorkspaceContext"/> for a Runic one, which loads <see cref="RaxPackage"/>. It covers what
-/// the rule context cannot see: Translations workspaces without a C# project and Runic SDK projects of SDKs without the
+/// <see cref="RaxActivation.WorkspaceContext"/> for a Runic Artifex one, which loads <see cref="RaxPackage"/>. It covers what
+/// the rule context cannot see: Translations workspaces without a C# project and Runic Artifex SDK projects of SDKs without the
 /// <c>RaxApplication</c> capability. It registers no commands, windows or services.
 /// </summary>
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]

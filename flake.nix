@@ -1,6 +1,6 @@
 {
   description = "Runic editor extensions development environment";
-  # Locked to the same nixpkgs revision as rax-translations-sdk, so both shells share their store paths.
+  # Locked to the same nixpkgs revision as translations, so both shells share their store paths.
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   outputs = { self, nixpkgs }:
     let systems = [ "x86_64-linux" "aarch64-linux" ]; in {

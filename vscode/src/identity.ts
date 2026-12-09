@@ -2,7 +2,7 @@
  * The extension's identity. 0.20 merged the Translations extension (`runic-artifex.runic-translations`) into the one
  * Runic extension (`runic-artifex.runic`); its settings and commands moved from `runicTranslations.*` to `rax.*`.
  * The former settings are still read when the new ones are not set, and the former command IDs still run, so
- * keybindings and settings of the Translations extension keep working. 0.22 renamed the extension to Runic DevKit
+ * keybindings and settings of the Translations extension keep working. 0.22 renamed the extension to Runic Artifex DevKit
  * (`runic-artifex.runic-devkit`, D070.5) before its first Marketplace listing; command IDs and settings stay.
  */
 export const extensionId = "runic-artifex.runic-devkit";

@@ -9,8 +9,8 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
-/// Start dotnet rax dev (Tools → Runic, the tool window's toolbar; VS Code: <c>rax.dev.start</c>): the development
-/// server and the Window, as a child process whose output goes to the "Runic SDK" Output pane and whose diagnostics go to
+/// Start dotnet rax dev (Tools → Runic Artifex, the tool window's toolbar; VS Code: <c>rax.dev.start</c>): the development
+/// server and the Window, as a child process whose output goes to the "Runic Artifex SDK" Output pane and whose diagnostics go to
 /// the Error List.
 /// </summary>
 internal sealed class StartDevCommand : RaxCommandHandler

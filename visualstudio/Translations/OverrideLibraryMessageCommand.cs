@@ -11,7 +11,7 @@ using RunicArtifex.DevKit.VisualStudio.Output;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Override Library Message… (also the MF2 editor's context menu), as VS Code's
+/// Tools → Runic Artifex → Override Library Message… (also the MF2 editor's context menu), as VS Code's
 /// <c>rax.translations.overrideLibraryMessage</c>: choose an installed library catalog (<c>rax/libraryCatalogs</c> from
 /// the language server), a message and a locale; <c>rax-translations overrides add</c> writes
 /// <c>overrides/&lt;catalog&gt;/&lt;locale&gt;.ramf2</c> seeded with the library's text (listing the catalog in rax.json

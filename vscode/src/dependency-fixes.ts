@@ -2,9 +2,9 @@ import { join, relative } from "node:path";
 
 /**
  * The fixes DevKit offers for the frontend workspace and dependency diagnostics of the Views targets and `dotnet rax
- * dev` (rax-sdk 0.24, devtools-library-dx §6): each points at the file to change and offers the change or the command
+ * dev` (SDK 0.24, devtools-library-dx §6): each points at the file to change and offers the change or the command
  * that makes it. Every command runs only on a click (D081.4). They are read from the diagnostic's message, whose wording
- * rax-sdk's `docs/diagnostics.md` documents; a message that does not match gets no fix beyond the catalog link.
+ * sdk's `docs/diagnostics.md` documents; a message that does not match gets no fix beyond the catalog link.
  */
 export type DependencyFix =
   /** Open a file, at a JSON property when it has one. */

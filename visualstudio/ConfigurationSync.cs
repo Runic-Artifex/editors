@@ -11,7 +11,7 @@ using StreamJsonRpc;
 namespace RunicArtifex.DevKit.VisualStudio;
 
 /// <summary>
-/// Opens every <c>rax.json</c> editor buffer on the Runic language server, as VS Code does, so
+/// Opens every <c>rax.json</c> editor buffer on the Runic Artifex language server, as VS Code does, so
 /// configuration-changing refactors include unsaved manifest edits instead of being refused.
 /// Visual Studio's JSON language service keeps the file: the client sends the standard
 /// <c>textDocument/didOpen</c>, <c>didChange</c> (full text) and <c>didClose</c> notifications

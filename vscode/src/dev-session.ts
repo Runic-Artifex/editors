@@ -24,7 +24,7 @@ export interface DevSession {
   pages?: { document: string; file?: string; url?: string | null }[];
   window?: { owner?: "dev" | "ide"; program?: string; processId?: number | null; starts?: number; environment?: Record<string, string> };
   debugEndpoints?: { engine: string; protocol: string; url: string }[];
-  /** Why `dev` stopped, when a failure stopped it (rax-sdk 0.24, D087); read it with {@link sessionFailure}. */
+  /** Why `dev` stopped, when a failure stopped it (SDK 0.24, D087); read it with {@link sessionFailure}. */
   failure?: unknown;
 }
 
@@ -32,14 +32,14 @@ export interface DevSession {
 export interface DevFailureDiagnostic { file: string; line: number; column: number; severity: "error" | "warning"; code: string; message: string }
 
 /**
- * The session file's `failure` (rax-sdk 0.24, D087, tools/RunicArtifex.Tool/README.md, "Session file"): `dev`'s code and
+ * The session file's `failure` (SDK 0.24, D087, tools/RunicArtifex.Tool/README.md, "Session file"): `dev`'s code and
  * message, the .NET project and the frontend package that failed, and the diagnostics of the step that failed, with
  * `dev`'s own line last. `dev` writes it with `"state": "stopped"`, so it outlives the task that ran `dev`: VS Code
  * removes a background task's problems when its process ends.
  */
 export interface DevSessionFailure { code: string; message: string; project: string | null; package: string | null; diagnostics: DevFailureDiagnostic[] }
 
-/** The diagnostics a failure lists at most, as `dev` bounds them (rax-sdk `DevFailure.MaxDiagnostics`). */
+/** The diagnostics a failure lists at most, as `dev` bounds them (sdk `DevFailure.MaxDiagnostics`). */
 export const maxFailureDiagnostics = 100;
 
 const isRootedPath = (file: string) => file.startsWith("/") || file.startsWith("\\\\") || /^[A-Za-z]:[\\/]/.test(file);
@@ -84,7 +84,7 @@ export function devSessionPath(project: string, tool?: RaxToolId): string {
 }
 
 /**
- * The stamp that `dotnet rax dev` touches when it stops (rax-sdk `DevSession.StoppedStampName`). Visual Studio's
+ * The stamp that `dotnet rax dev` touches when it stops (sdk `DevSession.StoppedStampName`). Visual Studio's
  * fast up-to-date check compares it with the build's `rax-www.stamp`, so the next build copies the frontend over the
  * development pages that `dev` left in `www/`.
  */
@@ -137,7 +137,7 @@ export function isDevCommandLine(args: readonly string[]): boolean {
 /**
  * Whether `pid` is a running `dotnet rax dev`. Linux reads `/proc/<pid>/cmdline` and macOS asks `ps`, so a reused
  * process ID of another program reads as stopped. On Windows the process's image must be `dotnet.exe` or the tool's
- * own program (`RunicArtifex.Tool.exe`, `rax.exe`, `RunicArtifex.Tool.exe`; the command line is not checked there). A process that exists but cannot be inspected counts as running.
+ * own program (`dotnet-runic.exe`, `rax.exe`, `RunicArtifex.Tool.exe`; the command line is not checked there). A process that exists but cannot be inspected counts as running.  // rax-rename: keep
  */
 export async function isRunningDevProcess(pid: number, platform: NodeJS.Platform = process.platform): Promise<boolean> {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -177,7 +177,7 @@ export const fileSystemSource: DevSessionSource = {
   read: async path => { try { return await readFile(path, "utf8"); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined; throw error; } },
   isRunning: pid => isRunningDevProcess(pid),
   modified: async path => { try { return (await stat(path)).mtimeMs; } catch { return undefined; } },
-  // As rax-sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change it.
+  // As sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change it.
   // The directory is not created: without obj/rax (a clean), the next build runs anyway.
   touch: async path => { await writeFile(path, ""); const now = new Date(); await utimes(path, now, now); },
 };
