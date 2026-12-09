@@ -93,10 +93,10 @@ test("both extensions are Runic DevKit, with the store identities D070.5 fixed",
   expect(`${MARKETPLACE.publisher}.${MARKETPLACE.visualStudio.internalName}`).toBe(MARKETPLACE.visualStudio.itemName);
   const vscode = JSON.parse(readFileSync(new URL("../../vscode/package.json", import.meta.url), "utf8"));
   expect(`${vscode.publisher}.${vscode.name}`).toBe(MARKETPLACE.vscode.itemName);
-  expect(vscode.displayName).toBe("Runic DevKit");
+  expect(vscode.displayName).toBe("Runic Artifex DevKit");
   const manifest = readFileSync(new URL("../../visualstudio/source.extension.vsixmanifest", import.meta.url), "utf8");
   expect(manifest).toContain(`<Identity Id="${VSIX[1].id}"`);
-  expect(manifest).toContain("<DisplayName>Runic DevKit</DisplayName>");
+  expect(manifest).toContain("<DisplayName>Runic Artifex DevKit</DisplayName>");
   const ci = workflow("ci.yml").jobs;
   expect(ci.vscode.steps.find(step => step.with?.name === "vscode-vsix").with.path).toBe(`vscode/artifacts/${VSIX[0].file}`);
   expect(ci.visualstudio.steps.find(step => step.with?.name === "visualstudio-vsix").with.path).toBe(`visualstudio/artifacts/${VSIX[1].file}`);
@@ -870,7 +870,7 @@ test("VsixPublisher's offline checks refuse a VSIX or publish manifest the Visua
     [24, "VsixPub0024", { edit: longDescription }],
     [24, "VsixPub0024", { edit: text => text.replace(/<Description xml:space="preserve">[^<]*<\/Description>/, '<Description xml:space="preserve"></Description>') }],
     [23, "VsixPub0023", { edit: text => text.replace("<Tags>rax;", `<Tags>${"t".repeat(51)};rax;`) }],
-    [26, "VsixPub0026", { edit: text => text.replace("<DisplayName>Runic DevKit</DisplayName>", `<DisplayName>${"D".repeat(81)}</DisplayName>`) }],
+    [26, "VsixPub0026", { edit: text => text.replace("<DisplayName>Runic Artifex DevKit</DisplayName>", `<DisplayName>${"D".repeat(81)}</DisplayName>`) }],
     // On .NET 10 with ICU any well-formed tag is a culture; .NET Framework also refuses unknown ones (README, "Store rules").
     [25, "VsixPub0025", { edit: text => text.replace('Language="en-US"', 'Language="en US!"') }],
     [18, "VsixPub0018", { edit: text => text.replace('InstallationTarget Id="Microsoft.VisualStudio.Community"', 'InstallationTarget Id="Microsoft.VisualStudio.Unknown"') }],
