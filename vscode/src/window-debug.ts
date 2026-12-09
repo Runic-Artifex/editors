@@ -171,8 +171,12 @@ export function windowDebugConfigurations(projects: readonly WindowProjectProfil
 export function templateWindowConfiguration(configurations: unknown): string | undefined {
   if (!Array.isArray(configurations)) return undefined;
   const named = configurations.filter((item): item is { name: string; preLaunchTask?: unknown; request?: unknown } => !!item && typeof item === "object" && typeof (item as { name?: unknown }).name === "string");
-  return (named.find(item => item.preLaunchTask === "rax: window" && item.request === "launch") ?? named.find(item => item.name === "Window"))?.name;
+  return (named.find(item => typeof item.preLaunchTask === "string" && taskLabelsOf("rax: window").includes(item.preLaunchTask) && item.request === "launch") ?? named.find(item => item.name === "Window"))?.name;
 }
 
 /** The template's task labels (rax-sdk `.vscode/tasks.json`); the extension runs a workspace task of that label when there is one. */
 export const templateTaskLabels = { dev: "rax: dev", devNoWindow: "rax: dev --no-window", devBrowser: "rax: dev --browser", doctor: "rax: doctor", build: "build" } as const;
+/** The 0.24 template's spelling of the same labels (its former prefix), which DevKit accepts through 1.0.x (D079.13). */
+const formerTaskLabelPrefix = "runic: ";  // rax-rename: keep
+/** A template task label and its former spelling, current first. */
+export const taskLabelsOf = (label: string): string[] => label.startsWith("rax: ") ? [label, formerTaskLabelPrefix + label.slice("rax: ".length)] : [label];

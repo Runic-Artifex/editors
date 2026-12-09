@@ -12,7 +12,7 @@ import { codeValue, diagnosticHelpUri, doctorHelpUri, isRaxCode } from "./diagno
 import { doctorArguments, doctorSummary, orderedChecks, parseDoctor, type DoctorCheck, type DoctorReport } from "./doctor.js";
 import { locationText, newestSourceMap, parseSourceMap, sourceMapTree, type SourceLocation, type SourceTreeNode } from "./source-map.js";
 import { coverageLine, errorSummary, type StatusResult } from "./status.js";
-import { buildTasks, devExtraArguments, hasTask, parseRunProperties, requestedProfile, runPropertiesArguments, substitutePath, taskReference, templateTaskLabels, templateWindowConfiguration, windowDebugConfigurations, windowLaunchConfiguration } from "./window-debug.js";
+import { buildTasks, devExtraArguments, hasTask, parseRunProperties, requestedProfile, runPropertiesArguments, substitutePath, taskReference, taskLabelsOf, templateTaskLabels, templateWindowConfiguration, windowDebugConfigurations, windowLaunchConfiguration } from "./window-debug.js";
 import { launchSettingsPath, parseEnvFile, readLaunchProfiles, selectLaunchProfile, type LaunchProfile } from "./launch-settings.js";
 import { defaultCoreTool, detectWorkspace, projectCoreTool, projectRaxToolVersion, type WorkspaceKind } from "./workspace.js";
 
@@ -430,7 +430,9 @@ export class RaxSdk implements vscode.Disposable {
     const own = [...this.projects.values()].filter(item => item.folder.uri.toString() === state.folder.uri.toString());
     if (own.length !== 1) return undefined;
     const tasks = await vscode.tasks.fetchTasks();
-    return tasks.find(task => task.name === label && task.source === "Workspace" && typeof task.scope === "object" && (task.scope as vscode.WorkspaceFolder).uri?.toString() === state.folder.uri.toString());
+    const inFolder = (task: vscode.Task) => task.source === "Workspace" && typeof task.scope === "object" && (task.scope as vscode.WorkspaceFolder).uri?.toString() === state.folder.uri.toString();
+    for (const name of taskLabelsOf(label)) { const task = tasks.find(item => item.name === name && inFolder(item)); if (task) return task; }
+    return undefined;
   }
 
   private runningExecution(state: ProjectState): vscode.TaskExecution | undefined {
@@ -443,7 +445,7 @@ export class RaxSdk implements vscode.Disposable {
     const sameFolder = typeof task.scope === "object" && (task.scope as vscode.WorkspaceFolder).uri?.toString() === state.folder.uri.toString();
     if (!sameFolder) return false;
     if (task.definition.type === "rax" && task.definition.command === "dev") return this.resolveTaskProject(task.definition as RaxTaskDefinition, state.folder) === state.project;
-    return task.source === "Workspace" && labels.includes(task.name);
+    return task.source === "Workspace" && labels.some(label => taskLabelsOf(label).includes(task.name));
   }
 
   /**
