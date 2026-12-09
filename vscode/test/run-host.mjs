@@ -40,7 +40,7 @@ try {
     await cp(join(repository, 'fixtures/ramf2'), folder, { recursive: true });
     if (serverAssembly) {
       await mkdir(join(folder, '.vscode'));
-      await writeFile(join(folder, '.vscode/settings.json'), JSON.stringify({ 'runicTranslations.serverAssembly': resolve(serverAssembly) }));
+      await writeFile(join(folder, '.vscode/settings.json'), JSON.stringify({ 'runicTranslations.serverAssembly': resolve(serverAssembly) }));  // rax-rename: keep
     } else {
       // The repository's NuGet.config keeps packages in .cache/nuget; the temporary workspace has no NuGet.config.
       environment.NUGET_PACKAGES ??= join(repository, '.cache/nuget');

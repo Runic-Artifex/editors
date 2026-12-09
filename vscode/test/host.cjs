@@ -9,8 +9,8 @@ exports.run = async function () {
   const extension = vscode.extensions.getExtension('runic-artifex.runic-devkit');
   assert.ok(extension);
   // The former identities (identity.ts) are not installed next to it.
-  assert.equal(vscode.extensions.getExtension('runic-artifex.runic'), undefined);
-  assert.equal(vscode.extensions.getExtension('runic-artifex.runic-translations'), undefined);
+  assert.equal(vscode.extensions.getExtension('runic-artifex.runic'), undefined);  // rax-rename: keep
+  assert.equal(vscode.extensions.getExtension('runic-artifex.runic-translations'), undefined);  // rax-rename: keep
   const api = await extension.activate(); const client = await api.ready(en);
   // The Runic protocol the server speaks: 2 for a server that advertises experimental.rax (Translations 0.14, the
   // NuGet tool CI restores), 1 for Translations 0.13. RAX_TRANSLATIONS_PROTOCOL (run-host.mjs sets 2 for the NuGet
@@ -72,7 +72,7 @@ exports.run = async function () {
   const reused = await vscode.commands.executeCommand('rax.translations.preview');
   assert.deepEqual(reused.samples, selected.samples, 'Reopening must reuse locale and values without prompts');
   // The former command ID of the Translations extension still runs the command.
-  const changedSamples = await vscode.commands.executeCommand('runicTranslations.previewSamples', {exampleIndex: 0});
+  const changedSamples = await vscode.commands.executeCommand('runicTranslations.previewSamples', {exampleIndex: 0});  // rax-rename: keep
   assert.deepEqual(changedSamples.samples, {count: '1', tone: 'positive'});
   assert.ok(changedSamples.html.includes('<button disabled>'));
   await vscode.commands.executeCommand('rax.translations.previewSamples', {exampleIndex: 1});

@@ -45,7 +45,7 @@ function Install([string[]]$arguments, [string]$what) {
 }
 # Runic MF2 Translations is the former identity (D070.5); in this test hive it would start a second language client.
 if (!$SkipInstall) {
-    Install @('/quiet', "/rootSuffix:$RootSuffix", '/u:Runic.Artifex.Translations.Rmf2') 'uninstall-former'
+    Install @('/quiet', "/rootSuffix:$RootSuffix", '/u:Runic.Artifex.Translations.Rmf2') 'uninstall-former'  # rax-rename: keep
     Install @('/quiet', "/rootSuffix:$RootSuffix", "`"$Vsix`"") 'install'
     # A reinstall into an existing hive can leave a stale MEF catalog without this.
     Start-Process $Executable -ArgumentList '/RootSuffix', $RootSuffix, '/updateconfiguration' -Wait
