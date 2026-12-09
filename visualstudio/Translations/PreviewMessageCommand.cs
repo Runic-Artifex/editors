@@ -34,7 +34,7 @@ internal sealed class PreviewMessageCommand : RaxCommandHandler
         if (document == null || !IsMessageDocument(document)) throw new InvalidOperationException("Place the cursor inside an MF2 message.");
         var selection = (EnvDTE.TextSelection)document.Selection;
         string uri = new Uri(document.FullName).AbsoluteUri;
-        var info = await client.RequestAsync("rax/message", new { textDocument = new { uri }, position = new { line = selection.ActivePoint.Line - 1, character = selection.ActivePoint.LineCharOffset - 1 } }, cancellationToken);
+        var info = await client.RequestAsync(client.Names.Request("message"), new { textDocument = new { uri }, position = new { line = selection.ActivePoint.Line - 1, character = selection.ActivePoint.LineCharOffset - 1 } }, cancellationToken);
         if (info.Value<bool>("isGroup")) throw new InvalidOperationException("Place the cursor inside a message to preview it.");
         var preview = new PreviewWindow(client, uri, info);
         new WindowInteropHelper(preview).Owner = Process.GetCurrentProcess().MainWindowHandle;

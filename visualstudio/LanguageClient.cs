@@ -45,7 +45,10 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
     // configuration-changing refactors from this client. raxProtocol 2 opts in to the language server protocol of
     // Translations 0.14 (F2 for inputs and slots, the Extract Group and Inline Resource code actions, rename
     // confirmation through window/showMessageRequest, the server's own file watcher); Translations 0.13 ignores it.
-    public object? InitializationOptions => new { raxConfigurationSync = true, raxProtocol = 2 };
+    // Both spellings, so a Translations 0.16 server (a 0.24 project) reads them too (D101.1, ServerNames).
+    public object? InitializationOptions => ServerNames.InitializationOptions();
+    /// <summary>The spelling of the names the running server answers, read from its initialize result (D101.1).</summary>
+    internal ServerNames Names { get; } = new();
     internal ConfigurationBuffers Configuration { get; } = new();
     public IEnumerable<string> FilesToWatch => new[] { "**/*.mf2", "**/*.ramf2", "**/rax.json", "**/*.rmf2", "**/runic.json" };  // rax-rename: keep
     // The extension shows its own start-failure InfoBar, once per solution, with install help (ServerStartInfoBar).
@@ -59,7 +62,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
     private Translations.MiddleLayers CreateMiddleLayer()
     {
         var refusals = new Translations.RefusalReport();
-        return new Translations.MiddleLayers(new Translations.LibraryDocuments(RequestAsync), new Translations.InlineCleanup(),
+        return new Translations.MiddleLayers(new Translations.LibraryDocuments(RequestAsync, Names), new Translations.InlineCleanup(),
             new Translations.RenameRefusals(refusals), new Translations.NewFolders(() => solutionFolder, refusals));
     }
     // The open solution's folder at the server's start, a root inside which NewFolders may create folders.
@@ -112,7 +115,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
             try { if (!started.Start()) throw new InvalidOperationException("Could not start the project-local Runic language server."); }
             catch (Win32Exception error) when (error.NativeErrorCode is 2 or 3) { attempt.ExecutableMissing = true; throw; }
             started.BeginErrorReadLine();
-            var tracer = new LspTracer(() => options.Trace, line => pane.OutputStringThreadSafe(line + Environment.NewLine));
+            var tracer = new LspTracer(() => options.Trace, line => pane.OutputStringThreadSafe(line + Environment.NewLine), names: Names);
             return new Connection(new TracingStream(started.StandardOutput.BaseStream, tracer, LspDirection.Received),
                 new TracingStream(started.StandardInput.BaseStream, tracer, LspDirection.Sending));
         }
@@ -169,6 +172,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
     private void DisposeProcess()
     {
         rpc = null; initialized = false;
+        Names.Reset();
         Configuration.Attach(null);
         if (process == null) return;
         try { if (!process.HasExited) process.Kill(); } catch (InvalidOperationException) { }

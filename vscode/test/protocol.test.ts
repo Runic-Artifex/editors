@@ -1,5 +1,6 @@
 import { test, expect } from "bun:test";
-import { ServerCommands, advertisedCommands, commandSource, refactoringRoute, renameOffset, raxProtocol, type Refactoring } from "../src/protocol.js";
+import { ServerCommands, advertisedCommands, commandSource, initializationOptions, refactoringRoute, renameOffset, raxProtocol, serverNames, serverNamespace, type Refactoring } from "../src/protocol.js";
+import { librarySchemes } from "../src/libraries.js";
 import { isContentModified, outdatedActionMessage, refusedActionMessage, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "../src/refactor-retry.js";
 
 // The initialize results of Translations 0.13 (no experimental.rax) and 0.14 with the opt-in, as the servers send them.
@@ -8,6 +9,44 @@ const v1 = { capabilities: { renameProvider: true, executeCommandProvider: { com
 const v2 = { capabilities: { renameProvider: { prepareProvider: true }, executeCommandProvider: { commands },
   experimental: { rax: { protocol: 2, commands, requests: ["rax/documentInfo", "rax/libraryCatalogs", "rax/libraryDocument", "rax/message"] } } },
   serverInfo: { name: "Runic RAMF2", version: "0.14.0" } };
+
+// Translations 0.16, the language server of a 0.24 project, answers in the former spelling only; its initialize result as
+// v0.16.0's language server writes it (D101.1). Translations 0.17 answers v2 above when the client sends both spellings.
+const formerCommands = ["runic.extractGroup", "runic.inlineResource", "runic.markReviewed", "runic.preview", "runic.renameInput", "runic.renameSlot", "runic.renameResource", "runic.renderPreview"];  // rax-rename: keep
+const formerRequests = ["runic/documentInfo", "runic/libraryCatalogs", "runic/libraryDocument", "runic/message"];  // rax-rename: keep
+const v016 = { capabilities: { renameProvider: { prepareProvider: true }, executeCommandProvider: { commands: formerCommands },
+  experimental: { "runic": { protocol: 2, commands: formerCommands, requests: formerRequests } } } };  // rax-rename: keep
+
+test("the client sends its initialization options in both spellings, for Translations 0.17 and 0.16 (D101.1)", () => {
+  expect(initializationOptions()).toEqual({ raxConfigurationSync: true, raxProtocol: 2, "runicConfigurationSync": true, "runicProtocol": 2 });  // rax-rename: keep
+});
+
+test("the client uses the spelling the server advertises: experimental.rax (Translations 0.17) or the former one (0.16)", () => {
+  expect(serverNamespace(v2)).toBe("rax");
+  expect(serverNamespace(v016)).toBe("runic");  // rax-rename: keep
+  expect(raxProtocol(v016)).toBe(2);
+  expect(advertisedCommands(v016)).toEqual(formerCommands);
+  // Both advertised: the current one. Neither (Translations 0.13): the spelling of its commands, else the current one.
+  expect(serverNamespace({ capabilities: { experimental: { rax: { protocol: 2 }, "runic": { protocol: 2 } } } })).toBe("rax");  // rax-rename: keep
+  expect(serverNamespace(v1)).toBe("rax");
+  expect(serverNamespace({ capabilities: { executeCommandProvider: { commands: formerCommands } } })).toBe("runic");  // rax-rename: keep
+  expect(serverNamespace({ capabilities: { experimental: { "runic": true } } })).toBe("rax");  // rax-rename: keep
+  expect(serverNamespace(undefined)).toBe("rax");
+});
+
+test("every request and command the client sends is one the server advertises, in either spelling", () => {
+  const current = serverNames(serverNamespace(v2)), former = serverNames(serverNamespace(v016));
+  expect([current.request("message"), current.command("preview"), current.libraryScheme]).toEqual(["rax/message", "rax.preview", "rax-library"]);
+  expect([former.request("message"), former.command("preview"), former.libraryScheme]).toEqual(["runic/message", "runic.preview", "runic-library"]);  // rax-rename: keep
+  for (const [result, names] of [[v2, current], [v016, former]] as const) {
+    const advertised = (result.capabilities.experimental as Record<string, { requests: string[] }>)[names.namespace];
+    for (const request of ["documentInfo", "libraryCatalogs", "libraryDocument", "message"]) expect(advertised.requests).toContain(names.request(request));
+    for (const command of ["preview", "renderPreview", "renameInput", "renameSlot", "renameResource", "extractGroup", "inlineResource"]) expect(advertisedCommands(result)).toContain(names.command(command));
+    expect(librarySchemes).toContain(names.libraryScheme);
+  }
+  expect(refactoringRoute(1, "renameInput", former)).toEqual({ kind: "command", command: "runic.renameInput" });  // rax-rename: keep
+  expect(refactoringRoute(1, "renameInput", current)).toEqual({ kind: "command", command: "rax.renameInput" });
+});
 
 test("the protocol is experimental.rax.protocol, and 1 for a server that advertises none", () => {
   expect(raxProtocol(v2)).toBe(2);

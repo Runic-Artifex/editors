@@ -29,7 +29,7 @@ internal sealed class OverrideLibraryMessageCommand : RaxCommandHandler
         if (project == null) return;
         var client = await TranslationsWorkspace.LanguageClientAsync(cancellationToken);
         if (!client.IsRunning) throw new InvalidOperationException(ServerNotRunning);
-        var answer = await client.RequestAsync("rax/libraryCatalogs", new { uri = new Uri(project).AbsoluteUri }, cancellationToken);
+        var answer = await client.RequestAsync(client.Names.Request("libraryCatalogs"), new { uri = new Uri(project).AbsoluteUri }, cancellationToken);
         await TaskScheduler.Default;
         var result = LibraryCatalogs.Parse(answer.ToString(Newtonsoft.Json.Formatting.None));
         var pane = await RaxOutput.TranslationsAsync(cancellationToken);

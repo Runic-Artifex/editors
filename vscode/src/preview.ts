@@ -11,18 +11,25 @@ export interface RenderedPreview {
 }
 export interface RenderedRun { name?: string; text?: string | null; options?: Record<string, string>; children?: RenderedRun[] }
 export const escapeHtml = (value: unknown): string => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+/** The built-in markup's namespace: `rax:` (Translations 0.17), and the former one of a 0.24 project's messages through 1.0.x (D101.1). */
+const builtInMarkupPrefixes = ["rax:", "runic:"];  // rax-rename: keep
+/** A built-in markup name without its namespace (`strong` for `rax:strong`), or undefined for other markup. */
+export function builtInMarkup(name: string | undefined): string | undefined {
+  const prefix = name === undefined ? undefined : builtInMarkupPrefixes.find(candidate => name.startsWith(candidate));
+  return prefix && name ? name.slice(prefix.length) : undefined;
+}
 export function renderedPreviewHtml(preview: RenderedPreview): string {
   const render = (run: RenderedRun): string => {
     if (typeof run.text === "string") return escapeHtml(run.text);
     const children = (run.children ?? []).map(render).join("");
-    switch (run.name) {
-      case "rax:strong": case "rax:bold": return `<strong>${children}</strong>`;
-      case "rax:em": case "rax:italic": return `<em>${children}</em>`;
-      case "rax:code": return `<code>${children}</code>`;
-      case "rax:br": return "<br>";
-      case "rax:link": return `<span role="link" aria-disabled="true">${children}</span>`;
-      case "rax:action": return `<button disabled>${children}</button>`;
-      case "rax:icon": return `<span role="img" aria-label="${escapeHtml(run.options?.ref ?? "icon")}">◇</span>`;
+    switch (builtInMarkup(run.name)) {
+      case "strong": case "bold": return `<strong>${children}</strong>`;
+      case "em": case "italic": return `<em>${children}</em>`;
+      case "code": return `<code>${children}</code>`;
+      case "br": return "<br>";
+      case "link": return `<span role="link" aria-disabled="true">${children}</span>`;
+      case "action": return `<button disabled>${children}</button>`;
+      case "icon": return `<span role="img" aria-label="${escapeHtml(run.options?.ref ?? "icon")}">◇</span>`;
       default: return `<span title="${escapeHtml(run.name)}">${children || escapeHtml(run.name)}</span>`;
     }
   };
