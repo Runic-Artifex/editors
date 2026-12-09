@@ -11,7 +11,7 @@ import { DevSessionFollower, devSessionPath, devSessionSchema, raxDevSessionSche
 import { DevProblems, LineSplitter, beginsNoWindowPattern, beginsPattern, diagnosticPattern, parseDevProblem, plainLine, readyPattern, uniqueProblems } from "../src/dev-problems.js";
 import { newestSourceMap, parseSourceMap, sourceMapTree, type SourceMap } from "../src/source-map.js";
 import { coreTool, detectWorkspace, formerCoreTool, formerToolIds, isRaxSdkProject, manifestTool, projectCoreTool, projectRaxToolVersion, raxToolVersion } from "../src/workspace.js";
-import { migrateArguments, migrationOffer, migrationProbeDirectory, migrationSummary, raxVersionArguments } from "../src/migration.js";
+import { migrateArguments, migrationOffer, migrationOfferShown, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments } from "../src/migration.js";
 import { doctorArguments, doctorSummary, orderedChecks, parseDoctor } from "../src/doctor.js";
 import { codeValue, diagnosticHelpUri, isRaxCode } from "../src/diagnostics.js";
 import { formerSettingsInUse, settingValue, type SettingInspection } from "../src/identity.js";
@@ -119,6 +119,15 @@ test("the core tool is RunicArtifex.Tool (rax) or RunicArtifex.Tool (rax), in ei
     writeFileSync(join(root, "src", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: {} }));
     expect(projectCoreTool(project)).toBeUndefined();
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the migration offer stays shown when DevKit 0.24 showed it; DevKit 0.25 writes only its own key (D101.7)", () => {
+  const state = (values: Record<string, unknown>) => (key: string) => values[key];
+  expect(migrationOfferShown(state({}))).toBe(false);
+  expect(migrationOfferShown(state({ [migrationOfferShownKey]: true }))).toBe(true);
+  expect(migrationOfferShown(state({ "runic.migrationOffer.shown": true }))).toBe(true);  // rax-rename: keep
+  expect(migrationOfferShown(state({ "runic.migrationOffer.shown": "yes" }))).toBe(false);  // rax-rename: keep
+  expect(migrationOfferShownKey).toBe("rax.migrationOffer.shown");
 });
 
 test("former tool IDs get a migration offer only where RunicArtifex.Tool is available", () => {

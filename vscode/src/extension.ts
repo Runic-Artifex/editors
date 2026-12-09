@@ -11,7 +11,7 @@ import { RaxSdk } from "./sdk.js";
 import { ServerCommands, advertisedCommands, commandSource, formerNamespace, initializationOptions, refactoringRoute, renameOffset, raxProtocol, serverNames, serverNamespace, type Refactoring, type ServerNames } from "./protocol.js";
 import { isContentModified, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "./refactor-retry.js";
 import { commandId, currentSetting, extensionId, formerCommandAliases, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
-import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
+import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShown, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
 import { isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob } from "./workspace.js";
 import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, librarySchemes, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "./libraries.js";
 
@@ -731,7 +731,7 @@ function noticeFormerExtensions() {
  * ships nothing shows. The offer runs `rax migrate` as a dry run first, then on confirmation.
  */
 async function offerMigration(context: vscode.ExtensionContext) {
-  if (context.workspaceState.get<boolean>(migrationOfferShownKey)) return;
+  if (migrationOfferShown(key => context.workspaceState.get(key))) return;
   const manifests = new Map<string, string>();
   try {
     for (const folder of vscode.workspace.workspaceFolders ?? []) {

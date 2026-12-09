@@ -9,6 +9,10 @@ export const migrationGuideUri = "https://github.com/Runic-Artifex/editors/blob/
 
 /** The workspace state key that records the offer was shown, so it shows once per workspace. */
 export const migrationOfferShownKey = "rax.migrationOffer.shown";
+/** DevKit 0.24's key for the same record: read, never written (D101.7, D090.1), so an offer 0.24 showed stays shown. */
+export const formerMigrationOfferShownKey = "runic.migrationOffer.shown";  // rax-rename: keep
+/** Whether DevKit 0.25 or 0.24 showed the offer in this workspace. */
+export const migrationOfferShown = (get: (key: string) => unknown) => [migrationOfferShownKey, formerMigrationOfferShownKey].some(key => get(key) === true);
 
 /** How `rax migrate` runs: `dotnet rax …` from a manifest (or a `dotnet rax` that resolves), or a global `rax …`. */
 export interface MigrateRunner { directory: string; program: "dotnet" | "rax" }
