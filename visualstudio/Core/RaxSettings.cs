@@ -27,11 +27,10 @@ public static class RaxSettings
     public const string FormerServerAssemblyVariable = "RUNIC_TRANSLATIONS_SERVER";  // rax-rename: keep
 
     /// <summary>
-    /// Where the options page keeps its values in Visual Studio's user settings. A <c>DialogPage</c> stores them under
-    /// <c>DialogPage\&lt;its type's full name&gt;</c>, and DevKit 0.24's page had the former type name; the page keeps
-    /// that collection, so a user's options carry over (D101.2, through 1.0.x and beyond: the name is never shown).
+    /// The full type name of DevKit 0.24's options page. Visual Studio keeps a <c>DialogPage</c>'s values under its
+    /// type name, so the options DevKit 0.24 stored are there (<see cref="FormerOptions"/>, D101.2).
     /// </summary>
-    public const string OptionsStorage = @"DialogPage\RunicArtifex.DevKit.VisualStudio.Settings.RunicOptionsPage";  // rax-rename: keep
+    public const string FormerOptionsPageType = "RunicArtifex.DevKit.VisualStudio.Settings.RunicOptionsPage";  // rax-rename: keep
 
     /// <summary>Where the server assembly option is set, as messages name it.</summary>
     public const string ServerAssemblyOption = "Tools > Options > " + OptionsCategory + " > " + OptionsPage + " > Language server assembly";
