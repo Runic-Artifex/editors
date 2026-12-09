@@ -57,7 +57,8 @@ dotnet tool install RunicArtifex.Translations.Tool --version <VERSION>
 
 | Translations (`RunicArtifex.Translations.Tool`) | Extensions |
 | --- | --- |
-| 0.16.0 | DevKit 0.24.0 and this repository's `main`, the 0.24 release train with Runic Artifex SDK (sdk) 0.24.0 and Runic Artifex Command Line 0.15.0; CI runs the VS Code host test against this release from NuGet. Its language server speaks only protocol 2, which DevKit 0.22 and later ask for; DevKit 0.21 and earlier cannot use it |
+| 0.17.0 | DevKit 0.25.0 and this repository's `main`, the 0.25 release train (the rename to Runic Artifex) with Runic Artifex SDK (sdk) 0.25.0 and Runic Artifex Command Line 0.16.0; CI runs the VS Code host test against this release from NuGet. Its language server speaks protocol 2 in both spellings, the new one (`experimental.rax`) and the former one, so DevKit 0.24 keeps working with it too |
+| 0.16.0 | DevKit 0.24.0, the 0.24 release train with Runic Artifex SDK 0.24.0, under the tool's former ID; DevKit 0.25.0 still works with it (a 0.24 project's language server, which speaks only the former spelling). Its language server speaks only protocol 2, which DevKit 0.22 and later ask for; DevKit 0.21 and earlier cannot use it |
 | 0.15.1 | DevKit 0.23.0 and 0.23.1, with Runic Artifex SDK 0.23.0; 0.24.0 still works with it |
 | 0.15.0 | Use 0.15.1 instead, which fixes a flaw in 0.15.0's pack loading ([GHSA-24g5-pcc5-4fg7](https://github.com/Runic-Artifex/translations/security/advisories/GHSA-24g5-pcc5-4fg7)) |
 | 0.14.0 | DevKit 0.22.0, with its protocol 2 refactorings (F2 for inputs and slots, Extract Group and Inline Resource); 0.23.0 still works with it |
