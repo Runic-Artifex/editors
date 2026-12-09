@@ -72,7 +72,8 @@ editor), and the former command IDs still run, so keybindings keep working:
 | `runicTranslations.trace.server` | `rax.translations.trace.server` |
 | `runicTranslations.<command>`, such as `runicTranslations.preview` | `rax.translations.<command>`, such as `rax.translations.preview` |
 
-The Command Palette titles are unchanged (`Runic: Preview Message`).
+The Command Palette titles are the same; since 0.25 their category is **Runic Artifex**
+(`Runic Artifex: Preview Message`).
 
 ## Moving to the Runic Artifex tool IDs
 
@@ -205,7 +206,7 @@ without a `launch.json`, it uses the extension's `runic` configuration:
 
 ```jsonc
 // .vscode/launch.json
-{ "type": "rax", "request": "launch", "name": "Runic: Window" }
+{ "type": "rax", "request": "launch", "name": "Runic Artifex: Window" }
 ```
 
 It starts `dotnet rax dev --no-window` (or reuses one that runs; a `dev` that
@@ -529,7 +530,7 @@ per locale the messages translated, served by a fallback locale, missing and
 stale, the coverage, and whether missing translations are errors or warnings
 (the locale's `validation.translationCompleteness`), the same report as the
 command line and the Translations Editor. The status bar adds the coverage of
-the active file's locale (`Runic: app · de 87.5%`, details in the tooltip); it
+the active file's locale (`Runic Artifex: app · de 87.5%`, details in the tooltip); it
 follows saved changes.
 
 **Import .resx or i18next Catalog** migrates an existing catalog into the
@@ -609,7 +610,7 @@ open the code action of that kind. With Translations 0.13 they keep their 0.21
 behaviour (a pick list and an input box, a file dialog for Inline), and F2
 renames resources and MF2 locals only. The extension asks the server for
 protocol 2 and falls back when it does not offer it; **Runic Artifex: Show Output**
-logs `Runic protocol 1` or `2` for each workspace folder.
+logs `Runic Artifex protocol 1` or `2` for each workspace folder.
 
 ## VS Code and Visual Studio
 

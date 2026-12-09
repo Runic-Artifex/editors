@@ -332,7 +332,7 @@ test("the VSIX validates rax.json against the schema of the supported Translatio
   // Every command the extension contributes is listed in the README's command tables.
   const readme = readFileSync(join(here, "README.md"), "utf8");
   for (const command of manifest.contributes.commands as { title: string }[])
-    expect(readme).toContain(command.title.replace(/^Runic: /, ""));
+    expect(readme).toContain(command.title.replace(/^Runic Artifex: /, ""));
 });
 
 test("coverage for the file's locale comes from rax-translations status, with its threshold and completeness policy", () => {

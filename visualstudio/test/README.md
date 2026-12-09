@@ -25,7 +25,7 @@ as well as from a console:
    runs `devenv /updateconfiguration` for that instance.
 2. It starts `native-host.ps1` in the signed-in desktop session through a temporary Interactive scheduled task, waits
    for it (`-TimeoutSeconds`, default 900) and removes the task.
-3. It prints the progress log and `PASS Runic DevKit <version> native check`, or fails with the first failed check.
+3. It prints the progress log and `PASS DevKit <version> native check`, or fails with the first failed check.
    The receipt (`-ReceiptPath`, default `visualstudio/artifacts/native-host-<time>.json`), its `.log` and Visual
    Studio's activity log (`.activity.xml`) stay next to each other.
 

@@ -44,7 +44,7 @@ exports.run = async function () {
   // The item shows the catalog and the file's locale once the server answers, then adds the locale's coverage when
   // rax-translations status reports (a separate tool run), so wait for that final text: which one a poll sees first
   // depends on timing.
-  const statusText = /^\$\(globe\) Runic: checkout · en(?: (\d+(?:\.\d+)?%))?$/;
+  const statusText = /^\$\(globe\) Runic Artifex: checkout · en(?: (\d+(?:\.\d+)?%))?$/;
   await waitFor(() => statusText.exec(api.status() ?? '')?.[1] !== undefined, () => `Status bar did not show the catalog, locale and coverage: ${api.status()}`, 30000);
   assert.equal(api.status(), '$(globe) Runic Artifex: checkout · en 100%');
   assert.equal(api.serverState(en), 'running');
@@ -276,7 +276,7 @@ async function protocol2(api, root, fs) {
     await vscode.commands.executeCommand('rax.translations.extractGroup');
   }, () => api.refusedActions().length > refused, 'no refusal warning');
   await waitFor(() => api.refusedActions().length > refused, () => `The refused Extract Group showed no warning (outdated: ${JSON.stringify(api.outdatedActions())}; en.ramf2: ${JSON.stringify(document.getText())})`);
-  assert.match(api.refusedActions().at(-1), /^Runic: "Extract group 'orphan' to orphan\/en\.ramf2" was not applied: \S/);
+  assert.match(api.refusedActions().at(-1), /^Runic Artifex: "Extract group 'orphan' to orphan\/en\.ramf2" was not applied: \S/);
   assert.ok(orphan(), 'A refused Extract Group must leave the group in en.ramf2');
   editor = await vscode.window.showTextDocument(document, { preview: false });
   const start = orphan().index;
@@ -315,7 +315,7 @@ async function raxSdk(api, fs) {
   assert.deepEqual(sdk.projects(), [project]);
   assert.deepEqual(sdk.libraries(), [library]);
   assert.equal(sdk.devState(project).state, 'none');
-  await waitFor(() => /Runic dev: not started/.test(sdk.devLabel()), () => `Status bar: ${sdk.devLabel()}`);
+  await waitFor(() => /Runic Artifex dev: not started/.test(sdk.devLabel()), () => `Status bar: ${sdk.devLabel()}`);
   stage = 'tasks';
   const tasks = await vscode.tasks.fetchTasks({ type: 'rax' });
   assert.deepEqual(tasks.map(task => task.name).sort(), ['build', 'dev', 'dev --no-window', 'doctor']);
