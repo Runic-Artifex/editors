@@ -146,8 +146,7 @@ internal sealed class TranslationStatusState : IVsRunningDocTableEvents
     {
         if (string.IsNullOrEmpty(path)) return false;
         string name = Path.GetFileName(path);
-        return name.Equals("rax.json", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".review.json", StringComparison.OrdinalIgnoreCase)
-            || name.EndsWith(".ramf2", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".mf2", StringComparison.OrdinalIgnoreCase);
+        return RaxFiles.IsProjectFile(name) || name.EndsWith(".review.json", StringComparison.OrdinalIgnoreCase) || RaxFiles.IsMessageFile(name);
     }
 
     public int OnAfterFirstDocumentLock(uint docCookie, uint dwRDTLockType, uint dwReadLocksRemaining, uint dwEditLocksRemaining) => VSConstants.S_OK;

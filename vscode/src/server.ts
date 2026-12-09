@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { manifestDirectory, toolManifestsAbove, translationsTools } from "./workspace.js";
+import { manifestDirectory, toolManifestsAbove, translationsProjectFiles, translationsTools } from "./workspace.js";
 
 export interface ServerLaunch { command: string; args: string[]; cwd: string }
 /**
@@ -10,7 +10,7 @@ export interface ServerLaunch { command: string; args: string[]; cwd: string }
  */
 export function sourceWatchRoots(root: string): string[] {
   const workspace = canonicalPath(root);
-  const config = [join(workspace, "rax.json"), join(workspace, "translations", "rax.json")]
+  const config = translationsProjectFiles.flatMap(name => [join(workspace, name), join(workspace, "translations", name)])
     .find(path => existsSync(path));
   if (!config) return [workspace];
   let settings: unknown;
@@ -75,7 +75,7 @@ export function serverLaunch(root: string, dotnet: string, assembly: string): Se
 
 /** The project manifest a workspace folder's commands use: `rax.json`, else `translations/rax.json`. */
 export function projectManifest(root: string): string | undefined {
-  return [join(root, "rax.json"), join(root, "translations", "rax.json")].find(path => existsSync(path));
+  return translationsProjectFiles.flatMap(name => [join(root, name), join(root, "translations", name)]).find(path => existsSync(path));
 }
 
 /**
@@ -88,8 +88,8 @@ export function nearestProjectManifest(file: string, root: string): string | und
   for (;;) {
     const rel = relative(boundary, directory);
     if (rel.startsWith("..") || isAbsolute(rel)) return undefined;
-    const candidate = join(directory, "rax.json");
-    if (existsSync(candidate)) return candidate;
+    const candidate = translationsProjectFiles.map(name => join(directory, name)).find(path => existsSync(path));
+    if (candidate) return candidate;
     if (directory === boundary) return undefined;
     const parent = dirname(directory);
     if (parent === directory) return undefined;

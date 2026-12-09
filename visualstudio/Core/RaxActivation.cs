@@ -58,6 +58,21 @@ public static class RaxActivation
     public const string MessageContentType = "ramf2";
 }
 
+/// <summary>
+/// The Translations project file and message files of either name family through 1.0.x (D079.13, D079.26, D079.29):
+/// <c>rax.json</c> and <c>.ramf2</c> (Translations 0.17), and the former project file and extension of 0.16, current
+/// first. VS Code: <c>vscode/src/workspace.ts</c>.
+/// </summary>
+public static class RaxFiles
+{
+    public const string FormerProjectFile = "runic.json";  // rax-rename: keep
+    public const string FormerMessageExtension = ".rmf2";  // rax-rename: keep
+    public static IReadOnlyList<string> ProjectFiles { get; } = new[] { "rax.json", FormerProjectFile };
+    public static IReadOnlyList<string> MessageExtensions { get; } = new[] { ".mf2", ".ramf2", FormerMessageExtension };
+    public static bool IsProjectFile(string name) => ProjectFiles.Contains(name, StringComparer.OrdinalIgnoreCase);
+    public static bool IsMessageFile(string path) => MessageExtensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
+}
+
 /// <summary>What a solution directory holds, with the rules of VS Code's <c>vscode/src/workspace.ts</c>.</summary>
 public sealed class RaxWorkspace
 {
@@ -121,7 +136,7 @@ public sealed class RaxWorkspace
             {
                 string name = Path.GetFileName(file);
                 if (name.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)) { if (IsRaxSdkProject(Read(file))) sdk.Add(file); }
-                else if (name == "rax.json") translations.Add(file);
+                else if (RaxFiles.IsProjectFile(name)) translations.Add(file);
             }
             if (level >= depth) return;
             foreach (string child in directories)

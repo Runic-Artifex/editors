@@ -302,7 +302,7 @@ public static class LibraryCatalogs
         var invalid = System.IO.Path.GetInvalidFileNameChars().Concat(new[] { '\\', '/', ':' }).ToArray();
         if (segments.Any(segment => segment.Length == 0 || segment == "." || segment == ".." || segment.IndexOfAny(invalid) >= 0)) return null;
         string name = segments.Last();
-        if (!name.EndsWith(".ramf2", StringComparison.OrdinalIgnoreCase) && !name.EndsWith(".mf2", StringComparison.OrdinalIgnoreCase)) return null;
+        if (!RaxFiles.IsMessageFile(name)) return null;
         return System.IO.Path.Combine(new[] { root, Hash(project) }.Concat(segments).ToArray());
     }
 

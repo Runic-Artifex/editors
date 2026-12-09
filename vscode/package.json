@@ -52,6 +52,7 @@
     "onLanguage:ramf2",
     "workspaceContains:**/*.csproj",
     "workspaceContains:**/rax.json",
+    "workspaceContains:**/runic.json",
     "onDebugResolve:rax",
     "onDebugDynamicConfigurations:rax",
     "onCommand:runicTranslations.restart",
@@ -91,14 +92,18 @@
         ],
         "extensions": [
           ".mf2",
-          ".ramf2"
+          ".ramf2",
+          ".rmf2"
         ],
         "configuration": "./language-configuration.json"
       }
     ],
     "jsonValidation": [
       {
-        "fileMatch": "**/rax.json",
+        "fileMatch": [
+          "**/rax.json",
+          "**/runic.json"
+        ],
         "url": "./dist/schemas/project-v1.schema.json"
       }
     ],

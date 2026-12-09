@@ -12,7 +12,7 @@ import { ServerCommands, advertisedCommands, commandSource, refactoringRoute, re
 import { isContentModified, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "./refactor-retry.js";
 import { commandId, extensionId, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
 import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
-import { toolManifestsAbove } from "./workspace.js";
+import { isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob } from "./workspace.js";
 import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, libraryScheme, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "./libraries.js";
 
 /**
@@ -113,7 +113,7 @@ function projectStatusFor(folder: vscode.WorkspaceFolder, project: string): Prom
 }
 
 function isRaxDocument(document: vscode.TextDocument): boolean {
-  return document.uri.scheme === "file" && (document.languageId === "ramf2" || /(^|\/)rax\.json$/.test(document.uri.path));
+  return document.uri.scheme === "file" && (document.languageId === "ramf2" || isTranslationsProjectFile(document.uri.path.split("/").pop() ?? ""));
 }
 function setServerState(key: string, state: ServerState, failure?: string) {
   serverStates.set(key, { state, failure });
@@ -209,7 +209,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         const launch = serverLaunch(folder.uri.fsPath, dotnetPath(uri), serverAssembly(uri));
         // The manifest is also synchronized by the LSP and must be watched even
         // when a project has no translation files yet.
-        const manifestWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, "**/rax.json"));
+        const manifestWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, `**/${translationsProjectGlob}`));
         let client: LanguageClient | undefined;
         let started = false;
         const forward = (uri: vscode.Uri, type: 1 | 2 | 3) => {
@@ -222,7 +222,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         const watcher = new ForwardedWatchers(
           manifestWatcher,
           () => sourceWatchRoots(folder.uri.fsPath),
-          root => vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(root), "**/*.{mf2,ramf2}")),
+          root => vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(root), `**/${messageGlob}`)),
           forward,
         );
         watchers.set(key, watcher);
@@ -236,7 +236,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         reviewWatchers.set(key, vscode.Disposable.from(reviewWatcher, installWatcher));
         const openingDocuments: Promise<void>[] = [];
         const options: LanguageClientOptions = {
-          documentSelector: [{ scheme: "file", language: "ramf2", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/*.{mf2,ramf2}` }, { scheme: "file", language: "json", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/rax.json` }],
+          documentSelector: [{ scheme: "file", language: "ramf2", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/${messageGlob}` }, { scheme: "file", language: "json", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/${translationsProjectGlob}` }],
           workspaceFolder: folder, outputChannel: output,
           // Protocol 2 (Translations 0.14) when the server speaks it; Translations 0.13 ignores the option.
           initializationOptions: { raxConfigurationSync: true, raxProtocol: requestedProtocol },
@@ -460,7 +460,7 @@ export function activate(context: vscode.ExtensionContext) {
     },
   });
   const changed = (uri: vscode.Uri) => {
-    if (!/\.(r?mf2)$/.test(uri.path) && !uri.path.endsWith("/rax.json")) return;
+    if (!isMessageFile(uri.path) && !isTranslationsProjectFile(uri.path.split("/").pop() ?? "")) return;
     previewRevision++;
     if (previewTimer) clearTimeout(previewTimer);
     previewTimer = setTimeout(() => {
@@ -549,7 +549,7 @@ export function activate(context: vscode.ExtensionContext) {
       const conventional = projectManifest(folder.uri.fsPath);
       if (conventional) found.add(conventional);
     }
-    for (const uri of await vscode.workspace.findFiles("**/rax.json", "**/{node_modules,bin,obj,.git}/**", 200)) found.add(uri.fsPath);
+    for (const uri of await vscode.workspace.findFiles(`**/${translationsProjectGlob}`, "**/{node_modules,bin,obj,.git}/**", 200)) found.add(uri.fsPath);
     const projects = [...found].sort();
     if (projects.length === 0) throw new Error("No rax.json project in the workspace.");
     let project = projects[0];

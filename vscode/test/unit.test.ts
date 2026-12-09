@@ -315,7 +315,7 @@ test("start failures are announced once per folder until reset", () => {
 test("the VSIX validates rax.json against the schema of the supported Translations release, copied at build time", () => {
   const here = join(import.meta.dir, "..");
   const manifest = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-  expect(manifest.contributes.jsonValidation).toEqual([{ fileMatch: "**/rax.json", url: "./dist/schemas/project-v1.schema.json" }]);
+  expect(manifest.contributes.jsonValidation).toEqual([{ fileMatch: ["**/rax.json", "**/runic.json"], url: "./dist/schemas/project-v1.schema.json" }]);  // rax-rename: keep
   const assets = readFileSync(join(here, "package-assets.mjs"), "utf8");
   expect(assets).toContain("join('dist', 'schemas', 'project-v1.schema.json')");
   expect(assets).toContain("'eng', 'translations', 'project-v1.schema.json'");
