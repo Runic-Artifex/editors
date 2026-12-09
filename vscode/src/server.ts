@@ -4,13 +4,13 @@ import { manifestDirectory, toolManifestsAbove, translationsTools } from "./work
 
 export interface ServerLaunch { command: string; args: string[]; cwd: string }
 /**
- * Return a canonical, containment-minimal RMF2 watch plan. The opened workspace
+ * Return a canonical, containment-minimal RAMF2 watch plan. The opened workspace
  * is the security boundary: nested mounts share its recursive watcher, while
  * external or linked mounts require opening a common containing workspace.
  */
 export function sourceWatchRoots(root: string): string[] {
   const workspace = canonicalPath(root);
-  const config = [join(workspace, "runic.json"), join(workspace, "translations", "runic.json")]
+  const config = [join(workspace, "rax.json"), join(workspace, "translations", "rax.json")]
     .find(path => existsSync(path));
   if (!config) return [workspace];
   let settings: unknown;
@@ -73,13 +73,13 @@ export function serverLaunch(root: string, dotnet: string, assembly: string): Se
   return toolLaunch(root, dotnet, assembly, ["lsp"]);
 }
 
-/** The project manifest a workspace folder's commands use: `runic.json`, else `translations/runic.json`. */
+/** The project manifest a workspace folder's commands use: `rax.json`, else `translations/rax.json`. */
 export function projectManifest(root: string): string | undefined {
-  return [join(root, "runic.json"), join(root, "translations", "runic.json")].find(path => existsSync(path));
+  return [join(root, "rax.json"), join(root, "translations", "rax.json")].find(path => existsSync(path));
 }
 
 /**
- * The runic.json of the project a file belongs to: the nearest one in its directory or above, up to and including
+ * The rax.json of the project a file belongs to: the nearest one in its directory or above, up to and including
  * `root` (the workspace folder), as the language server resolves it. Undefined when none is found within `root`.
  */
 export function nearestProjectManifest(file: string, root: string): string | undefined {
@@ -88,7 +88,7 @@ export function nearestProjectManifest(file: string, root: string): string | und
   for (;;) {
     const rel = relative(boundary, directory);
     if (rel.startsWith("..") || isAbsolute(rel)) return undefined;
-    const candidate = join(directory, "runic.json");
+    const candidate = join(directory, "rax.json");
     if (existsSync(candidate)) return candidate;
     if (directory === boundary) return undefined;
     const parent = dirname(directory);
@@ -97,28 +97,28 @@ export function nearestProjectManifest(file: string, root: string): string | und
   }
 }
 
-/** `runic-translations xliff export` of the project into `output`: one XLIFF 2.1 document per translated locale. */
+/** `rax-translations xliff export` of the project into `output`: one XLIFF 2.1 document per translated locale. */
 export function xliffExportArguments(project: string, output: string): string[] {
   return ["xliff", "export", "--project", project, "--output", output];
 }
 
-/** `runic-translations xliff import --dry-run`: the per-unit outcome of importing `source`, without writing files. */
+/** `rax-translations xliff import --dry-run`: the per-unit outcome of importing `source`, without writing files. */
 export function xliffImportDryRunArguments(project: string, source: string): string[] {
   return ["xliff", "import", "--project", project, "--source", source, "--dry-run"];
 }
 
-/** `runic-translations status --format json` for one project: coverage per locale. */
+/** `rax-translations status --format json` for one project: coverage per locale. */
 export function statusArguments(project: string): string[] {
   return ["status", "--project", project, "--format", "json"];
 }
 
-/** `runic-translations import --from resx|i18next <source>`, first with `--dry-run`; `--overwrite` replaces existing text. */
+/** `rax-translations import --from resx|i18next <source>`, first with `--dry-run`; `--overwrite` replaces existing text. */
 export function importArguments(project: string, from: "resx" | "i18next", source: string, options: { dryRun: boolean; overwrite?: boolean }): string[] {
   return ["import", "--from", from, source, "--project", project, ...(options.overwrite ? ["--overwrite"] : []), ...(options.dryRun ? ["--dry-run"] : [])];
 }
 
 /**
- * The Translations command a tool manifest's text declares: `rax-translations` before `runic-translations` (the rename,
+ * The Translations command a tool manifest's text declares: `rax-translations` before `rax-translations` (the rename,
  * D080.7), by the tools' `commands`, or undefined.
  */
 export function translationsCommand(manifestText: string): string | undefined {
@@ -139,5 +139,5 @@ export function toolLaunch(root: string, dotnet: string, assembly: string, toolA
     const command = translationsCommand(text);
     if (command) return { command: dotnet, args: ["tool", "run", command, "--", ...toolArguments], cwd: manifestDirectory(path) };
   }
-  throw new Error("No project-local runic-translations tool was found. Add it to .config/dotnet-tools.json (or dotnet-tools.json) and run dotnet tool restore, or configure runic.translations.serverAssembly for SDK development.");
+  throw new Error("No project-local rax-translations tool was found. Add it to .config/dotnet-tools.json (or dotnet-tools.json) and run dotnet tool restore, or configure rax.translations.serverAssembly for SDK development.");
 }

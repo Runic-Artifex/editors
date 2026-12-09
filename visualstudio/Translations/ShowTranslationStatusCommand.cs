@@ -7,15 +7,15 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Show Translation Status (also the Translations section's toolbar): <c>runic-translations status</c> of
+/// Tools → Runic → Show Translation Status (also the Translations section's toolbar): <c>rax-translations status</c> of
 /// the project, the same report as the command line and the Translations Editor, as a read-only Markdown document (VS
 /// Code's Translation Status panel). The Translations section shows the same numbers.
 /// </summary>
-internal sealed class ShowTranslationStatusCommand : RunicCommandHandler
+internal sealed class ShowTranslationStatusCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.ShowTranslationStatus;
+    public override int Id => RaxCommandIds.ShowTranslationStatus;
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         string? project = await TranslationsWorkspace.ChooseProjectAsync(cancellationToken);
         if (project != null) await ShowAsync(project, cancellationToken);

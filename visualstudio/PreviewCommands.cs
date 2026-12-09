@@ -15,7 +15,7 @@ namespace RunicArtifex.DevKit.VisualStudio;
 
 internal sealed class PreviewWindow : Window
 {
-    private readonly RunicLanguageClient client;
+    private readonly RaxLanguageClient client;
     private readonly string uri;
     private readonly JObject info;
     private readonly ComboBox locales = new();
@@ -35,14 +35,14 @@ internal sealed class PreviewWindow : Window
     private readonly Dictionary<string, TextBox> samples = new();
     private readonly CancellationTokenSource lifetime = new();
     private readonly Button render = new() { Content = "Render preview", Margin = new Thickness(0, 8, 0, 0) };
-    internal PreviewWindow(RunicLanguageClient client, string uri, JObject info)
+    internal PreviewWindow(RaxLanguageClient client, string uri, JObject info)
     {
         this.client = client; this.uri = uri; this.info = info;
         Title = "Runic · " + info.Value<string>("key"); Width = 600; Height = 480;
         var panel = new StackPanel { Margin = new Thickness(16) };
         panel.Children.Add(new TextBlock { Text = "Locale" });
         foreach (var locale in (JArray)info["locales"]!) locales.Items.Add(locale.ToString());
-        // runic.json pseudoLocales: the server generates them from the base locale, as a --pseudo-locales build does.
+        // rax.json pseudoLocales: the server generates them from the base locale, as a --pseudo-locales build does.
         var pseudoLocales = (info["pseudoLocales"] as JArray ?? new JArray()).Select(locale => locale.ToString()).ToArray();
         foreach (string locale in pseudoLocales) locales.Items.Add(locale);
         locales.SelectedItem = info.Value<string>("locale"); AutomationProperties.SetName(locales, "Preview locale");
@@ -58,7 +58,7 @@ internal sealed class PreviewWindow : Window
         panel.Children.Add(examplesLabel);
         AutomationProperties.SetName(examples, "Preview samples");
         panel.Children.Add(examples); panel.Children.Add(inputs); panel.Children.Add(render); panel.Children.Add(status); panel.Children.Add(result); panel.Children.Add(formatting);
-        panel.Children.Add(new TextBlock { Text = "Links and actions are inert. Icons and custom components use labeled placeholders. Save runic.json before previewing configuration changes.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0) });
+        panel.Children.Add(new TextBlock { Text = "Links and actions are inert. Icons and custom components use labeled placeholders. Save rax.json before previewing configuration changes.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 16, 0, 0) });
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         render.Click += (_, _) => { _ = Microsoft.VisualStudio.Shell.ThreadHelper.JoinableTaskFactory.RunAsync(RenderAsync); };
         // Switching the locale or the example set renders at once, as in VS Code.
@@ -78,7 +78,7 @@ internal sealed class PreviewWindow : Window
     {
         try
         {
-            var preview = await client.RequestAsync("workspace/executeCommand", new { command = "runic.preview", arguments = new object[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()! } }, lifetime.Token);
+            var preview = await client.RequestAsync("workspace/executeCommand", new { command = "rax.preview", arguments = new object[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()! } }, lifetime.Token);
             if (lifetime.IsCancellationRequested) return;
             foreach (var example in (preview["examples"] as JArray ?? new JArray()).OfType<JObject>()) exampleValues.Add(example);
             IEnumerable<string> inputNames = ((JArray)preview["inputs"]!).Select(input => input!.Value<string>("name")!);
@@ -118,7 +118,7 @@ internal sealed class PreviewWindow : Window
             var values = new JObject(); foreach (var pair in samples) values[pair.Key] = pair.Value.Text;
             string? requested = string.IsNullOrWhiteSpace(requestedLocale.Text) ? null : requestedLocale.Text.Trim();
             string? zone = string.IsNullOrWhiteSpace(timeZone.Text) ? null : timeZone.Text.Trim();
-            var preview = await client.RequestAsync("workspace/executeCommand", new { command = "runic.renderPreview", arguments = new object?[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()!, values, requested, zone } }, lifetime.Token);
+            var preview = await client.RequestAsync("workspace/executeCommand", new { command = "rax.renderPreview", arguments = new object?[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()!, values, requested, zone } }, lifetime.Token);
             if (lifetime.IsCancellationRequested) return;
             result.Inlines.Clear();
             foreach (JObject run in (JArray)preview["runs"]!) result.Inlines.Add(Build(run));
@@ -147,14 +147,14 @@ internal sealed class PreviewWindow : Window
     {
         if (run["text"]?.Type == JTokenType.String) return new Run(run.Value<string>("text"));
         string name = run.Value<string>("name")!;
-        if (name == "runic:br") return new LineBreak();
-        if (name == "runic:icon") return new Run("[icon: " + run["options"]?["ref"] + "]");
-        Span span = name is "runic:strong" or "runic:bold" ? new Bold() : name is "runic:em" or "runic:italic" ? new Italic() : new Span();
-        if (name == "runic:code") span.FontFamily = new System.Windows.Media.FontFamily("Consolas");
-        if (name == "runic:link") span.TextDecorations = TextDecorations.Underline;
-        if (!name.StartsWith("runic:", StringComparison.Ordinal)) span.Inlines.Add(new Run("[" + name + "] "));
+        if (name == "rax:br") return new LineBreak();
+        if (name == "rax:icon") return new Run("[icon: " + run["options"]?["ref"] + "]");
+        Span span = name is "rax:strong" or "rax:bold" ? new Bold() : name is "rax:em" or "rax:italic" ? new Italic() : new Span();
+        if (name == "rax:code") span.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+        if (name == "rax:link") span.TextDecorations = TextDecorations.Underline;
+        if (!name.StartsWith("rax:", StringComparison.Ordinal)) span.Inlines.Add(new Run("[" + name + "] "));
         foreach (JObject child in (JArray)run["children"]!) span.Inlines.Add(Build(child));
-        if (name == "runic:action")
+        if (name == "rax:action")
         {
             var button = new Button { IsEnabled = false, Content = new TextBlock(span) };
             return new InlineUIContainer(button);

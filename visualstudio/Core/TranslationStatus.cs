@@ -7,7 +7,7 @@ using System.Text;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
-/// <summary>One locale of <c>runic-translations status</c> (<c>runic.translations.status/1</c>).</summary>
+/// <summary>One locale of <c>rax-translations status</c> (<c>rax.translations.status/1</c>).</summary>
 public sealed class StatusLocale
 {
     public string Locale { get; internal set; } = "";
@@ -39,12 +39,12 @@ public sealed class StatusResult
     public bool BelowThreshold { get; internal set; }
 }
 
-/// <summary>What the Translations section knows about one runic.json project of the solution.</summary>
+/// <summary>What the Translations section knows about one rax.json project of the solution.</summary>
 public sealed class TranslationsProjectState
 {
     public TranslationsProjectState(string manifest) { Manifest = manifest; }
 
-    /// <summary>The project's runic.json.</summary>
+    /// <summary>The project's rax.json.</summary>
     public string Manifest { get; }
     public StatusResult? Result { get; set; }
     /// <summary>Why the last status run failed; null after a success.</summary>
@@ -55,16 +55,16 @@ public sealed class TranslationsProjectState
 }
 
 /// <summary>
-/// <c>runic-translations status --format json</c> as VS Code reads and shows it (<c>vscode/src/status.ts</c>, the
+/// <c>rax-translations status --format json</c> as VS Code reads and shows it (<c>vscode/src/status.ts</c>, the
 /// Translations view of <c>sdk.ts</c> and the Translation Status panel): the same numbers, thresholds and per-locale
 /// completeness policy as the command line and the Translations Editor.
 /// </summary>
 public static class TranslationStatus
 {
-    public const string PayloadType = "runic.translations.status/1";
-    public const string NoProject = "This solution has no Runic Translations project (runic.json).";
-    public const string Welcome = "No translation status yet. Restore the project's runic-translations tool (dotnet tool restore).";
-    public const string Unavailable = "Status unavailable until the catalog compiles and the runic-translations tool is restored";
+    public const string PayloadType = "rax.translations.status/1";
+    public const string NoProject = "This solution has no Runic Translations project (rax.json).";
+    public const string Welcome = "No translation status yet. Restore the project's rax-translations tool (dotnet tool restore).";
+    public const string Unavailable = "Status unavailable until the catalog compiles and the rax-translations tool is restored";
 
     /// <summary>The payload of the status envelope. A failing envelope throws with its fault message.</summary>
     public static StatusResult Parse(string stdout)
@@ -74,8 +74,8 @@ public static class TranslationStatus
         catch (FormatException) { envelope = null; }
         var payload = Json.Object(Json.Get(envelope, "payload"));
         if (envelope == null || Json.String(envelope, "payloadType") != PayloadType || payload == null)
-            throw new InvalidOperationException(Json.String(Json.Object(Json.Get(envelope, "fault")), "message") ?? "runic-translations status returned no status report.");
-        if (Json.Array(Json.Get(payload, "projects")) is not { } projects) throw new InvalidOperationException("runic-translations status returned an invalid status report.");
+            throw new InvalidOperationException(Json.String(Json.Object(Json.Get(envelope, "fault")), "message") ?? "rax-translations status returned no status report.");
+        if (Json.Array(Json.Get(payload, "projects")) is not { } projects) throw new InvalidOperationException("rax-translations status returned an invalid status report.");
         return new StatusResult
         {
             BelowThreshold = Json.Boolean(payload, "belowThreshold") ?? false,
@@ -130,7 +130,7 @@ public static class TranslationStatus
 
     /// <summary>
     /// The Translations section (VS Code's Translations view): a row per locale with its coverage; with several projects,
-    /// one row per project holding its locales. Rows carry the project's runic.json.
+    /// one row per project holding its locales. Rows carry the project's rax.json.
     /// </summary>
     public static IReadOnlyList<TreeRow> Rows(IReadOnlyList<TranslationsProjectState> projects, string? solutionDirectory)
     {
@@ -204,7 +204,7 @@ public static class TranslationStatus
                 text.Append(' ').Append(Cell(coverage)).Append(" | ").Append(Cell(locale.Completeness ?? (locale.Locale == project.BaseLocale ? "–" : ""))).Append(" |\n");
             }
         }
-        return text.Append("\nFrom runic-translations status, the same report as the command line and the Translations Editor.\n").ToString();
+        return text.Append("\nFrom rax-translations status, the same report as the command line and the Translations Editor.\n").ToString();
     }
 
     private static string Cell(string value) => value.Replace("\\", "\\\\").Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ").Replace("<", "&lt;");

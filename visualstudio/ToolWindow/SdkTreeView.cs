@@ -31,7 +31,7 @@ internal sealed class SectionAction
 
 /// <summary>
 /// A section's content: the rows of Core's <see cref="SdkSections"/> in a themed <see cref="TreeView"/>, or, without
-/// rows, the welcome text and a button (VS Code's view welcome content). It rebuilds when <see cref="RunicSdkState"/> changes.
+/// rows, the welcome text and a button (VS Code's view welcome content). It rebuilds when <see cref="RaxSdkState"/> changes.
 /// </summary>
 internal sealed class SdkTreeView : ContentControl
 {
@@ -53,14 +53,14 @@ internal sealed class SdkTreeView : ContentControl
         Loaded += (_, _) =>
         {
             ThreadHelper.ThrowIfNotOnUIThread();
-            RunicSdkState.Instance.Changed += OnChanged;
+            RaxSdkState.Instance.Changed += OnChanged;
             Rebuild();
-            Run(emptyAction.Title, (_, cancellationToken) => RunicSdkState.Instance.EnsureScannedAsync(cancellationToken), null);
+            Run(emptyAction.Title, (_, cancellationToken) => RaxSdkState.Instance.EnsureScannedAsync(cancellationToken), null);
         };
-        Unloaded += (_, _) => RunicSdkState.Instance.Changed -= OnChanged;
+        Unloaded += (_, _) => RaxSdkState.Instance.Changed -= OnChanged;
     }
 
-    private void OnChanged(object sender, EventArgs args) => _ = RunicSdkState.Background.RunAsync(async () =>
+    private void OnChanged(object sender, EventArgs args) => _ = RaxSdkState.Background.RunAsync(async () =>
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         Rebuild();
@@ -69,7 +69,7 @@ internal sealed class SdkTreeView : ContentControl
     private void Rebuild()
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        var state = RunicSdkState.Instance;
+        var state = RaxSdkState.Instance;
         var projects = state.Projects;
         if (state.Scanned && projects.Count == 0) { Content = Text(SdkSections.NoSdkProject); return; }
         var items = rows(projects);
@@ -139,7 +139,7 @@ internal sealed class SdkTreeView : ContentControl
         catch (Exception error) when (error is not OutOfMemoryException) { ShowError(error.Message); }
     }
 
-    private void Run(string title, Func<TreeRow?, CancellationToken, Task> action, TreeRow? row) => _ = RunicSdkState.Background.RunAsync(async () =>
+    private void Run(string title, Func<TreeRow?, CancellationToken, Task> action, TreeRow? row) => _ = RaxSdkState.Background.RunAsync(async () =>
     {
         try { await action(row, CancellationToken.None); }
         catch (OperationCanceledException) { }
@@ -154,7 +154,7 @@ internal sealed class SdkTreeView : ContentControl
     private static void ShowError(string message)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, message, RunicPackage.Title,
+        VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, message, RaxPackage.Title,
             OLEMSGICON.OLEMSGICON_CRITICAL, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
     }
 

@@ -8,7 +8,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// <summary>Why the language server did not start.</summary>
 public enum ServerStartProblem
 {
-    /// <summary>No tool manifest declares <c>runic-translations</c> above the solution or document.</summary>
+    /// <summary>No tool manifest declares <c>rax-translations</c> above the solution or document.</summary>
     ToolMissing,
     /// <summary>The manifest declares the tool, but <c>dotnet tool restore</c> has not installed it.</summary>
     RestoreNeeded,
@@ -35,7 +35,7 @@ public sealed class ServerStartAttempt
     public ServerStartProblem? Known { get; set; }
     /// <summary>Starting the dotnet executable failed because it was not found.</summary>
     public bool ExecutableMissing { get; set; }
-    public string Dotnet { get; set; } = RunicSettings.DefaultDotnet;
+    public string Dotnet { get; set; } = RaxSettings.DefaultDotnet;
     /// <summary>The tool-manifest directory the server ran in, if one was found.</summary>
     public string? Directory { get; set; }
     /// <summary>The server's last standard-error lines.</summary>
@@ -51,7 +51,7 @@ public static class ServerStartFailure
     public const string ShowOutput = "Show output";
     public const string HowToInstall = "How to install the tool";
     /// <summary>The tool's installation steps, the same for every editor.</summary>
-    public const string InstallHelpUrl = "https://github.com/Runic-Artifex/runic-editors/blob/main/vscode/README.md#install-the-tool";
+    public const string InstallHelpUrl = "https://github.com/Runic-Artifex/editors/blob/main/vscode/README.md#install-the-tool";
 
     public static ServerStartProblem Classify(ServerStartAttempt attempt)
     {
@@ -64,7 +64,7 @@ public static class ServerStartFailure
             return ServerStartProblem.RuntimeMissing;
         if (Regex.IsMatch(text, @"unknown command 'lsp'|Unrecognized command or argument 'lsp'", RegexOptions.IgnoreCase))
             return ServerStartProblem.WrongToolVersion;
-        if (Regex.IsMatch(text, @"No project-local runic-translations tool", RegexOptions.IgnoreCase)) return ServerStartProblem.ToolMissing;
+        if (Regex.IsMatch(text, @"No project-local rax-translations tool", RegexOptions.IgnoreCase)) return ServerStartProblem.ToolMissing;
         return ServerStartProblem.Other;
     }
 
@@ -75,11 +75,11 @@ public static class ServerStartFailure
         string where = string.IsNullOrEmpty(attempt.Directory) ? "the solution directory" : attempt.Directory!;
         return prefix + Classify(attempt) switch
         {
-            ServerStartProblem.ToolMissing => "No .config/dotnet-tools.json declares the runic-translations tool. Install dotnet-runic-translations as a local tool, then restart the language server.",
-            ServerStartProblem.RestoreNeeded => $"The local runic-translations tool is not restored. Run dotnet tool restore in {where}, then restart the language server.",
-            ServerStartProblem.RuntimeMissing => "The runic-translations tool needs a .NET runtime that is not installed; the Output pane names it. Install it, then restart the language server.",
-            ServerStartProblem.WrongToolVersion => "The restored runic-translations tool has no language server (lsp). Use the version of the project's Runic Translations packages in .config/dotnet-tools.json, run dotnet tool restore, then restart the language server.",
-            ServerStartProblem.DotnetMissing => $"The dotnet executable '{attempt.Dotnet}' was not found. Install .NET, or set .NET executable in Tools > Options > {RunicSettings.OptionsCategory}.",
+            ServerStartProblem.ToolMissing => "No .config/dotnet-tools.json declares the rax-translations tool. Install RunicArtifex.Translations.Tool as a local tool, then restart the language server.",
+            ServerStartProblem.RestoreNeeded => $"The local rax-translations tool is not restored. Run dotnet tool restore in {where}, then restart the language server.",
+            ServerStartProblem.RuntimeMissing => "The rax-translations tool needs a .NET runtime that is not installed; the Output pane names it. Install it, then restart the language server.",
+            ServerStartProblem.WrongToolVersion => "The restored rax-translations tool has no language server (lsp). Use the version of the project's Runic Translations packages in .config/dotnet-tools.json, run dotnet tool restore, then restart the language server.",
+            ServerStartProblem.DotnetMissing => $"The dotnet executable '{attempt.Dotnet}' was not found. Install .NET, or set .NET executable in Tools > Options > {RaxSettings.OptionsCategory}.",
             ServerStartProblem.AssemblyMissing => Summary(attempt.Error) + " Fix the setting, then restart the language server.",
             ServerStartProblem.NotTrusted => Summary(attempt.Error),
             _ => Summary(attempt.Error ?? attempt.Stderr.LastOrDefault()),
@@ -104,7 +104,7 @@ public sealed class OneTimeNotice
 }
 
 /// <summary>The two Output window panes (VS Code's two output channels).</summary>
-public static class RunicOutputPanes
+public static class RaxOutputPanes
 {
     public const string SdkName = "Runic SDK";
     public const string SdkGuid = "6b0f7d24-91a3-4e8c-b5d2-3f7a9c1e4d58";

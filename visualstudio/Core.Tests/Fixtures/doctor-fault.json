@@ -1,1 +1,1 @@
-{ "success": false, "fault": { "code": "RAPPCLI1003", "message": "No project file was found." } }
+{ "success": false, "fault": { "code": "RAXTOOL1003", "message": "No project file was found." } }

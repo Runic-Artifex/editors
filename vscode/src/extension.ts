@@ -7,8 +7,8 @@ import { escapeHtml, resolvePreviewHtml, type Preview, type RenderedPreview } fr
 import { PreviewSession, exampleSamples, sampleChoices, type Samples } from "./preview-session.js";
 import { ForwardedWatchers } from "./watchers.js";
 import { OneTimeNotice, errorSummary, localeStatus, parseStatus, statusHtml, statusPresentation, type DocumentInfo, type ServerState, type StatusResult } from "./status.js";
-import { RunicSdk } from "./sdk.js";
-import { ServerCommands, advertisedCommands, commandSource, refactoringRoute, renameOffset, requestedProtocol, runicProtocol, type Refactoring } from "./protocol.js";
+import { RaxSdk } from "./sdk.js";
+import { ServerCommands, advertisedCommands, commandSource, refactoringRoute, renameOffset, requestedProtocol, raxProtocol, type Refactoring } from "./protocol.js";
 import { isContentModified, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "./refactor-retry.js";
 import { commandId, extensionId, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
 import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
@@ -20,7 +20,7 @@ import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallP
  * client's own "couldn't create connection" notification is logged instead of shown while starting.
  * Errors after a successful start keep the client's default notifications.
  */
-class RunicLanguageClient extends LanguageClient {
+class RaxLanguageClient extends LanguageClient {
   public starting = true;
   public override error(message: string, data?: unknown, showNotification?: boolean | "force"): void {
     super.error(message, data, this.starting ? false : showNotification);
@@ -63,20 +63,20 @@ const refusedActions: string[] = [];
 const resolveLog: { title: string; started: number; state: string }[] = [];
 /** The errors the extension's commands showed, for the host test's report of a command that returned nothing. */
 const commandErrors: string[] = [];
-// runic-translations status per project (its runic.json path); refreshed after saves and watched file changes, since
+// rax-translations status per project (its rax.json path); refreshed after saves and watched file changes, since
 // the command reads the files on disk. A catalog that does not compile has no report until it compiles again.
 const projectStatus = new Map<string, { result?: StatusResult; pending?: Promise<void>; stale: boolean }>();
 let statusPanel: vscode.WebviewPanel | undefined;
 
-/** Runs the workspace's local runic-translations tool (the language server's) with other arguments. */
+/** Runs the workspace's local rax-translations tool (the language server's) with other arguments. */
 function runLocalTool(folder: vscode.WorkspaceFolder, toolArguments: string[], quiet = false): Promise<string> {
   return new Promise<string>((resolveRun, rejectRun) => {
     const launch = toolLaunch(folder.uri.fsPath, dotnetPath(folder.uri), serverAssembly(folder.uri), toolArguments);
-    if (!quiet) output.appendLine(`> runic-translations ${toolArguments.join(" ")}`);
+    if (!quiet) output.appendLine(`> rax-translations ${toolArguments.join(" ")}`);
     execFile(launch.command, launch.args, { cwd: launch.cwd, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (!quiet && stdout) output.appendLine(stdout.trimEnd());
       if (!quiet && stderr) output.appendLine(stderr.trimEnd());
-      if (error) rejectRun(Object.assign(new Error(`runic-translations ${toolArguments.slice(0, 2).join(" ")} failed (${(stderr || stdout).trim().split("\n").at(-1) ?? error.message}). See Runic: Show Output.`), { stdout }));
+      if (error) rejectRun(Object.assign(new Error(`rax-translations ${toolArguments.slice(0, 2).join(" ")} failed (${(stderr || stdout).trim().split("\n").at(-1) ?? error.message}). See Runic: Show Output.`), { stdout }));
       else resolveRun(stdout);
     });
   });
@@ -87,9 +87,9 @@ function setting<T>(key: string, fallback: T, resource?: vscode.Uri): T {
   const config = vscode.workspace.getConfiguration(undefined, resource);
   return settingValue(key, fallback, { inspect: name => config.inspect<T>(name), get: name => config.get<T>(name) });
 }
-const dotnetPath = (resource?: vscode.Uri) => setting("runic.dotnetPath", "dotnet", resource) || "dotnet";
-const serverAssembly = (resource?: vscode.Uri) => setting("runic.translations.serverAssembly", "", resource);
-let sdk: RunicSdk | undefined;
+const dotnetPath = (resource?: vscode.Uri) => setting("rax.dotnetPath", "dotnet", resource) || "dotnet";
+const serverAssembly = (resource?: vscode.Uri) => setting("rax.translations.serverAssembly", "", resource);
+let sdk: RaxSdk | undefined;
 
 /** Marks every project's status stale; the next status refresh reruns the command. */
 function invalidateProjectStatus() {
@@ -112,8 +112,8 @@ function projectStatusFor(folder: vscode.WorkspaceFolder, project: string): Prom
   return (current.pending ?? Promise.resolve()).then(() => current.result);
 }
 
-function isRunicDocument(document: vscode.TextDocument): boolean {
-  return document.uri.scheme === "file" && (document.languageId === "rmf2" || /(^|\/)runic\.json$/.test(document.uri.path));
+function isRaxDocument(document: vscode.TextDocument): boolean {
+  return document.uri.scheme === "file" && (document.languageId === "ramf2" || /(^|\/)rax\.json$/.test(document.uri.path));
 }
 function setServerState(key: string, state: ServerState, failure?: string) {
   serverStates.set(key, { state, failure });
@@ -124,7 +124,7 @@ function refreshStatus() {
   if (!statusItem) return;
   const item = statusItem;
   const document = vscode.window.activeTextEditor?.document;
-  const folder = document && isRunicDocument(document) ? vscode.workspace.getWorkspaceFolder(document.uri) : undefined;
+  const folder = document && isRaxDocument(document) ? vscode.workspace.getWorkspaceFolder(document.uri) : undefined;
   const key = folder?.uri.toString();
   const entry = key ? serverStates.get(key) : undefined;
   if (!document || !key || !entry) { item.hide(); return; }
@@ -142,7 +142,7 @@ function refreshStatus() {
   };
   show(documentInfo.get(uri));
   if (entry.state !== "running") return;
-  void clients.get(key)?.then(client => client.sendRequest<DocumentInfo>("runic/documentInfo", { textDocument: { uri } }))
+  void clients.get(key)?.then(client => client.sendRequest<DocumentInfo>("rax/documentInfo", { textDocument: { uri } }))
     .then(info => {
       documentInfo.set(uri, info); show(info);
       // Coverage for the file's locale, from the same status report as the command line.
@@ -209,7 +209,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         const launch = serverLaunch(folder.uri.fsPath, dotnetPath(uri), serverAssembly(uri));
         // The manifest is also synchronized by the LSP and must be watched even
         // when a project has no translation files yet.
-        const manifestWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, "**/runic.json"));
+        const manifestWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, "**/rax.json"));
         let client: LanguageClient | undefined;
         let started = false;
         const forward = (uri: vscode.Uri, type: 1 | 2 | 3) => {
@@ -222,24 +222,24 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         const watcher = new ForwardedWatchers(
           manifestWatcher,
           () => sourceWatchRoots(folder.uri.fsPath),
-          root => vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(root), "**/*.{mf2,rmf2}")),
+          root => vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(root), "**/*.{mf2,ramf2}")),
           forward,
         );
         watchers.set(key, watcher);
-        // The review file changes the server's RTR0090 warnings and hover review state.
+        // The review file changes the server's RAXTR0090 warnings and hover review state.
         const reviewWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, "**/*.review.json"));
         reviewWatcher.onDidCreate(uri => forward(uri, 1)); reviewWatcher.onDidChange(uri => forward(uri, 2)); reviewWatcher.onDidDelete(uri => forward(uri, 3));
-        // A restore or an install changes which library catalogs override sources resolve against (RTR0104, completion,
+        // A restore or an install changes which library catalogs override sources resolve against (RAXTR0104, completion,
         // hover): the restore output and the package managers' install state.
         const installWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, libraryInstallPattern));
         installWatcher.onDidCreate(uri => forward(uri, 1)); installWatcher.onDidChange(uri => forward(uri, 2)); installWatcher.onDidDelete(uri => forward(uri, 3));
         reviewWatchers.set(key, vscode.Disposable.from(reviewWatcher, installWatcher));
         const openingDocuments: Promise<void>[] = [];
         const options: LanguageClientOptions = {
-          documentSelector: [{ scheme: "file", language: "rmf2", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/*.{mf2,rmf2}` }, { scheme: "file", language: "json", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/runic.json` }],
+          documentSelector: [{ scheme: "file", language: "ramf2", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/*.{mf2,ramf2}` }, { scheme: "file", language: "json", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/rax.json` }],
           workspaceFolder: folder, outputChannel: output,
           // Protocol 2 (Translations 0.14) when the server speaks it; Translations 0.13 ignores the option.
-          initializationOptions: { runicConfigurationSync: true, runicProtocol: requestedProtocol },
+          initializationOptions: { raxConfigurationSync: true, raxProtocol: requestedProtocol },
           // Watchers are forwarded explicitly so a manifest refresh can replace
           // external mount subscriptions after the client has started.
           synchronize: {},
@@ -268,21 +268,21 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
             },
           },
         };
-        const runic = client = new RunicLanguageClient("runic.translations", `Runic: ${folder.name}`, { command: launch.command, args: launch.args, options: { cwd: launch.cwd } }, options);
-        runic.onDidChangeState(event => {
+        const rax = client = new RaxLanguageClient("runicartifex.translations", `Runic: ${folder.name}`, { command: launch.command, args: launch.args, options: { cwd: launch.cwd } }, options);
+        rax.onDidChangeState(event => {
           // A restart clears the map before stopping the old client; only the current client reports.
           if (clients.get(key) !== pending) return;
           if (event.newState === State.Running) setServerState(key, "running");
-          else if (event.newState === State.Stopped && !runic.starting) setServerState(key, "stopped");
+          else if (event.newState === State.Stopped && !rax.starting) setServerState(key, "stopped");
         });
-        try { await runic.start(); } finally { runic.starting = false; }
-        const protocol = runicProtocol(runic.initializeResult);
-        protocols.set(runic, protocol);
-        for (const failure of serverCommands?.add(advertisedCommands(runic.initializeResult)) ?? []) output.warn(`Runic server command not registered: ${failure}`);
+        try { await rax.start(); } finally { rax.starting = false; }
+        const protocol = raxProtocol(rax.initializeResult);
+        protocols.set(rax, protocol);
+        for (const failure of serverCommands?.add(advertisedCommands(rax.initializeResult)) ?? []) output.warn(`Runic server command not registered: ${failure}`);
         output.info(`${folder.name}: Runic protocol ${protocol}${protocol < 2 ? " (refactorings ask for their arguments and apply the returned edit)" : ""}.`);
-        // The client reads runic.translations.trace.server itself; the former runicTranslations.trace.server still applies when only it is set.
-        const trace = setting<string>("runic.translations.trace.server", "off", uri);
-        if (trace !== "off") await runic.setTrace(Trace.fromString(trace));
+        // The client reads rax.translations.trace.server itself; the former runicTranslations.trace.server still applies when only it is set.
+        const trace = setting<string>("rax.translations.trace.server", "off", uri);
+        if (trace !== "off") await rax.setTrace(Trace.fromString(trace));
         // Initial open notifications are scheduled during client initialization.
         // Custom requests must wait for them, including after a server restart.
         await Promise.all(openingDocuments);
@@ -290,7 +290,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         openingDocuments.length = 0;
         setServerState(key, "running");
         startupNotice.reset(key);
-        return runic;
+        return rax;
       } catch (error) {
         setServerState(key, "failed", errorSummary(error));
         reportStartFailure(key, error);
@@ -304,10 +304,10 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
 }
 async function active() {
   const editor = vscode.window.activeTextEditor;
-  if (!editor || editor.document.languageId !== "rmf2") throw new Error("Place the cursor in a Runic MF2 resource.");
+  if (!editor || editor.document.languageId !== "ramf2") throw new Error("Place the cursor in a Runic MF2 resource.");
   const client = await clientFor(editor.document.uri);
   // Asked again while a save's watched-file event makes the server answer ContentModified (#40).
-  const info = await retryContentModified(() => client.sendRequest<MessageInfo>("runic/message", { textDocument: { uri: editor.document.uri.toString() }, position: client.code2ProtocolConverter.asPosition(editor.selection.active) }));
+  const info = await retryContentModified(() => client.sendRequest<MessageInfo>("rax/message", { textDocument: { uri: editor.document.uri.toString() }, position: client.code2ProtocolConverter.asPosition(editor.selection.active) }));
   return { editor, client, info };
 }
 async function apply(client: LanguageClient, command: string, args: unknown[]) {
@@ -321,7 +321,7 @@ async function renamePart(part: "Input" | "Slot", { editor, client, info }: Awai
   if (!oldName) return;
   const name = await vscode.window.showInputBox({ value: oldName, prompt: "Resource sources only. Application bindings and generated API call sites need their language's refactoring support.", validateInput: value => /^[A-Za-z_][A-Za-z0-9_]*$/.test(value) ? undefined : "Use an identifier." });
   if (!name || name === oldName) return;
-  await apply(client, `runic.rename${part}`, [editor.document.uri.toString(), info.localKey, oldName, name]);
+  await apply(client, `rax.rename${part}`, [editor.document.uri.toString(), info.localKey, oldName, name]);
 }
 /** The protocol of a client's server: 1 until it has started (Translations 0.13 and earlier). */
 const protocolOf = (client: LanguageClient) => protocols.get(client) ?? 1;
@@ -379,7 +379,7 @@ async function refactor(refactoring: Refactoring, options?: RefactoringOptions):
     if (refactoring === "renameInput") return renamePart("Input", current);
     if (refactoring === "renameSlot") return renamePart("Slot", current);
     if (refactoring === "renameResource") {
-      const name = await vscode.window.showInputBox({ value: info.path.at(-1), prompt: "Rename in resource sources and runic.json only. Update application call sites separately." });
+      const name = await vscode.window.showInputBox({ value: info.path.at(-1), prompt: "Rename in resource sources and rax.json only. Update application call sites separately." });
       if (name && name !== info.path.at(-1)) await apply(client, route.command, [editor.document.uri.toString(), info.logicalPath, name]);
       return;
     }
@@ -387,7 +387,7 @@ async function refactor(refactoring: Refactoring, options?: RefactoringOptions):
       if (!info.isGroup) throw new Error("Place the cursor on the group declaration to extract.");
       return apply(client, route.command, [editor.document.uri.toString(), info.path]);
     }
-    const destination = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { "RMF2 resource": ["rmf2"] }, openLabel: "Choose ancestor resource" });
+    const destination = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { "RAMF2 resource": ["ramf2"] }, openLabel: "Choose ancestor resource" });
     if (destination?.[0]) await apply(client, route.command, [editor.document.uri.toString(), destination[0].toString()]);
     return;
   }
@@ -413,17 +413,17 @@ async function refactor(refactoring: Refactoring, options?: RefactoringOptions):
   return renameAt(editor, editor.document.positionAt(editor.document.offsetAt(message.start) + offset));
 }
 export function activate(context: vscode.ExtensionContext) {
-  // First: with a former identity active, registering the shared runic.* commands below throws.
+  // First: with a former identity active, registering the shared rax.* commands below throws.
   noticeFormerExtensions();
   output = vscode.window.createOutputChannel("Runic Translations", { log: true }); context.subscriptions.push(output);
-  const item = statusItem = vscode.window.createStatusBarItem("runic.translations.status", vscode.StatusBarAlignment.Left, 100);
+  const item = statusItem = vscode.window.createStatusBarItem("rax.translations.status", vscode.StatusBarAlignment.Left, 100);
   item.name = "Runic Translations"; item.command = commandId("showOutput");
   // The Runic SDK features; their views stay hidden in a workspace without a Runic SDK project.
-  const runicSdk = sdk = new RunicSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project) });
-  context.subscriptions.push(runicSdk, { dispose: () => { if (sdk === runicSdk) sdk = undefined; } });
+  const raxSdk = sdk = new RaxSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project) });
+  context.subscriptions.push(raxSdk, { dispose: () => { if (sdk === raxSdk) sdk = undefined; } });
   noticeMovedSettings();
   void offerMigration(context);
-  // The server's runic.* commands (code actions such as "Mark reviewed" run them), routed to the source's folder.
+  // The server's rax.* commands (code actions such as "Mark reviewed" run them), routed to the source's folder.
   const commands = serverCommands = new ServerCommands((command, run) => vscode.commands.registerCommand(command, run), async (command, args) =>
     (await clientFor(vscode.Uri.parse(commandSource(args)))).sendRequest("workspace/executeCommand", { command, arguments: args }));
   context.subscriptions.push(commands, { dispose: () => { if (serverCommands === commands) serverCommands = undefined; } });
@@ -431,10 +431,10 @@ export function activate(context: vscode.ExtensionContext) {
     vscode.commands.registerCommand(commandId("showOutput"), () => output.show(true)),
     vscode.commands.registerCommand(formerCommandId("showOutput"), () => output.show(true)),
     vscode.window.onDidChangeActiveTextEditor(() => refreshStatus()),
-    vscode.workspace.onDidChangeTextDocument(event => { if (isRunicDocument(event.document)) scheduleStatusRefresh(); }),
+    vscode.workspace.onDidChangeTextDocument(event => { if (isRaxDocument(event.document)) scheduleStatusRefresh(); }),
     // status reads the files on disk, so coverage follows saves (watched changes from other tools also invalidate it).
-    vscode.workspace.onDidSaveTextDocument(document => { if (isRunicDocument(document) || document.uri.path.endsWith(".review.json")) invalidateProjectStatus(); }));
-  // Each command runs under its runic.translations.* ID and, for keybindings of the Translations extension, its former runicTranslations.* ID.
+    vscode.workspace.onDidSaveTextDocument(document => { if (isRaxDocument(document) || document.uri.path.endsWith(".review.json")) invalidateProjectStatus(); }));
+  // Each command runs under its rax.translations.* ID and, for keybindings of the Translations extension, its former runicTranslations.* ID.
   const register = <Options = PreviewOptions>(name: string, action: (options?: Options) => Promise<unknown>) => {
     const run = async (options?: Options) => { try { return await action(options); } catch (error) { output.appendLine(String(error)); commandErrors.push(`${name}: ${String(error)}`); void vscode.window.showErrorMessage(String(error)); } };
     // The error message is not awaited: it settles only when the user closes it, and the command would not finish (#40).
@@ -442,14 +442,14 @@ export function activate(context: vscode.ExtensionContext) {
   };
   const session = previewSession = new PreviewSession({
     revision: () => previewRevision,
-    load: async target => (await clientFor(vscode.Uri.parse(target.uri))).sendRequest<Preview>("workspace/executeCommand", { command: "runic.preview", arguments: [target.uri, target.key, target.locale] }),
+    load: async target => (await clientFor(vscode.Uri.parse(target.uri))).sendRequest<Preview>("workspace/executeCommand", { command: "rax.preview", arguments: [target.uri, target.key, target.locale] }),
     // The requested locale and time zone go to the runtime formatting; null keeps the catalog locale and the host's zone.
     choose: chooseSamples,
     render: async (target, preview, samples) => resolvePreviewHtml(preview, samples, async () =>
-      (await clientFor(vscode.Uri.parse(target.uri))).sendRequest<RenderedPreview>("workspace/executeCommand", { command: "runic.renderPreview", arguments: [target.uri, target.key, target.locale, samples, target.requestedLocale ?? null, target.timeZone ?? null] })),
+      (await clientFor(vscode.Uri.parse(target.uri))).sendRequest<RenderedPreview>("workspace/executeCommand", { command: "rax.renderPreview", arguments: [target.uri, target.key, target.locale, samples, target.requestedLocale ?? null, target.timeZone ?? null] })),
     publish: state => {
       if (!previewPanel) {
-        const panel = previewPanel = vscode.window.createWebviewPanel("runic.preview", "Runic Preview", vscode.ViewColumn.Beside, { enableScripts: false, localResourceRoots: [] });
+        const panel = previewPanel = vscode.window.createWebviewPanel("rax.preview", "Runic Preview", vscode.ViewColumn.Beside, { enableScripts: false, localResourceRoots: [] });
         panel.onDidDispose(() => { if (previewPanel === panel) { previewPanel = undefined; session.close(); } }, undefined, context.subscriptions);
       }
       previewPanel.title = `${state.target.key} · ${state.target.requestedLocale && state.target.requestedLocale !== state.target.locale ? `${state.target.locale} (${state.target.requestedLocale})` : state.target.locale}`;
@@ -460,7 +460,7 @@ export function activate(context: vscode.ExtensionContext) {
     },
   });
   const changed = (uri: vscode.Uri) => {
-    if (!/\.(r?mf2)$/.test(uri.path) && !uri.path.endsWith("/runic.json")) return;
+    if (!/\.(r?mf2)$/.test(uri.path) && !uri.path.endsWith("/rax.json")) return;
     previewRevision++;
     if (previewTimer) clearTimeout(previewTimer);
     previewTimer = setTimeout(() => {
@@ -472,7 +472,7 @@ export function activate(context: vscode.ExtensionContext) {
   };
   refreshPreviewSource = changed;
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(event => changed(event.document.uri)), vscode.workspace.onDidCloseTextDocument(document => changed(document.uri)), { dispose: () => { if (previewTimer) clearTimeout(previewTimer); session.close(); previewPanel?.dispose(); } });
-  const start = (document: vscode.TextDocument) => { if (document.languageId === "rmf2" && document.uri.scheme === "file") void clientFor(document.uri).catch(error => output.appendLine(String(error))); };
+  const start = (document: vscode.TextDocument) => { if (document.languageId === "ramf2" && document.uri.scheme === "file") void clientFor(document.uri).catch(error => output.appendLine(String(error))); };
   context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(start), vscode.workspace.onDidGrantWorkspaceTrust(() => vscode.workspace.textDocuments.forEach(start)));
   vscode.workspace.textDocuments.forEach(start);
   register("restart", async () => { await deactivate(); startupNotice.reset(); vscode.workspace.textDocuments.forEach(start); });
@@ -532,9 +532,9 @@ export function activate(context: vscode.ExtensionContext) {
       return await session.open(target, select);
     } finally { if (selection === previewSelection) await session.endSelection(); }
   };
-  // XLIFF interchange through the project-local tool (runic-translations xliff), the same code as the Translations
+  // XLIFF interchange through the project-local tool (rax-translations xliff), the same code as the Translations
   // Editor and the command line. Import is a dry run: it reports each unit's outcome and writes nothing.
-  // The project of the active file (the nearest runic.json above it, as the language server resolves it); without one,
+  // The project of the active file (the nearest rax.json above it, as the language server resolves it); without one,
   // the workspace's only project, or the one the user picks among them.
   const interchangeFolder = async (): Promise<{ folder: vscode.WorkspaceFolder; project: string } | undefined> => {
     if (!vscode.workspace.isTrusted) throw new Error("Trust this workspace before running its local Runic tool.");
@@ -549,9 +549,9 @@ export function activate(context: vscode.ExtensionContext) {
       const conventional = projectManifest(folder.uri.fsPath);
       if (conventional) found.add(conventional);
     }
-    for (const uri of await vscode.workspace.findFiles("**/runic.json", "**/{node_modules,bin,obj,.git}/**", 200)) found.add(uri.fsPath);
+    for (const uri of await vscode.workspace.findFiles("**/rax.json", "**/{node_modules,bin,obj,.git}/**", 200)) found.add(uri.fsPath);
     const projects = [...found].sort();
-    if (projects.length === 0) throw new Error("No runic.json project in the workspace.");
+    if (projects.length === 0) throw new Error("No rax.json project in the workspace.");
     let project = projects[0];
     if (projects.length > 1) {
       const picked = await vscode.window.showQuickPick(projects.map(path => ({ label: vscode.workspace.asRelativePath(path), path })),
@@ -560,7 +560,7 @@ export function activate(context: vscode.ExtensionContext) {
       project = picked.path;
     }
     const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(project));
-    if (!folder) throw new Error("The runic.json project is outside the workspace folders.");
+    if (!folder) throw new Error("The rax.json project is outside the workspace folders.");
     return { folder, project };
   };
   const runTool = (folder: vscode.WorkspaceFolder, toolArguments: string[]) => runLocalTool(folder, toolArguments);
@@ -585,27 +585,27 @@ export function activate(context: vscode.ExtensionContext) {
     const result = await runTool(folder, xliffImportDryRunArguments(project, source[0].fsPath));
     const summary = result.split("\n").find(line => line.startsWith("dry run: ")) ?? "Dry run finished.";
     output.show(true);
-    void vscode.window.showInformationMessage(`${summary} Nothing was written; run runic-translations xliff import or the Translations Editor to apply it.`);
+    void vscode.window.showInformationMessage(`${summary} Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.`);
   });
   // Library catalogs (T5d): "Go to Definition" in an override source opens the library's source as a read-only
-  // runic-library: document, read through the language server of the application's folder.
+  // rax-library: document, read through the language server of the application's folder.
   context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(libraryScheme, {
     provideTextDocumentContent: async uri => {
       const project = libraryDocumentProject(uri.query);
       if (!project) throw new Error("The library document names no project.");
       const client = await clientFor(vscode.Uri.parse(project));
-      return (await client.sendRequest<{ text: string }>("runic/libraryDocument", { uri: uri.toString() })).text;
+      return (await client.sendRequest<{ text: string }>("rax/libraryDocument", { uri: uri.toString() })).text;
     },
   }));
-  // Override library message…: choose an installed library catalog, a message and a locale; runic-translations overrides
-  // add writes translations/overrides/<catalog>/<locale>.rmf2 seeded with the library's text (listing the catalog in
-  // runic.json "overrides" when needed), and the file opens at the message.
+  // Override library message…: choose an installed library catalog, a message and a locale; rax-translations overrides
+  // add writes translations/overrides/<catalog>/<locale>.ramf2 seeded with the library's text (listing the catalog in
+  // rax.json "overrides" when needed), and the file opens at the message.
   register("overrideLibraryMessage", async () => {
     const chosen = await interchangeFolder();
     if (!chosen) return;
     const { folder, project } = chosen;
     const client = await clientFor(vscode.Uri.file(project));
-    const result = await client.sendRequest<LibraryCatalogs>("runic/libraryCatalogs", { uri: vscode.Uri.file(project).toString() });
+    const result = await client.sendRequest<LibraryCatalogs>("rax/libraryCatalogs", { uri: vscode.Uri.file(project).toString() });
     for (const warning of result.warnings) output.appendLine(warning);
     const catalogs = libraryCatalogChoices(result);
     if (!catalogs.length) throw new Error("No installed package packs a library catalog. Restore the project (dotnet restore, npm install) first.");
@@ -621,12 +621,12 @@ export function activate(context: vscode.ExtensionContext) {
     if (!tag) throw new Error(`"${locale}" is not a BCP 47 locale tag.`);
     const path = overrideSourcePath(project, catalog.catalog, tag);
     if (!isOverriddenIn(message, tag)) {
-      // The tool writes the override source and possibly runic.json; unsaved edits there would be overwritten underneath the editor.
+      // The tool writes the override source and possibly rax.json; unsaved edits there would be overwritten underneath the editor.
       const unsaved = unsavedDocuments(vscode.workspace.textDocuments.map(document => ({ document, fsPath: document.uri.fsPath, isDirty: document.uri.scheme === "file" && document.isDirty })), [path, project]);
       if (unsaved.length) {
         const save = "Save and continue";
         const names = unsaved.map(entry => vscode.workspace.asRelativePath(entry.document.uri)).join(", ");
-        const answer = await vscode.window.showWarningMessage(`${names} has unsaved changes that runic-translations overrides add would overwrite. Save or revert it first.`, { modal: true }, save);
+        const answer = await vscode.window.showWarningMessage(`${names} has unsaved changes that rax-translations overrides add would overwrite. Save or revert it first.`, { modal: true }, save);
         if (answer !== save) return;
         for (const entry of unsaved) {
           if (!await entry.document.save()) throw new Error(`Could not save ${vscode.workspace.asRelativePath(entry.document.uri)}.`);
@@ -638,7 +638,7 @@ export function activate(context: vscode.ExtensionContext) {
     const line = messageLine(document.getText(), message.path);
     await vscode.window.showTextDocument(document, { selection: new vscode.Range(line, 0, line, 0) });
   });
-  // Translation status: the same report as runic-translations status and the Translations Editor's language list.
+  // Translation status: the same report as rax-translations status and the Translations Editor's language list.
   register("showStatus", async () => {
     const chosen = await interchangeFolder();
     if (!chosen) return;
@@ -646,7 +646,7 @@ export function activate(context: vscode.ExtensionContext) {
     projectStatus.set(chosen.project, { result, stale: false });
     refreshStatus();
     if (!statusPanel) {
-      const panel = statusPanel = vscode.window.createWebviewPanel("runic.status", "Translation Status", vscode.ViewColumn.Beside, { enableScripts: false, localResourceRoots: [] });
+      const panel = statusPanel = vscode.window.createWebviewPanel("rax.status", "Translation Status", vscode.ViewColumn.Beside, { enableScripts: false, localResourceRoots: [] });
       panel.onDidDispose(() => { if (statusPanel === panel) statusPanel = undefined; }, undefined, context.subscriptions);
     }
     statusPanel.title = `Translation Status · ${result.projects[0]?.catalog ?? ""}`;
@@ -687,12 +687,12 @@ export function activate(context: vscode.ExtensionContext) {
   register("previewRequestedLocale", options => openPreview(options, false, false, "requestedLocale"));
   register("previewTimeZone", options => openPreview(options, false, false, "timeZone"));
   refreshStatus();
-  return { sdk: runicSdk.api(), ready: (uri: vscode.Uri) => clientFor(uri), previewState: () => session.state, statusHtml: () => statusPanel?.webview.html,
+  return { sdk: raxSdk.api(), ready: (uri: vscode.Uri) => clientFor(uri), previewState: () => session.state, statusHtml: () => statusPanel?.webview.html,
     status: () => statusItem?.text, protocol: async (uri: vscode.Uri) => protocolOf(await clientFor(uri)), serverCommands: () => serverCommands?.commands ?? [], outdatedActions: () => [...outdatedActions], refusedActions: () => [...refusedActions], resolveLog: () => resolveLog.map(entry => ({ ...entry })), commandErrors: () => [...commandErrors], serverState: (uri: vscode.Uri) => { const folder = vscode.workspace.getWorkspaceFolder(uri); return folder && serverStates.get(folder.uri.toString())?.state; } };
 }
 /**
  * Runic (runic-artifex.runic, 0.20–0.21) and Runic MF2 Translations (runic-artifex.runic-translations, up to 0.11) are
- * this extension's former identities. Installed side by side, both register the same runic.* commands and start a
+ * this extension's former identities. Installed side by side, both register the same rax.* commands and start a
  * language server for the same files. Say so once per window and offer to uninstall them.
  */
 function noticeFormerExtensions() {
@@ -706,8 +706,8 @@ function noticeFormerExtensions() {
   });
 }
 /**
- * The rename (D079.13, D080.7): a tool manifest of the workspace that still lists dotnet-runic or
- * dotnet-runic-translations gets one offer per workspace, but only where RunicArtifex.Tool, whose `migrate` ships with
+ * The rename (D079.13, D080.7): a tool manifest of the workspace that still lists RunicArtifex.Tool or
+ * RunicArtifex.Translations.Tool gets one offer per workspace, but only where RunicArtifex.Tool, whose `migrate` ships with
  * the rename, is available: a manifest lists it, or `dotnet rax --version` / `rax --version` runs. Before the rename
  * ships nothing shows. The offer runs `rax migrate` as a dry run first, then on confirmation.
  */
@@ -763,7 +763,7 @@ async function offerMigration(context: vscode.ExtensionContext) {
 function noticeMovedSettings() {
   const config = vscode.workspace.getConfiguration();
   const former = formerSettingsInUse(key => config.inspect(key));
-  if (former.length) output.warn(`${former.join(", ")} still apply; they moved to runic.dotnetPath, runic.translations.serverAssembly and runic.translations.trace.server.`);
+  if (former.length) output.warn(`${former.join(", ")} still apply; they moved to rax.dotnetPath, rax.translations.serverAssembly and rax.translations.trace.server.`);
 }
 export async function deactivate() {
   previewSelection++;

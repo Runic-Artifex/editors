@@ -11,12 +11,12 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// </summary>
 public class DevExitTests
 {
-    /// <summary>What <c>dotnet runic dev</c> printed on the VM's fresh clone (German dotnet), then the service's own line.</summary>
+    /// <summary>What <c>dotnet rax dev</c> printed on the VM's fresh clone (German dotnet), then the service's own line.</summary>
     private static readonly string[] FreshClone =
     {
-        "Der Befehl \"dotnet runic\" konnte nicht ausgeführt werden.",
-        "Führen Sie \"dotnet tool restore\" aus, um den Befehl \"dotnet-runic\" verfügbar zu machen.",
-        "dotnet runic dev exited with code 1 (Mock.csproj).",
+        "Der Befehl \"dotnet rax\" konnte nicht ausgeführt werden.",
+        "Führen Sie \"dotnet tool restore\" aus, um den Befehl \"rax\" verfügbar zu machen.",
+        "dotnet rax dev exited with code 1 (Mock.csproj).",
     };
 
     [Test]
@@ -25,7 +25,7 @@ public class DevExitTests
         var exit = new DevExit(1, FreshClone, problems: 0);
         Check.True(exit.ToolsMissing, "the German message names dotnet tool restore");
         string offer = DevExits.Message(exit, offerRestore: true);
-        Check.True(offer.StartsWith("dotnet runic dev exited with code 1 before its session was ready: Der Befehl"), offer);
+        Check.True(offer.StartsWith("dotnet rax dev exited with code 1 before its session was ready: Der Befehl"), offer);
         Check.True(offer.Contains("| Führen Sie \"dotnet tool restore\" aus"), offer);
         Check.True(!offer.Contains("(Mock.csproj)"), "the service's own exit line is not repeated: " + offer);
         Check.True(offer.Contains("Restore them now (dotnet tool restore)?"), offer);
@@ -37,7 +37,7 @@ public class DevExitTests
         string failed = DevExits.Message(build, offerRestore: true);
         Check.True(!build.ToolsMissing && !failed.Contains("Restore"), failed);
         Check.True(failed.Contains("See the Error List"), "rows from dev's output: the Error List has them: " + failed);
-        Check.Equal("dotnet runic dev exited with code 3 before its session was ready. Its full output is in the Runic SDK Output pane.", DevExits.Message(new DevExit(3, Array.Empty<string>(), 0), true));
+        Check.Equal("dotnet rax dev exited with code 3 before its session was ready. Its full output is in the Runic SDK Output pane.", DevExits.Message(new DevExit(3, Array.Empty<string>(), 0), true));
         Check.Same(new[] { "tool", "restore" }, DevExits.ToolRestoreArguments);
     }
 

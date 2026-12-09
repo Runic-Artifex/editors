@@ -51,7 +51,7 @@ public sealed class SdkProjectState
 
     public string Project { get; }
     /// <summary>
-    /// True for a Window project (<see cref="RunicSdkProjects.IsWindowProject"/>), a <c>dotnet runic dev</c> target;
+    /// True for a Window project (<see cref="RaxSdkProjects.IsWindowProject"/>), a <c>dotnet rax dev</c> target;
     /// false for a library or test project, which the ViewModels and Doctor sections list but dev never targets.
     /// </summary>
     public bool IsWindow { get; set; }
@@ -85,12 +85,12 @@ public sealed class SdkProjectState
 /// </summary>
 public static class SdkSections
 {
-    public const string NoSdkProject = "This solution has no Runic SDK project (a .csproj of a Runic Views Window or one that references Runic.Application, Runic.Desktop or Runic.Platform).";
-    public const string ViewModelsWelcome = "No development source map yet. Build the project, or start dotnet runic dev, to list its ViewModels and Bridge members.";
-    public const string DoctorWelcome = "dotnet runic doctor checks this machine and the project: the .NET SDK, the JavaScript runtime, lock files, the Window host's runtime and more.";
+    public const string NoSdkProject = "This solution has no Runic SDK project (a .csproj of a Runic Views Window or one that references RunicArtifex.Application, RunicArtifex.Desktop or RunicArtifex.Platform).";
+    public const string ViewModelsWelcome = "No development source map yet. Build the project, or start dotnet rax dev, to list its ViewModels and Bridge members.";
+    public const string DoctorWelcome = "dotnet rax doctor checks this machine and the project: the .NET SDK, the JavaScript runtime, lock files, the Window host's runtime and more.";
 
     /// <summary>The tooltip of the Dev Session section's "No Window project" row (VS Code's Dev Session view).</summary>
-    public const string NoWindowProjectTooltip = "dotnet runic dev runs a Window project (RunicApplicationFrontendWindowProject, or an executable). The projects found here are libraries or tests; open the solution or folder of the Window project that references them.";
+    public const string NoWindowProjectTooltip = "dotnet rax dev runs a Window project (RaxApplicationFrontendWindowProject, or an executable). The projects found here are libraries or tests; open the solution or folder of the Window project that references them.";
 
     /// <summary>
     /// Why no dev command has a target: no Runic SDK project at all, or only libraries and test projects (VS Code's
@@ -100,10 +100,10 @@ public static class SdkSections
     {
         if (libraries.Count == 0) return NoSdkProject;
         string names = string.Join(", ", libraries.Select(Path.GetFileName));
-        return $"This solution has no Window project that dotnet runic dev can run; {names} {(libraries.Count == 1 ? "is a library or test project" : "are library or test projects")}.";
+        return $"This solution has no Window project that dotnet rax dev can run; {names} {(libraries.Count == 1 ? "is a library or test project" : "are library or test projects")}.";
     }
 
-    /// <summary>The projects <c>dotnet runic dev</c>, F5's guard and Debug the Window act on: the Window projects.</summary>
+    /// <summary>The projects <c>dotnet rax dev</c>, F5's guard and Debug the Window act on: the Window projects.</summary>
     public static IReadOnlyList<string> DevTargets(IReadOnlyList<SdkProjectState> projects)
         => projects.Where(state => state.IsWindow).Select(state => state.Project).ToList();
 
@@ -122,10 +122,10 @@ public static class SdkSections
         if (!projects.Any(state => state.Doctor != null || state.DoctorError != null || state.DoctorRunning)) return Array.Empty<TreeRow>();
         return PerProject(projects, state =>
         {
-            if (state.DoctorRunning) return new[] { new TreeRow("Running dotnet runic doctor…", RowIcon.Running, state.Project) };
+            if (state.DoctorRunning) return new[] { new TreeRow("Running dotnet rax doctor…", RowIcon.Running, state.Project) };
             if (state.DoctorError != null) return new[] { new TreeRow("doctor failed: " + state.DoctorError, RowIcon.Error, state.Project) };
             var report = state.Doctor;
-            if (report == null) return new[] { new TreeRow("Not run yet", RowIcon.NotRun, state.Project) { Action = RowAction.RunDoctor, Tooltip = "Run dotnet runic doctor" } };
+            if (report == null) return new[] { new TreeRow("Not run yet", RowIcon.NotRun, state.Project) { Action = RowAction.RunDoctor, Tooltip = "Run dotnet rax doctor" } };
             var rows = new List<TreeRow> { new(report.Healthy ? "Healthy" : "Not healthy", report.Healthy ? RowIcon.Healthy : RowIcon.NotHealthy, state.Project) { Description = Core.Doctor.Summary(report) } };
             rows.AddRange(Core.Doctor.OrderedChecks(report).Select(check => CheckRow(state.Project, check)));
             return rows;

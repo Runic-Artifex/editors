@@ -10,8 +10,8 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 /// </summary>
 public class NewFileFoldersTests
 {
-    private const string Source = "file:///c%3A/work/app/translations/en.rmf2";
-    private const string Created = "file:///c%3A/work/app/translations/counter/en.rmf2";
+    private const string Source = "file:///c%3A/work/app/translations/en.ramf2";
+    private const string Created = "file:///c%3A/work/app/translations/counter/en.ramf2";
     private static readonly string SourcePath = InlineEmptiedFiles.PathOf(Source)!;
     private static readonly string Project = NewFileFolders.Parent(SourcePath)!;
     private static readonly string App = NewFileFolders.Parent(Project)!;
@@ -21,7 +21,7 @@ public class NewFileFoldersTests
         $$"""{ "textDocument": { "uri": "{{uri}}", "version": null }, "edits": [ { "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 0 } }, "newText": "{{text}}" } ] }""";
 
     private static string Action(params string[] changes) =>
-        $$"""{ "title": "Extract group 'counter' to counter/en.rmf2", "kind": "refactor.extract", "edit": { "documentChanges": [ {{string.Join(", ", changes)}} ] } }""";
+        $$"""{ "title": "Extract group 'counter' to counter/en.ramf2", "kind": "refactor.extract", "edit": { "documentChanges": [ {{string.Join(", ", changes)}} ] } }""";
 
     private static string Create(string uri) => $$"""{ "kind": "create", "uri": "{{uri}}" }""";
 
@@ -40,7 +40,7 @@ public class NewFileFoldersTests
         var disk = new Disk();
         for (string? folder = Project; !string.IsNullOrEmpty(folder); folder = NewFileFolders.Parent(folder)) disk.Folders.Add(folder!);
         disk.Files.Add(SourcePath);
-        disk.Files.Add(NewFileFolders.Child(Project, "runic.json"));
+        disk.Files.Add(NewFileFolders.Child(Project, "rax.json"));
         return disk;
     }
 
@@ -50,14 +50,14 @@ public class NewFileFoldersTests
         var plan = NewFileFolders.Plan(Extract, null, Workspace());
         Check.Equal(NewFileFolderOutcome.CreateFolders, plan.Outcome);
         Check.Same(new[] { Counter }, plan.Folders);
-        Check.Same(new[] { NewFileFolders.Child(Counter, "en.rmf2") }, plan.Files);
-        Check.True(NewFileFolders.Created(plan).StartsWith("Extract group 'counter' to counter/en.rmf2: created "), NewFileFolders.Created(plan));
+        Check.Same(new[] { NewFileFolders.Child(Counter, "en.ramf2") }, plan.Files);
+        Check.True(NewFileFolders.Created(plan).StartsWith("Extract group 'counter' to counter/en.ramf2: created "), NewFileFolders.Created(plan));
     }
 
     [Test]
     public void Nested_missing_folders_are_created_parents_first()
     {
-        var plan = NewFileFolders.Plan(Action(Edit(Source, ""), Create("file:///c%3A/work/app/translations/a/b/en.rmf2")), null, Workspace());
+        var plan = NewFileFolders.Plan(Action(Edit(Source, ""), Create("file:///c%3A/work/app/translations/a/b/en.ramf2")), null, Workspace());
         Check.Equal(NewFileFolderOutcome.CreateFolders, plan.Outcome);
         Check.Same(new[] { NewFileFolders.Child(Project, "a"), NewFileFolders.Child(NewFileFolders.Child(Project, "a"), "b") }, plan.Folders);
     }
@@ -75,8 +75,8 @@ public class NewFileFoldersTests
     [Test]
     public void The_solution_folder_is_a_root_too()
     {
-        // A source without runic.json above it: only the solution's folder allows the new folder.
-        var disk = Workspace(); disk.Files.Remove(NewFileFolders.Child(Project, "runic.json"));
+        // A source without rax.json above it: only the solution's folder allows the new folder.
+        var disk = Workspace(); disk.Files.Remove(NewFileFolders.Child(Project, "rax.json"));
         Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Extract, null, disk).Outcome);
         Check.Equal(NewFileFolderOutcome.CreateFolders, NewFileFolders.Plan(Extract, App, disk).Outcome);
     }
@@ -84,22 +84,22 @@ public class NewFileFoldersTests
     [Test]
     public void A_folder_outside_the_roots_refuses_the_whole_edit()
     {
-        var outside = Action(Edit(Source, ""), Create("file:///c%3A/elsewhere/counter/en.rmf2"), Edit("file:///c%3A/elsewhere/counter/en.rmf2", "x"));
+        var outside = Action(Edit(Source, ""), Create("file:///c%3A/elsewhere/counter/en.ramf2"), Edit("file:///c%3A/elsewhere/counter/en.ramf2", "x"));
         var plan = NewFileFolders.Plan(outside, App, Workspace());
         Check.Equal(NewFileFolderOutcome.Refuse, plan.Outcome);
         Check.True(plan.Folders.Count == 0, "nothing is created");
-        Check.True(plan.Reason!.StartsWith("Runic Translations did not apply \"Extract group 'counter' to counter/en.rmf2\": it creates ")
+        Check.True(plan.Reason!.StartsWith("Runic Translations did not apply \"Extract group 'counter' to counter/en.ramf2\": it creates ")
             && plan.Reason.Contains("outside the solution and the Translations project") && plan.Reason.EndsWith("Nothing was changed."), plan.Reason);
         // One file outside refuses the edit even when another one's folder could be created.
-        Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Action(Edit(Source, ""), Create(Created), Create("file:///c%3A/elsewhere/x/en.rmf2")), App, Workspace()).Outcome);
+        Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Action(Edit(Source, ""), Create(Created), Create("file:///c%3A/elsewhere/x/en.ramf2")), App, Workspace()).Outcome);
     }
 
     [Test]
     public void Drive_roots_dot_segments_and_non_file_uris_are_refused()
     {
-        var disk = Workspace(); disk.Files.Add(NewFileFolders.Child(NewFileFolders.Parent(App)!, "runic.json"));
-        Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Action(Edit(Source, ""), Create("untitled:counter/en.rmf2")), App, Workspace()).Outcome);
-        Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Action(Edit(Source, ""), Create("file:///c%3A/top/en.rmf2")), "c:\\", Workspace()).Outcome, "a drive is no root");
+        var disk = Workspace(); disk.Files.Add(NewFileFolders.Child(NewFileFolders.Parent(App)!, "rax.json"));
+        Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Action(Edit(Source, ""), Create("untitled:counter/en.ramf2")), App, Workspace()).Outcome);
+        Check.Equal(NewFileFolderOutcome.Refuse, NewFileFolders.Plan(Action(Edit(Source, ""), Create("file:///c%3A/top/en.ramf2")), "c:\\", Workspace()).Outcome, "a drive is no root");
         Check.True(!NewFileFolders.Inside("c:/work/app/../../x", "c:/work/app"), "dot segments");
         Check.True(!NewFileFolders.Inside("c:/work/app", "c:/work/app"), "the root itself is not inside");
         Check.True(!NewFileFolders.Inside("c:/work/apple/x", "c:/work/app"), "a sibling with the same prefix");

@@ -19,12 +19,12 @@ export function parseRunProperties(stdout: string): RunProperties {
 /** Splits MSBuild's `RunArguments` into argv as `dotnet run` does (.NET's `ProcessStartInfo.Arguments` rules). */
 export const splitArguments = splitCommandLine;
 
-/** The attributes of a `runic` configuration that DevKit reads itself and does not pass to the C# debugger. */
-export const runicAttributes = ["project", "launchProfile", "launchSettingsProfile", "launchSettingsFilePath", "envFile", "devArgs"] as const;
+/** The attributes of a `rax` configuration that DevKit reads itself and does not pass to the C# debugger. */
+export const raxAttributes = ["project", "launchProfile", "launchSettingsProfile", "launchSettingsFilePath", "envFile", "devArgs"] as const;
 
 /** What the Window's launch is made of besides MSBuild's run properties and the dev session. */
 export interface WindowLaunchInput {
-  /** The user's `runic` configuration (launch.json, a dynamic entry or `{}`), with every attribute it has. */
+  /** The user's `rax` configuration (launch.json, a dynamic entry or `{}`), with every attribute it has. */
   configuration?: Record<string, unknown>;
   /** The launch profile the configuration selects (`selectLaunchProfile`); none for `launchProfile: null` or no file. */
   profile?: LaunchProfile;
@@ -60,7 +60,7 @@ export function windowLaunchConfiguration(project: string, properties: RunProper
   if (!program) throw new Error("The project names no program to debug.");
   const configuration = input.configuration ?? {};
   const profile = input.profile;
-  const passed = Object.fromEntries(Object.entries(configuration).filter(([key]) => !(runicAttributes as readonly string[]).includes(key)));
+  const passed = Object.fromEntries(Object.entries(configuration).filter(([key]) => !(raxAttributes as readonly string[]).includes(key)));
   const args = [...projectArgs, ...splitArguments(profile?.commandLineArgs), ...configurationArguments(configuration.args)];
   const cwd = typeof configuration.cwd === "string" && configuration.cwd.trim() ? configuration.cwd
     : profileWorkingDirectory(project, profile) ?? (properties.RunWorkingDirectory?.trim() || dirname(project));
@@ -75,9 +75,9 @@ export function windowLaunchConfiguration(project: string, properties: RunProper
 
 /** The Window's variables, lowest first (§3.3 step 4); the session's own `DOTNET_ENVIRONMENT` counts as a default. */
 export function windowEnvironment(session: DevSession | undefined, profile: LaunchProfile | undefined, envFile: Record<string, string> = {}, env: Record<string, string> = {}): Record<string, string> {
-  const { DOTNET_ENVIRONMENT: sessionEnvironment, ...runic } = session?.window?.environment ?? {};
+  const { DOTNET_ENVIRONMENT: sessionEnvironment, ...rax } = session?.window?.environment ?? {};
   const result: Record<string, string> = { DOTNET_ENVIRONMENT: sessionEnvironment ?? "Development", ...profile?.environmentVariables, ...envFile, ...env };
-  for (const [name, value] of Object.entries(runic)) {
+  for (const [name, value] of Object.entries(rax)) {
     // WebView2's DevTools port joins the user's own browser arguments instead of replacing them.
     result[name] = name === "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS" && result[name]?.trim() && !result[name].includes(value) ? `${result[name]} ${value}` : value;
   }
@@ -125,13 +125,13 @@ export function taskReference(task: { name: string; source: string; definition: 
   return task.source === "Workspace" ? task.name : { ...task.definition, name: task.name };
 }
 
-/** The launch profile a `runic` configuration asks for: `launchProfile` (also `null`), else the C# debugger's `launchSettingsProfile`. */
+/** The launch profile a `rax` configuration asks for: `launchProfile` (also `null`), else the C# debugger's `launchSettingsProfile`. */
 export function requestedProfile(configuration: Record<string, unknown>): string | null | undefined {
   const value = "launchProfile" in configuration ? configuration.launchProfile : configuration.launchSettingsProfile;
   return typeof value === "string" || value === null ? value : undefined;
 }
 
-/** The arguments a `runic` configuration adds to the `dev --no-window` DevKit starts: `devArgs`, else the profile's `rax.devArguments`. */
+/** The arguments a `rax` configuration adds to the `dev --no-window` DevKit starts: `devArgs`, else the profile's `rax.devArguments`. */
 export function devExtraArguments(configuration: Record<string, unknown>, profile: LaunchProfile | undefined): string[] {
   if (Array.isArray(configuration.devArgs)) return configuration.devArgs.filter((item): item is string => typeof item === "string");
   return profile?.rax?.devArguments ?? [];
@@ -153,26 +153,26 @@ export function substitutePath(value: string, folder: string, home: string, envi
 export interface WindowProjectProfiles { project: string; relative: string; profiles: readonly { name: string }[] }
 
 /**
- * Run and Debug's `runic` entries (dynamic and initial): one per Window project and `Project` profile, named
+ * Run and Debug's `rax` entries (dynamic and initial): one per Window project and `Project` profile, named
  * "Runic: Acme.App (Mock data)", or one "Runic: Acme.App" for a project with at most one profile.
  */
 export function windowDebugConfigurations(projects: readonly WindowProjectProfiles[]): Record<string, unknown>[] {
   return projects.flatMap(({ project, relative, profiles }) => {
     const name = `Runic: ${basename(project).replace(/\.csproj$/i, "")}`;
-    if (profiles.length <= 1) return [{ type: "runic", request: "launch", name, project: relative }];
-    return profiles.map(profile => ({ type: "runic", request: "launch", name: `${name} (${profile.name})`, project: relative, launchProfile: profile.name }));
+    if (profiles.length <= 1) return [{ type: "rax", request: "launch", name, project: relative }];
+    return profiles.map(profile => ({ type: "rax", request: "launch", name: `${name} (${profile.name})`, project: relative, launchProfile: profile.name }));
   });
 }
 
 /**
- * The template's F5 configuration (runic-sdk `.vscode/launch.json`, "Window"): a configuration whose `preLaunchTask` is
- * `runic: window`, or else one named `Window`. The extension starts it instead of its own when it exists.
+ * The template's F5 configuration (rax-sdk `.vscode/launch.json`, "Window"): a configuration whose `preLaunchTask` is
+ * `rax: window`, or else one named `Window`. The extension starts it instead of its own when it exists.
  */
 export function templateWindowConfiguration(configurations: unknown): string | undefined {
   if (!Array.isArray(configurations)) return undefined;
   const named = configurations.filter((item): item is { name: string; preLaunchTask?: unknown; request?: unknown } => !!item && typeof item === "object" && typeof (item as { name?: unknown }).name === "string");
-  return (named.find(item => item.preLaunchTask === "runic: window" && item.request === "launch") ?? named.find(item => item.name === "Window"))?.name;
+  return (named.find(item => item.preLaunchTask === "rax: window" && item.request === "launch") ?? named.find(item => item.name === "Window"))?.name;
 }
 
-/** The template's task labels (runic-sdk `.vscode/tasks.json`); the extension runs a workspace task of that label when there is one. */
-export const templateTaskLabels = { dev: "runic: dev", devNoWindow: "runic: dev --no-window", devBrowser: "runic: dev --browser", doctor: "runic: doctor", build: "build" } as const;
+/** The template's task labels (rax-sdk `.vscode/tasks.json`); the extension runs a workspace task of that label when there is one. */
+export const templateTaskLabels = { dev: "rax: dev", devNoWindow: "rax: dev --no-window", devBrowser: "rax: dev --browser", doctor: "rax: doctor", build: "build" } as const;

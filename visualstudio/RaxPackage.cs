@@ -19,26 +19,26 @@ namespace RunicArtifex.DevKit.VisualStudio;
 /// </summary>
 [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
 [ProvideMenuResource("Menus.ctmenu", 1)]
-// Loads in the background only for a Runic solution (Core/RunicActivation.cs): the rule context (a RunicApplication
-// project, a Runic Translations build, an MF2 editor), or the workspace context that Activation/RunicWorkspaceProbe
-// sets from the solution's files. The language client (MEF) still starts on the rmf2 content type by itself.
-[ProvideUIContextRule(RunicActivation.RuleContext, RunicActivation.RuleName, RunicActivation.RuleExpression,
-    new[] { RunicActivation.SdkProjectTerm, RunicActivation.TranslationsBuildTerm, RunicActivation.MessageEditorTerm },
-    new[] { RunicActivation.SdkProjectValue, RunicActivation.TranslationsBuildValue, RunicActivation.MessageEditorValue })]
-[ProvideAutoLoad(RunicActivation.RuleContext, PackageAutoLoadFlags.BackgroundLoad)]
-[ProvideAutoLoad(RunicActivation.WorkspaceContext, PackageAutoLoadFlags.BackgroundLoad)]
-[ProvideToolWindow(typeof(RunicToolWindow), Style = VsDockStyle.Tabbed, Window = ToolWindowGuids80.SolutionExplorer)]
-[ProvideOptionPage(typeof(RunicOptionsPage), RunicSettings.OptionsCategory, RunicSettings.OptionsPage, 0, 0, true)]
+// Loads in the background only for a Runic solution (Core/RaxActivation.cs): the rule context (a RaxApplication
+// project, a Runic Translations build, an MF2 editor), or the workspace context that Activation/RaxWorkspaceProbe
+// sets from the solution's files. The language client (MEF) still starts on the ramf2 content type by itself.
+[ProvideUIContextRule(RaxActivation.RuleContext, RaxActivation.RuleName, RaxActivation.RuleExpression,
+    new[] { RaxActivation.SdkProjectTerm, RaxActivation.TranslationsBuildTerm, RaxActivation.MessageEditorTerm },
+    new[] { RaxActivation.SdkProjectValue, RaxActivation.TranslationsBuildValue, RaxActivation.MessageEditorValue })]
+[ProvideAutoLoad(RaxActivation.RuleContext, PackageAutoLoadFlags.BackgroundLoad)]
+[ProvideAutoLoad(RaxActivation.WorkspaceContext, PackageAutoLoadFlags.BackgroundLoad)]
+[ProvideToolWindow(typeof(RaxToolWindow), Style = VsDockStyle.Tabbed, Window = ToolWindowGuids80.SolutionExplorer)]
+[ProvideOptionPage(typeof(RaxOptionsPage), RaxSettings.OptionsCategory, RaxSettings.OptionsPage, 0, 0, true)]
 // New GUIDs with the Runic DevKit identity (0.22): the former Runic MF2 Translations package, which may still be
 // installed next to this one, keeps 38646832-a96f-4fd1-b33a-108353a854da and its command set.
 [Guid(PackageGuid)]
-public sealed class RunicPackage : AsyncPackage
+public sealed class RaxPackage : AsyncPackage
 {
     public const string PackageGuid = "be2a06be-886d-4e5b-ac97-5853699532bb";
     public const string Title = "Runic DevKit";
 
     /// <summary>Tools → Options → Runic DevKit → General.</summary>
-    internal RunicOptionsPage Options => (RunicOptionsPage)GetDialogPage(typeof(RunicOptionsPage));
+    internal RaxOptionsPage Options => (RaxOptionsPage)GetDialogPage(typeof(RaxOptionsPage));
 
     protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
     {
@@ -55,7 +55,7 @@ public sealed class RunicPackage : AsyncPackage
     }
 
     /// <summary>
-    /// Visual Studio is closing: end a page attach that is still waiting (runic-editors#44) on the thread pool. DevKit
+    /// Visual Studio is closing: end a page attach that is still waiting (editors#44) on the thread pool. DevKit
     /// itself never refuses the close.
     /// </summary>
     protected override int QueryClose(out bool canClose)

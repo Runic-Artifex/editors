@@ -37,7 +37,7 @@ internal static class ServerStartInfoBar
         catch (Exception error)
         {
             // The Output pane already has the failure.
-            ActivityLog.TryLogWarning(RunicPackage.Title, "Could not show the language server start failure: " + error.Message);
+            ActivityLog.TryLogWarning(RaxPackage.Title, "Could not show the language server start failure: " + error.Message);
         }
     }
 
@@ -55,9 +55,9 @@ internal static class ServerStartInfoBar
             try
             {
                 if (actionItem.Text == ServerStartFailure.HowToInstall) VsShellUtilities.OpenSystemBrowser(ServerStartFailure.InstallHelpUrl);
-                else _ = ThreadHelper.JoinableTaskFactory.RunAsync(async () => await RunicOutput.ShowAsync(output ?? await RunicOutput.TranslationsAsync()));
+                else _ = ThreadHelper.JoinableTaskFactory.RunAsync(async () => await RaxOutput.ShowAsync(output ?? await RaxOutput.TranslationsAsync()));
             }
-            catch (Exception error) { ActivityLog.TryLogWarning(RunicPackage.Title, "Could not open " + actionItem.Text + ": " + error.Message); }
+            catch (Exception error) { ActivityLog.TryLogWarning(RaxPackage.Title, "Could not open " + actionItem.Text + ": " + error.Message); }
         }
     }
 }

@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import type { DevSession } from "./dev-session.js";
-import { defaultCoreTool, type RunicToolId } from "./workspace.js";
+import { defaultCoreTool, type RaxToolId } from "./workspace.js";
 
 /**
- * The frontend packages that a Window project's page depends on (runic-sdk devtools-library-dx §4.1, S8): a client
- * library's package (`RunicApplicationFrontendClientLibrary`) or a JavaScript workspace package that no .NET project
- * owns. While `dotnet runic dev` runs they come from the session file's `dependencies[]` (runic-sdk 0.24, "Library
- * packages under dev"); before that, from the build's `obj/runic/frontend-graph.json` (`rax.frontend-graph/1`, written
+ * The frontend packages that a Window project's page depends on (rax-sdk devtools-library-dx §4.1, S8): a client
+ * library's package (`RaxApplicationFrontendClientLibrary`) or a JavaScript workspace package that no .NET project
+ * owns. While `dotnet rax dev` runs they come from the session file's `dependencies[]` (rax-sdk 0.24, "Library
+ * packages under dev"); before that, from the build's `obj/rax/frontend-graph.json` (`rax.frontend-graph/1`, written
  * by the Views targets since 0.24). An older session file has no `dependencies`; then the graph file is read instead.
  */
 
@@ -47,7 +47,7 @@ export interface GraphWorkspace { root: string; packageManager: string | null; l
 const text = (value: unknown): string | null => typeof value === "string" ? value : null;
 
 /**
- * The `dependencies` of a session file, or undefined when the file has none (a `dotnet runic dev` before 0.24). Entries
+ * The `dependencies` of a session file, or undefined when the file has none (a `dotnet rax dev` before 0.24). Entries
  * without a directory are dropped; missing values read as null, `[]` or `"none"`.
  */
 export function sessionDependencies(session: DevSession | undefined): DevDependency[] | undefined {
@@ -67,7 +67,7 @@ export function sessionDependencies(session: DevSession | undefined): DevDepende
   });
 }
 
-/** `rax.frontend-graph/1`, which the Views targets write to `obj/runic/frontend-graph.json` (runic-sdk 0.24). */
+/** `rax.frontend-graph/1`, which the Views targets write to `obj/rax/frontend-graph.json` (rax-sdk 0.24). */
 export const frontendGraphSchema = "rax.frontend-graph/1";
 
 interface GraphPackage { directory: string; package: string | null; kind: string; build: string | null; watch: string | null; exports: string[] }
@@ -99,9 +99,9 @@ export function parseFrontendGraph(fileText: string): FrontendGraph | undefined 
 
 /**
  * The graph files a project's build may have written, in the order they are read: `obj/rax/` after the rename for a
- * project whose tool is `RunicArtifex.Tool` (as its session file), then `obj/runic/`, where the 0.24 targets write it.
+ * project whose tool is `RunicArtifex.Tool` (as its session file), then `obj/rax/`, where the 0.24 targets write it.
  */
-export function frontendGraphPaths(project: string, tool?: RunicToolId): string[] {
+export function frontendGraphPaths(project: string, tool?: RaxToolId): string[] {
   const obj = join(dirname(project), "obj");
   const former = join(obj, "runic", "frontend-graph.json");  // rax-rename: keep
   return (tool ?? defaultCoreTool).former ? [former] : [join(obj, "rax", "frontend-graph.json"), former];
@@ -157,11 +157,11 @@ export function withOwners(list: DependencyList | undefined, libraries: readonly
   }) };
 }
 
-/** A problem of the last `dotnet runic dev`, as `DevProblems` reads it from its output. */
+/** A problem of the last `dotnet rax dev`, as `DevProblems` reads it from its output. */
 export interface DevFailure { file: string; line: number; column: number; severity: string; code: string; message: string }
 
 /**
- * What the session file's `failure` names (runic-sdk 0.24, D087): the frontend package that failed, the .NET project
+ * What the session file's `failure` names (rax-sdk 0.24, D087): the frontend package that failed, the .NET project
  * that failed, and `dev`'s message.
  */
 export interface NamedFailure { package: string | null; project: string | null; message: string }
@@ -195,10 +195,10 @@ export function withFailedPackage(list: DependencyList | undefined, named: Named
 }
 
 /**
- * The list with the errors of the last `dotnet runic dev` (its Problems) on the packages they concern, for a list from
+ * The list with the errors of the last `dotnet rax dev` (its Problems) on the packages they concern, for a list from
  * the graph file or a stopped session: a package whose build failed keeps an earlier build's exports on disk, so the
  * graph alone says "built" (the 0.24 VM run). A package fails by an error in a file below its folder (the build's
- * located line, `…/shared-ui/src/index.ts(12,14): error TS2322`), by a RAPPDEV1018 that names it: `[shared-ui]`, its
+ * located line, `…/shared-ui/src/index.ts(12,14): error TS2322`), by a RAXDEV1018 that names it: `[shared-ui]`, its
  * folder, or its package name first, or by the session file's `failure` (`named`), whose package is its folder or whose
  * project owns it. A running session's list has the states `dev` gives and is kept as it is.
  */
@@ -207,7 +207,7 @@ export function withDevFailures(list: DependencyList | undefined, problems: read
   if (!list || list.source === "session" || (!errors.length && !named)) return list;
   return { ...list, dependencies: list.dependencies.map(dependency => {
     const located = errors.find(problem => isBelow(problem.file, dependency.directory));
-    const failure = located ?? errors.find(problem => problem.code.toUpperCase() === "RAPPDEV1018" && namesDependency(problem.message, dependency));
+    const failure = located ?? errors.find(problem => problem.code.toUpperCase() === "RAXDEV1018" && namesDependency(problem.message, dependency));
     const isNamed = !!named && ((!!named.package && samePath(named.package, dependency.directory)) || (!!named.project && !!dependency.owner && samePath(named.project, dependency.owner)));
     if (!failure && !isNamed) return dependency;
     const message = located ? `${relative(dependency.directory, located.file).replaceAll("\\", "/")}(${located.line},${located.column}): error ${located.code}: ${located.message}` : failure ? failure.message : named!.message;
@@ -294,7 +294,7 @@ export interface FrontendInstall {
   /** Where the install runs: the workspace root, or the frontend itself. */
   root: string;
   packageManager: "npm" | "pnpm" | "bun";
-  /** The root's lock file, or undefined: then the build stops with RUNICBRIDGE026 and nothing is offered. */
+  /** The root's lock file, or undefined: then the build stops with RAXBRIDGE026 and nothing is offered. */
   lockFile?: string;
   /** Whether the frontend or one of its packages declares dependencies and no `node_modules` exists at the root. */
   needed: boolean;
@@ -337,7 +337,7 @@ export function frontendInstall(frontend: string, boundary?: string): FrontendIn
   return { root, packageManager, ...(lock ? { lockFile: join(root, lock[0]) } : {}), needed: hasDependencies && !existsSync(join(root, "node_modules")) };
 }
 
-/** The locked install the Views targets run (`RunicApplicationFrontendInstallCommand`'s default), as arguments. */
+/** The locked install the Views targets run (`RaxApplicationFrontendInstallCommand`'s default), as arguments. */
 export function installCommand(packageManager: FrontendInstall["packageManager"]): string[] {
   switch (packageManager) {
     case "bun": return ["bun", "install", "--frozen-lockfile", "--ignore-scripts"];
@@ -347,12 +347,12 @@ export function installCommand(packageManager: FrontendInstall["packageManager"]
 }
 
 /**
- * A project's frontend folder as its project file names it: `RunicApplicationFrontendDirectory` (with
+ * A project's frontend folder as its project file names it: `RaxApplicationFrontendDirectory` (with
  * `$(MSBuildProjectDirectory)` and `$(MSBuildThisFileDirectory)` replaced), else `Frontend` beside the project. A value
  * with another property is not followed.
  */
 export function projectFrontendDirectory(project: string, projectText: string): string | undefined {
-  const value = /<RunicApplicationFrontendDirectory(?:\s[^>]*)?>([^<]*)<\/RunicApplicationFrontendDirectory>/.exec(projectText)?.[1]?.trim();
+  const value = /<RaxApplicationFrontendDirectory(?:\s[^>]*)?>([^<]*)<\/RaxApplicationFrontendDirectory>/.exec(projectText)?.[1]?.trim();
   const directory = dirname(project);
   if (!value) return join(directory, "Frontend");
   const expanded = value.replace(/\$\((?:MSBuildProjectDirectory|MSBuildThisFileDirectory)\)[\\/]?/g, `${directory}/`);

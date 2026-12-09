@@ -1,13 +1,13 @@
 /**
  * The extension's identity. 0.20 merged the Translations extension (`runic-artifex.runic-translations`) into the one
- * Runic extension (`runic-artifex.runic`); its settings and commands moved from `runicTranslations.*` to `runic.*`.
+ * Runic extension (`runic-artifex.runic`); its settings and commands moved from `runicTranslations.*` to `rax.*`.
  * The former settings are still read when the new ones are not set, and the former command IDs still run, so
  * keybindings and settings of the Translations extension keep working. 0.22 renamed the extension to Runic DevKit
  * (`runic-artifex.runic-devkit`, D070.5) before its first Marketplace listing; command IDs and settings stay.
  */
 export const extensionId = "runic-artifex.runic-devkit";
 
-/** The extension's former identities, newest first. Each registers the same `runic.*` commands as this one. */
+/** The extension's former identities, newest first. Each registers the same `rax.*` commands as this one. */
 export const formerExtensions: readonly { id: string; name: string }[] = [
   { id: "runic-artifex.runic", name: "Runic" },  // rax-rename: keep
   { id: "runic-artifex.runic-translations", name: "Runic MF2 Translations" },  // rax-rename: keep
@@ -15,7 +15,7 @@ export const formerExtensions: readonly { id: string; name: string }[] = [
 
 /**
  * The one notice for the former extensions that are still installed, or undefined when none is. While one is
- * installed, both register the same `runic.*` commands and start a language server for the same files.
+ * installed, both register the same `rax.*` commands and start a language server for the same files.
  */
 export function formerExtensionsNotice(installed: (id: string) => boolean): { ids: string[]; message: string; action: string } | undefined {
   const found = formerExtensions.filter(extension => installed(extension.id));
@@ -31,25 +31,25 @@ export function formerExtensionsNotice(installed: (id: string) => boolean): { id
 
 /**
  * New setting → the setting it replaces (here the Translations extension's). The map may chain: the rename (D079.13,
- * D080.7) moves DevKit's own `runic.*` IDs to `rax.*` in 0.25 by adding `rax.x → runic.x` entries, and `runic.x` keeps
- * its own former name, so {@link settingValue} reads `rax.x`, then `runic.x`, then `runicTranslations.x`.
+ * D080.7) moves DevKit's own `rax.*` IDs to `rax.*` in 0.25 by adding `rax.x → rax.x` entries, and `rax.x` keeps
+ * its own former name, so {@link settingValue} reads `rax.x`, then `rax.x`, then `runicTranslations.x`.
  */
 export const formerSettings: Readonly<Record<string, string>> = {
-  "runic.dotnetPath":
+  "rax.dotnetPath":
     "runicTranslations.dotnetPath",  // rax-rename: keep
-  "runic.translations.serverAssembly":
+  "rax.translations.serverAssembly":
     "runicTranslations.serverAssembly",  // rax-rename: keep
-  "runic.translations.trace.server":
+  "rax.translations.trace.server":
     "runicTranslations.trace.server",  // rax-rename: keep
 };
 
-/** The Translations commands; each runs as `runic.translations.<name>` and, for compatibility, as `runicTranslations.<name>`. */
+/** The Translations commands; each runs as `rax.translations.<name>` and, for compatibility, as `runicTranslations.<name>`. */
 export const translationsCommands = [
   "restart", "showOutput", "preview", "previewSamples", "previewLocale", "previewRequestedLocale", "previewTimeZone",
   "renameInput", "renameSlot", "extractGroup", "inlineResource", "renameResource", "exportXliff", "importXliffDryRun",
   "overrideLibraryMessage", "showStatus", "importCatalog",
 ] as const;
-export const commandId = (name: string) => `runic.translations.${name}`;
+export const commandId = (name: string) => `rax.translations.${name}`;
 const formerCommandPrefix = "runicTranslations.";  // rax-rename: keep
 export const formerCommandId = (name: string) => formerCommandPrefix + name;
 

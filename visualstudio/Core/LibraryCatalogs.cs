@@ -7,7 +7,7 @@ using System.Text;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
-/// <summary>A locale of a library catalog as the application sees it (<c>runic/libraryCatalogs</c>).</summary>
+/// <summary>A locale of a library catalog as the application sees it (<c>rax/libraryCatalogs</c>).</summary>
 public sealed class LibraryLocale
 {
     public string Tag { get; internal set; } = "";
@@ -47,7 +47,7 @@ public sealed class LibraryCatalog
     public IReadOnlyList<LibraryMessage>? Messages { get; internal set; }
 }
 
-/// <summary>The <c>runic/libraryCatalogs</c> answer for a project.</summary>
+/// <summary>The <c>rax/libraryCatalogs</c> answer for a project.</summary>
 public sealed class LibraryCatalogList
 {
     public string Project { get; internal set; } = "";
@@ -80,19 +80,19 @@ public sealed class OpenDocument
 
 /// <summary>
 /// Override Library Message… and the read-only library documents, as VS Code's <c>vscode/src/libraries.ts</c>:
-/// the choices of the <c>runic/libraryCatalogs</c> answer, the override source <c>runic-translations overrides add</c>
-/// writes, and the text of a <c>runic-library:</c> URI (<c>runic/libraryDocument</c>).
+/// the choices of the <c>rax/libraryCatalogs</c> answer, the override source <c>rax-translations overrides add</c>
+/// writes, and the text of a <c>rax-library:</c> URI (<c>rax/libraryDocument</c>).
 /// </summary>
 public static class LibraryCatalogs
 {
     /// <summary>The URI scheme of the read-only library sources that Go to Definition opens from an override source.</summary>
-    public const string Scheme = "runic-library";
+    public const string Scheme = "rax-library";
     public const string NoCatalog = "No installed package packs a library catalog. Restore the project (dotnet restore, npm install) first.";
 
-    /// <summary>Reads the JSON of a <c>runic/libraryCatalogs</c> answer.</summary>
+    /// <summary>Reads the JSON of a <c>rax/libraryCatalogs</c> answer.</summary>
     public static LibraryCatalogList Parse(string json)
     {
-        var result = Json.Object(Json.Parse(json)) ?? throw new FormatException("runic/libraryCatalogs returned no object.");
+        var result = Json.Object(Json.Parse(json)) ?? throw new FormatException("rax/libraryCatalogs returned no object.");
         return new LibraryCatalogList
         {
             Project = Json.String(result, "project") ?? "",
@@ -143,7 +143,7 @@ public static class LibraryCatalogs
                 var locales = OverriddenLocales(catalog);
                 string detail = catalog.Overridden
                     ? $"Overridden in {(locales.Count > 0 ? string.Join(", ", locales) : "no locale yet")}"
-                    : "Not overridden yet: runic.json gets an \"overrides\" entry";
+                    : "Not overridden yet: rax.json gets an \"overrides\" entry";
                 return new Choice<LibraryCatalog>(catalog.Catalog, description, detail, catalog);
             }).ToList();
 
@@ -229,11 +229,11 @@ public static class LibraryCatalogs
     private static bool IsAsciiLetter(char character) => character is >= 'a' and <= 'z' or >= 'A' and <= 'Z';
     private static bool IsAsciiAlphanumeric(char character) => IsAsciiLetter(character) || character is >= '0' and <= '9';
 
-    /// <summary>The override source of a locale: <c>overrides/&lt;catalog&gt;/&lt;locale&gt;.rmf2</c> beside runic.json.</summary>
+    /// <summary>The override source of a locale: <c>overrides/&lt;catalog&gt;/&lt;locale&gt;.ramf2</c> beside rax.json.</summary>
     public static string OverrideSourcePath(string manifest, string catalog, string locale)
-        => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(manifest) ?? "", "overrides", catalog, locale + ".rmf2");
+        => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(manifest) ?? "", "overrides", catalog, locale + ".ramf2");
 
-    /// <summary>The 0-based line of a message's name in an RMF2 source (its last path segment inside its groups), or 0.</summary>
+    /// <summary>The 0-based line of a message's name in an RAMF2 source (its last path segment inside its groups), or 0.</summary>
     public static int MessageLine(string text, string path)
     {
         string[] segments = path.Split('.');
@@ -261,7 +261,7 @@ public static class LibraryCatalogs
         return documents.Where(document => document.IsDirty && wanted.Contains(document.Path)).ToList();
     }
 
-    /// <summary>The application's runic.json (a file URI) that a <c>runic-library:</c> URI names in its <c>project</c> query parameter.</summary>
+    /// <summary>The application's rax.json (a file URI) that a <c>rax-library:</c> URI names in its <c>project</c> query parameter.</summary>
     public static string? DocumentProject(string query)
     {
         // The query as the server wrote it (project=<encoded file URI>), or with its "=" encoded as well by a URI round trip.
@@ -281,12 +281,12 @@ public static class LibraryCatalogs
         catch (UriFormatException) { return value; }
     }
 
-    /// <summary>True for a <c>runic-library:</c> URI.</summary>
+    /// <summary>True for a <c>rax-library:</c> URI.</summary>
     public static bool IsLibraryUri(string? uri) => uri != null && uri.StartsWith(Scheme + ":", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Where Visual Studio, whose LSP client opens only files, shows the library source of a
-    /// <c>runic-library:/&lt;catalog&gt;/&lt;path&gt;?project=…</c> URI: a read-only copy under <paramref name="root"/>, in a
+    /// <c>rax-library:/&lt;catalog&gt;/&lt;path&gt;?project=…</c> URI: a read-only copy under <paramref name="root"/>, in a
     /// directory per application project, keeping the source's file name so the editor and the title read the same.
     /// Null when the URI is not a well-formed library URI.
     /// </summary>
@@ -302,7 +302,7 @@ public static class LibraryCatalogs
         var invalid = System.IO.Path.GetInvalidFileNameChars().Concat(new[] { '\\', '/', ':' }).ToArray();
         if (segments.Any(segment => segment.Length == 0 || segment == "." || segment == ".." || segment.IndexOfAny(invalid) >= 0)) return null;
         string name = segments.Last();
-        if (!name.EndsWith(".rmf2", StringComparison.OrdinalIgnoreCase) && !name.EndsWith(".mf2", StringComparison.OrdinalIgnoreCase)) return null;
+        if (!name.EndsWith(".ramf2", StringComparison.OrdinalIgnoreCase) && !name.EndsWith(".mf2", StringComparison.OrdinalIgnoreCase)) return null;
         return System.IO.Path.Combine(new[] { root, Hash(project) }.Concat(segments).ToArray());
     }
 

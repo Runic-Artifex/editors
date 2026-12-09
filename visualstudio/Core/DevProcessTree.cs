@@ -7,8 +7,8 @@ using System.Runtime.InteropServices;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// On Windows, a Job object that holds <c>dotnet runic dev</c> and every process it starts (the frontend server through
-/// its package manager, <c>runic-translations serve</c>, the Window and the build), so they can be ended together even
+/// On Windows, a Job object that holds <c>dotnet rax dev</c> and every process it starts (the frontend server through
+/// its package manager, <c>rax-translations serve</c>, the Window and the build), so they can be ended together even
 /// after a process between them has exited: <c>taskkill /T</c> follows parent process IDs and misses those orphans.
 /// <para>
 /// The job does not kill on close: when Visual Studio closes it writes <c>stop</c> to <c>dev</c> and cannot wait, and a
@@ -40,7 +40,7 @@ internal sealed class DevProcessTree : IDisposable
 
     /// <summary>
     /// Puts the processes that <paramref name="root"/> started before it was assigned in the job too, with their
-    /// descendants (runic-editors#58): <c>Process.Start</c> returns a running process, so a child it starts at once
+    /// descendants (editors#58): <c>Process.Start</c> returns a running process, so a child it starts at once
     /// (a stand-in <c>cmd</c>, or a <c>dev</c> on a busy machine) can come before <see cref="TryAssign"/>, and would
     /// stay outside the job. A process created before the root is not its child, whatever its parent ID says (a reused
     /// ID). Returns how many it assigned. A child whose own parent has exited by now cannot be found.

@@ -18,11 +18,11 @@ namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 /// The Runic SDK projects of the open solution with their ViewModels tree and doctor results, shared by the tool
 /// window's sections, the Refresh ViewModels and Run Doctor commands and the Error List (VS Code: <c>sdk.ts</c>
 /// <c>ProjectState</c>). The parsing and tree building live in Core; this class finds projects, watches the
-/// development source maps and runs <c>dotnet runic doctor</c>.
+/// development source maps and runs <c>dotnet rax doctor</c>.
 /// </summary>
-internal sealed class RunicSdkState
+internal sealed class RaxSdkState
 {
-    public static RunicSdkState Instance { get; } = new();
+    public static RaxSdkState Instance { get; } = new();
 
     /// <summary>
     /// Starts the tool window's fire-and-forget work (UI events, solution events) in one collection, as a package's
@@ -31,15 +31,15 @@ internal sealed class RunicSdkState
     public static JoinableTaskFactory Background { get; } = ThreadHelper.JoinableTaskContext.CreateFactory(ThreadHelper.JoinableTaskContext.CreateCollection());
 
     /// <summary>
-    /// The <c>dotnet</c> executable that runs <c>dotnet runic doctor</c> and <c>dotnet runic dev</c>: Tools → Options →
-    /// Runic DevKit → .NET executable, else <c>RUNIC_DOTNET</c>, else <c>dotnet</c> on PATH, as the language client uses
-    /// (VS Code: <c>runic.dotnetPath</c>). Read at each run, so a changed option applies to the next one.
+    /// The <c>dotnet</c> executable that runs <c>dotnet rax doctor</c> and <c>dotnet rax dev</c>: Tools → Options →
+    /// Runic DevKit → .NET executable, else <c>RAX_DOTNET</c>, else <c>dotnet</c> on PATH, as the language client uses
+    /// (VS Code: <c>rax.dotnetPath</c>). Read at each run, so a changed option applies to the next one.
     /// </summary>
     public static async Task<string> DotnetAsync(CancellationToken cancellationToken)
     {
-        var options = await Settings.RunicOptionsPage.GetAsync(cancellationToken);
+        var options = await Settings.RaxOptionsPage.GetAsync(cancellationToken);
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-        return RunicSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RunicSettings.DotnetVariable));
+        return RaxSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RaxSettings.DotnetVariable));
     }
 
     private readonly Dictionary<string, FileSystemWatcher[]> watchers = new(StringComparer.OrdinalIgnoreCase);
@@ -51,14 +51,14 @@ internal sealed class RunicSdkState
     private bool subscribed;
     private bool scanned;
 
-    private RunicSdkState() { }
+    private RaxSdkState() { }
 
     /// <summary>Raised on any thread when projects, ViewModels or doctor results change.</summary>
     public event EventHandler? Changed;
 
     public IReadOnlyList<SdkProjectState> Projects { get { lock (gate) return projects; } }
 
-    /// <summary>The Window projects among <see cref="Projects"/>: the only <c>dotnet runic dev</c> targets.</summary>
+    /// <summary>The Window projects among <see cref="Projects"/>: the only <c>dotnet rax dev</c> targets.</summary>
     public IReadOnlyList<string> DevTargets => SdkSections.DevTargets(Projects);
 
     /// <summary>The libraries and test projects among <see cref="Projects"/>, which no dev command targets.</summary>
@@ -95,9 +95,9 @@ internal sealed class RunicSdkState
             if (ErrorHandler.Succeeded(solution.GetSolutionInfo(out string directory, out _, out _)) && !string.IsNullOrEmpty(directory)) root = directory;
         }
         await TaskScheduler.Default;
-        var sdkProjects = RunicSdkProjects.Find(found.Keys);
-        if (sdkProjects.Count == 0 && found.Count == 0 && root != null) sdkProjects = RunicSdkProjects.Scan(root);
-        var windows = new HashSet<string>(RunicSdkProjects.WindowProjects(sdkProjects), StringComparer.OrdinalIgnoreCase);
+        var sdkProjects = RaxSdkProjects.Find(found.Keys);
+        if (sdkProjects.Count == 0 && found.Count == 0 && root != null) sdkProjects = RaxSdkProjects.Scan(root);
+        var windows = new HashSet<string>(RaxSdkProjects.WindowProjects(sdkProjects), StringComparer.OrdinalIgnoreCase);
         lock (gate)
         {
             var previous = projects.ToDictionary(state => state.Project, StringComparer.OrdinalIgnoreCase);
@@ -122,7 +122,7 @@ internal sealed class RunicSdkState
     }
 
     /// <summary>
-    /// Runs <c>dotnet runic doctor --format json --fail-on never</c> for the given projects (or, without any, for
+    /// Runs <c>dotnet rax doctor --format json --fail-on never</c> for the given projects (or, without any, for
     /// <see cref="SdkSections.DoctorTargets"/>), shows the checks in the Doctor section and puts failing and warning
     /// checks into the Error List on the project file.
     /// </summary>
@@ -155,19 +155,19 @@ internal sealed class RunicSdkState
             SdkOutput.WriteLine("doctor: " + Doctor.Summary(report));
             foreach (var check in Doctor.OrderedChecks(report).Where(check => check.Status != DoctorStatus.Pass))
                 SdkOutput.WriteLine($"  {check.Status.ToString().ToLowerInvariant()} {check.Id}: {check.Message}{(check.Remediation != null ? " Fix: " + check.Remediation : "")}");
-            await ShowInErrorListAsync(state.Project, Doctor.ErrorListEntries(state.Project, report, RunicSdkProjects.ProjectToolVersion(state.Project)));
+            await ShowInErrorListAsync(state.Project, Doctor.ErrorListEntries(state.Project, report, RaxSdkProjects.ProjectToolVersion(state.Project)));
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
             state.Doctor = null;
             state.DoctorError = error.Message.Split(new[] { '\r', '\n' }, 2)[0];
             SdkOutput.WriteLine("doctor failed: " + error.Message);
-            await ShowInErrorListAsync(state.Project, Array.Empty<RunicErrorEntry>());
+            await ShowInErrorListAsync(state.Project, Array.Empty<RaxErrorEntry>());
         }
         finally { state.DoctorRunning = false; Raise(); }
     }
 
-    private async Task ShowInErrorListAsync(string project, IReadOnlyList<RunicErrorEntry> entries)
+    private async Task ShowInErrorListAsync(string project, IReadOnlyList<RaxErrorEntry> entries)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         errorList ??= new DoctorErrorList(ServiceProvider.GlobalProvider);
@@ -187,14 +187,14 @@ internal sealed class RunicSdkState
         SolutionEvents.OnAfterCloseSolution += (_, _) => Rescan();
     }
 
-    private void Rescan() => _ = RunicSdkState.Background.RunAsync(async () =>
+    private void Rescan() => _ = RaxSdkState.Background.RunAsync(async () =>
     {
         try { await RescanAsync(CancellationToken.None); }
         catch (Exception error) { SdkOutput.WriteLine("Could not find the Runic SDK projects: " + error.Message); }
     });
 
     /// <summary>
-    /// As VS Code's <c>**/obj/**/runic-bridge/sources.json</c> and <c>**/obj/{runic,rax}/frontend-graph.json</c>
+    /// As VS Code's <c>**/obj/**/rax-bridge/sources.json</c> and <c>**/obj/{rax,rax}/frontend-graph.json</c>
     /// watchers: a build or <c>dev</c> reloads the ViewModels tree and the Dev Session section's frontend dependencies,
     /// debounced.
     /// </summary>
@@ -212,7 +212,7 @@ internal sealed class RunicSdkState
             {
                 watchers[directory] = new[]
                 {
-                    Watcher(directory, "sources.json", path => path.IndexOf("runic-bridge", StringComparison.OrdinalIgnoreCase) >= 0),
+                    Watcher(directory, "sources.json", path => path.IndexOf("rax-bridge", StringComparison.OrdinalIgnoreCase) >= 0),
                     Watcher(directory, "frontend-graph.json", path => path.IndexOf("obj", StringComparison.OrdinalIgnoreCase) >= 0),
                 };
             }
@@ -264,7 +264,7 @@ internal sealed class RunicSdkState
 /// </summary>
 internal static class SdkOutput
 {
-    public static IRunicOutput? Target { get; set; } = Output.SdkPaneOutput.Instance;
+    public static IRaxOutput? Target { get; set; } = Output.SdkPaneOutput.Instance;
 
     public static void WriteLine(string line)
     {

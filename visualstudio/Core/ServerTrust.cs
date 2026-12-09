@@ -18,7 +18,7 @@ public enum ServerTrustDecision
 
 /// <summary>
 /// The language server's trust gate (DEV-SEC-86), Visual Studio's counterpart of VS Code's workspace trust. Starting the
-/// server runs <c>dotnet tool run runic-translations</c> in the tool manifest's folder, and <c>dotnet</c> reads that
+/// server runs <c>dotnet tool run rax-translations</c> in the tool manifest's folder, and <c>dotnet</c> reads that
 /// folder's <c>global.json</c>, NuGet configuration and tool manifest, so a folder can make it run code of its own.
 /// Visual Studio documents no extension API for its trust decision (18.12 only references an internal, undocumented
 /// <c>SVsTrustService</c>); a solution it opened has passed its own checks (Mark of
@@ -80,7 +80,7 @@ public static class ServerTrust
         + (solutionFolder != null ? $"The folder is outside the open solution's folder ({solutionFolder}). "
             : openProject != null ? $"Visual Studio opened the project {Path.GetFileName(openProject)} without a solution file, so Runic DevKit has no solution folder to trust. "
             : "Visual Studio has a folder or a document open without a solution file, so Runic DevKit has no solution folder to trust. ")
-        + "Runic DevKit starts the server with dotnet tool run runic-translations, and dotnet uses that folder's tool manifest, global.json and NuGet configuration, which can run code from the folder. "
+        + "Runic DevKit starts the server with dotnet tool run rax-translations, and dotnet uses that folder's tool manifest, global.json and NuGet configuration, which can run code from the folder. "
         + "Start it only if you trust the folder. Runic DevKit remembers a Yes for this folder; after a No, Tools > Runic > Restart Language Server asks again.";
 
     /// <summary>The start failure's text after a No.</summary>

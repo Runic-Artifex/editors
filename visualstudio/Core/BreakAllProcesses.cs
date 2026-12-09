@@ -10,7 +10,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// Window. With it on, a page breakpoint makes the CoreCLR engine stop the Window too. The Window's UI thread owns the
 /// window that WebView2's browser process puts its own window in, so the browser process then blocks on that stopped
 /// thread, the page's DevTools Protocol endpoint stops answering, and the JavaScript engine never finishes the break:
-/// Visual Studio waits on "a debugger operation is taking a long time" until the Window ends (runic-editors checklist
+/// Visual Studio waits on "a debugger operation is taking a long time" until the Window ends (rax-editors checklist
 /// row 10, 0.22). DevKit turns the option off for such a session and on again when debugging stops.
 /// </summary>
 /// <remarks>
@@ -87,7 +87,7 @@ public sealed class BreakAllProcessesGuard
 }
 
 /// <summary>
-/// Debug → Break All while Debug the Window debugs a WebView2 page (runic-editors#43, D077.6). Break All stops the .NET
+/// Debug → Break All while Debug the Window debugs a WebView2 page (editors#43, D077.6). Break All stops the .NET
 /// Window and the page. The Window's stopped UI thread blocks WebView2's browser process, so the page's part of the break
 /// cannot finish and Visual Studio repeats "The script document cannot be opened". DevKit's priority command target turns
 /// Break All into a break of the CoreCLR process alone; the page keeps running, and its breakpoints still stop it.
@@ -116,5 +116,5 @@ public static class BreakAllCommand
 
     /// <summary>The Runic SDK Output pane's line when Break All stopped only the Window.</summary>
     public static string BrokeWindowOnlyMessage(int processId) =>
-        $"Break All: stopped the .NET Window (process {processId}) only. The page keeps running: a stopped Window would block WebView2, and the page's part of the break would fail with \"The script document cannot be opened\" (runic-editors#43). Page breakpoints still stop the page.";
+        $"Break All: stopped the .NET Window (process {processId}) only. The page keeps running: a stopped Window would block WebView2, and the page's part of the break would fail with \"The script document cannot be opened\" (editors#43). Page breakpoints still stop the page.";
 }

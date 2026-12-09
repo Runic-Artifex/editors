@@ -198,7 +198,7 @@ public class LaunchProfilesTests
     [Test]
     public void The_profile_is_read_from_properties_and_the_user_file()
     {
-        string directory = Directory.CreateTempSubdirectory("runic-launch-").FullName;
+        string directory = Directory.CreateTempSubdirectory("rax-launch-").FullName;
         try
         {
             string project = CopyFixture(directory);
@@ -248,26 +248,26 @@ public class LaunchProfilesTests
     // ---- Variables ------------------------------------------------------------------------------------------------
 
     [Test]
-    public void Profile_variables_sit_between_the_development_default_and_the_sessions_runic_variables()
+    public void Profile_variables_sit_between_the_development_default_and_the_sessions_rax_variables()
     {
         var visualStudio = new Dictionary<string, string> { ["PATH"] = @"C:\bin", ["DOTNET_ENVIRONMENT"] = "Production", ["ACME_KEEP"] = "vs" };
         var session = new Dictionary<string, string>
         {
             ["DOTNET_ENVIRONMENT"] = "Development",
-            ["RUNIC_APPLICATION_DEVELOPMENT_ASSETS"] = "/a/assets.json",
+            ["RAX_APPLICATION_DEVELOPMENT_ASSETS"] = "/a/assets.json",
             [WindowDebug.WebView2ArgumentsVariable] = "--session",
         };
         var profile = Profile(null, null,
             ("DOTNET_ENVIRONMENT", "Staging"), ("ACME_PORT", "5000"), ("ACME_KEEP", "profile"),
-            ("RUNIC_APPLICATION_DEVELOPMENT_ASSETS", "/elsewhere"), (WindowDebug.WebView2ArgumentsVariable, "--profile"));
+            ("RAX_APPLICATION_DEVELOPMENT_ASSETS", "/elsewhere"), (WindowDebug.WebView2ArgumentsVariable, "--profile"));
         var plan = WindowDebug.Plan(visualStudio, session, () => 41000, profile.EnvironmentVariables);
         Check.Equal("Staging", plan.Environment["DOTNET_ENVIRONMENT"], "the profile's over the session's default");
         Check.Equal("5000", plan.Environment["ACME_PORT"]);
         Check.Equal("profile", plan.Environment["ACME_KEEP"], "the profile's over Visual Studio's");
-        Check.Equal("/a/assets.json", plan.Environment["RUNIC_APPLICATION_DEVELOPMENT_ASSETS"], "the session's Runic variables last");
+        Check.Equal("/a/assets.json", plan.Environment["RAX_APPLICATION_DEVELOPMENT_ASSETS"], "the session's Runic variables last");
         Check.Equal("--session --remote-debugging-port=41000", plan.Environment[WindowDebug.WebView2ArgumentsVariable]);
         Check.Equal(@"C:\bin", plan.Environment["PATH"]);
-        Check.Same(new[] { "ACME_KEEP", "ACME_PORT", "DOTNET_ENVIRONMENT", "RUNIC_APPLICATION_DEVELOPMENT_ASSETS", WindowDebug.WebView2ArgumentsVariable }, plan.Added.Keys);
+        Check.Same(new[] { "ACME_KEEP", "ACME_PORT", "DOTNET_ENVIRONMENT", "RAX_APPLICATION_DEVELOPMENT_ASSETS", WindowDebug.WebView2ArgumentsVariable }, plan.Added.Keys);
 
         // A profile's WebView2 arguments get the port when the session has none.
         var own = WindowDebug.Plan(new Dictionary<string, string>(), null, () => 41001, Profile(null, null, (WindowDebug.WebView2ArgumentsVariable, "--profile")).EnvironmentVariables);
@@ -290,7 +290,7 @@ public class LaunchProfilesTests
     [Test]
     public void Mock_reaches_the_window_through_start_arguments_and_through_a_profile()
     {
-        string directory = Directory.CreateTempSubdirectory("runic-mock-").FullName;
+        string directory = Directory.CreateTempSubdirectory("rax-mock-").FullName;
         try
         {
             string project = CopyFixture(directory);

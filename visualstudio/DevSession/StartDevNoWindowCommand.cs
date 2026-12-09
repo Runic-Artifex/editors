@@ -7,12 +7,12 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
-/// Start dotnet runic dev --no-window (VS Code: <c>runic.dev.startNoWindow</c>): the frontend only; F5 starts the
+/// Start dotnet rax dev --no-window (VS Code: <c>rax.dev.startNoWindow</c>): the frontend only; F5 starts the
 /// Window with the session file's environment (owner <c>ide</c>).
 /// </summary>
-internal sealed class StartDevNoWindowCommand : RunicCommandHandler
+internal sealed class StartDevNoWindowCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.StartDevNoWindow;
+    public override int Id => RaxCommandIds.StartDevNoWindow;
 
     public override void BeforeQueryStatus(OleMenuCommand command)
     {
@@ -21,6 +21,6 @@ internal sealed class StartDevNoWindowCommand : RunicCommandHandler
         command.Enabled = DevSessionService.Instance.CommandState().CanStart;
     }
 
-    public override Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
         => StartDevCommand.StartAsync(package, noWindow: true, cancellationToken);
 }

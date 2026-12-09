@@ -6,10 +6,10 @@
 param(
     [Parameter(Mandatory)][ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })][string]$Vsix,
     [string]$Executable = "$env:ProgramFiles\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe",
-    [string]$RootSuffix = 'RunicRmf2',
+    [string]$RootSuffix = 'RaxRamf2',
     [string]$ReceiptPath = (Join-Path (Split-Path $PSScriptRoot -Parent) "artifacts\native-host-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss')).json"),
-    [string]$RunicToolVersion = '0.21.0',
-    # A NuGet.config for the temporary workspace, such as the runic-sdk release candidate's (README.md, "On the runic-sdk
+    [string]$RaxToolVersion = '0.21.0',
+    # A NuGet.config for the temporary workspace, such as the rax-sdk release candidate's (README.md, "On the rax-sdk
     # release candidate"); without it the workspace restores from the machine's NuGet configuration.
     [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })][string]$NuGetConfig = '',
     [ValidateRange(60, 3600)][int]$TimeoutSeconds = 900,
@@ -53,10 +53,10 @@ if (!$SkipInstall) {
 
 # OpenSSH runs in session 0; an Interactive task of the signed-in user runs the check on the real desktop. The task
 # name is unique and the task is removed in finally.
-$taskName = "RunicDevKit.NativeHost.$([Guid]::NewGuid().ToString('N'))"
+$taskName = "RaxDevKit.NativeHost.$([Guid]::NewGuid().ToString('N'))"
 $script = Join-Path $PSScriptRoot 'native-host.ps1'
-$arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -Executable "{1}" -ReceiptPath "{2}" -RootSuffix {3} -RunicToolVersion {4} -ExpectedVersion {5}' -f `
-    $script, $Executable, $ReceiptPath, $RootSuffix, $RunicToolVersion, $identity.Version
+$arguments = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" -Executable "{1}" -ReceiptPath "{2}" -RootSuffix {3} -RaxToolVersion {4} -ExpectedVersion {5}' -f `
+    $script, $Executable, $ReceiptPath, $RootSuffix, $RaxToolVersion, $identity.Version
 if ($NuGetConfig) { $arguments += ' -NuGetConfig "{0}"' -f (Resolve-Path -LiteralPath $NuGetConfig).Path }
 $action = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument $arguments
 $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited

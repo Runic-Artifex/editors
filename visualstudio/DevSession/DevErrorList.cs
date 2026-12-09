@@ -12,7 +12,7 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
 /// <summary>
-/// <c>dotnet runic dev</c>'s diagnostics in the Error List, as VS Code's <c>$runic-dev</c> problem matcher puts them in
+/// <c>dotnet rax dev</c>'s diagnostics in the Error List, as VS Code's <c>$rax-dev</c> problem matcher puts them in
 /// the Problems panel (<see cref="DevProblems"/>): <c>dev</c>'s faults on the project file and the build's errors on
 /// their source lines, the code first in the description. Help (F1) on a Runic code opens its entry in the diagnostics
 /// catalog; activating an entry opens the file at its line. Each project's entries are replaced as a whole, at each new
@@ -20,7 +20,7 @@ namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 /// </summary>
 internal sealed class DevErrorList
 {
-    public const string Source = "runic dev";
+    public const string Source = "rax dev";
 
     private readonly ErrorListProvider provider;
     private readonly Dictionary<string, List<ErrorTask>> tasks = new(StringComparer.OrdinalIgnoreCase);
@@ -36,7 +36,7 @@ internal sealed class DevErrorList
     }
 
     /// <summary>Replaces the entries of one project's <c>dev</c>.</summary>
-    public void Replace(string project, IVsHierarchy? hierarchy, IReadOnlyList<RunicErrorEntry> entries)
+    public void Replace(string project, IVsHierarchy? hierarchy, IReadOnlyList<RaxErrorEntry> entries)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         provider.SuspendRefresh();
@@ -52,8 +52,8 @@ internal sealed class DevErrorList
                     Category = TaskCategory.BuildCompile,
                     ErrorCategory = entry.Severity switch
                     {
-                        RunicErrorSeverity.Error => TaskErrorCategory.Error,
-                        RunicErrorSeverity.Warning => TaskErrorCategory.Warning,
+                        RaxErrorSeverity.Error => TaskErrorCategory.Error,
+                        RaxErrorSeverity.Warning => TaskErrorCategory.Warning,
                         _ => TaskErrorCategory.Message,
                     },
                     Text = entry.Text,
@@ -71,10 +71,10 @@ internal sealed class DevErrorList
             tasks[project] = added;
         }
         finally { provider.ResumeRefresh(); }
-        if (entries.Any(entry => entry.Severity == RunicErrorSeverity.Error)) provider.Show();
+        if (entries.Any(entry => entry.Severity == RaxErrorSeverity.Error)) provider.Show();
     }
 
-    private static void Open(RunicErrorEntry entry)
+    private static void Open(RaxErrorEntry entry)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         try

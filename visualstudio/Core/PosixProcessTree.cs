@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// Off Windows, the processes under the <c>dotnet</c> launcher of <c>dotnet runic dev</c> (runic-editors#53). The launcher
+/// Off Windows, the processes under the <c>dotnet</c> launcher of <c>dotnet rax dev</c> (editors#53). The launcher
 /// runs <c>dev</c> as its child and forwards no SIGINT, and a SIGKILL of the launcher alone leaves <c>dev</c>, its
 /// frontend server and its Window running. <see cref="DevProcess"/>'s forced stop therefore signals the whole tree, as
 /// Ctrl+C in a terminal signals its process group. On Windows the Job object (<see cref="DevProcessTree"/>) holds them.

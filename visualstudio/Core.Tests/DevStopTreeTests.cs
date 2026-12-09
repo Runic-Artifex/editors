@@ -11,7 +11,7 @@ using TUnit.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
 /// <summary>
-/// runic-editors#53: the forced stop reaches <c>dotnet runic dev</c> behind its <c>dotnet</c> launcher, which forwards no
+/// editors#53: the forced stop reaches <c>dotnet rax dev</c> behind its <c>dotnet</c> launcher, which forwards no
 /// signal: off Windows through the process tree, on Windows through the Job object (editors#41).
 /// </summary>
 public class DevStopTreeTests
@@ -51,7 +51,7 @@ public class DevStopTreeTests
     private static async Task WithRoot(Func<string, Task> test)
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return;
-        string root = Path.Combine(Path.GetTempPath(), $"runic-vs-devtree-{Guid.NewGuid():N}");
+        string root = Path.Combine(Path.GetTempPath(), $"rax-vs-devtree-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
         try { await test(root); }
         finally { Directory.Delete(root, recursive: true); }
@@ -61,7 +61,7 @@ public class DevStopTreeTests
     public Task A_dev_behind_its_launcher_gets_the_SIGINT() => WithRoot(async root =>
     {
         var lines = new List<string>();
-        // dev ignores its input (older or hung) and stops on SIGINT, as dotnet runic dev does on Ctrl+C.
+        // dev ignores its input (older or hung) and stops on SIGINT, as dotnet rax dev does on Ctrl+C.
         var (launcher, devPid) = LauncherWithDev(root, "trap \"exit 130\" INT; echo dev=$$; while :; do sleep 0.2; done", lines);
         using (launcher)
         {
@@ -88,7 +88,7 @@ public class DevStopTreeTests
     public async Task On_Windows_the_job_ends_dev_behind_its_launcher()
     {
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return;
-        string root = Path.Combine(Path.GetTempPath(), $"runic-vs-devjob-{Guid.NewGuid():N}");
+        string root = Path.Combine(Path.GetTempPath(), $"rax-vs-devjob-{Guid.NewGuid():N}");
         Directory.CreateDirectory(root);
         var lines = new List<string>();
         int dev = 0;

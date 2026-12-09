@@ -34,7 +34,7 @@ public static class DebugEngines
 }
 
 /// <summary>
-/// The page attach Debug the Window and Attach to the Page start (runic-editors#44): a js-debug <c>attach</c>
+/// The page attach Debug the Window and Attach to the Page start (editors#44): a js-debug <c>attach</c>
 /// configuration for the page's DevTools endpoint, run by the <see cref="DebugEngines.JavaScript"/> engine through
 /// <c>IVsDebugger4.LaunchDebugTargets4</c>. That call returns once the attach has started. <c>Process2.Attach2</c>, used
 /// before, waits for the attach in a nested message loop on Visual Studio's UI thread; when the attach never completed,
@@ -145,10 +145,10 @@ public sealed class WindowDebugPlan
 }
 
 /// <summary>
-/// Whether a Window runs in Development, by runic-sdk's rule (specs/desktop/development-host-profile.md, "The Development
+/// Whether a Window runs in Development, by rax-sdk's rule (specs/desktop/development-host-profile.md, "The Development
 /// environment"): <c>DOTNET_ENVIRONMENT</c>, or else (unset or empty) <c>ASPNETCORE_ENVIRONMENT</c>, equals
 /// <c>Development</c> without case. Outside Development the host removes <c>WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS</c> and
-/// ignores <c>RUNIC_WEBUI_REMOTE_DEBUGGING_PORT</c> and the development server, so its page's endpoint never opens.
+/// ignores <c>RAX_WEBUI_REMOTE_DEBUGGING_PORT</c> and the development server, so its page's endpoint never opens.
 /// </summary>
 public sealed class HostEnvironment
 {
@@ -181,7 +181,7 @@ public sealed class HostEnvironment
         string value = Value == null ? $"{Variable} unset (Production)" : $"{Variable}={Value}";
         string from = profile != null ? $" from the launch profile {profile}" : "";
         string fix = profile != null ? $"Set {Variable} to Development in the launch profile {profile}" : $"Set {Variable} to Development";
-        return $"{windowName} runs with {value}{from}, not in Development, so its page's debugging endpoint {url} does not open: a Runic Window opens it, and uses dotnet runic dev's development server, only in Development (runic-sdk: specs/desktop/development-host-profile.md). {fix} to debug the page, or press F5 to debug the .NET code alone.";
+        return $"{windowName} runs with {value}{from}, not in Development, so its page's debugging endpoint {url} does not open: a Runic Window opens it, and uses dotnet rax dev's development server, only in Development (rax-sdk: specs/desktop/development-host-profile.md). {fix} to debug the page, or press F5 to debug the .NET code alone.";
     }
 }
 
@@ -189,8 +189,8 @@ public sealed class HostEnvironment
 public static class WindowDebug
 {
     public const string WebView2ArgumentsVariable = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS";
-    /// <summary>Runic.Desktop's CS-WebUI switch since 0.22 (runic-sdk#1082): <c>0</c> or a fixed port, in Development only.</summary>
-    public const string WebUiPortVariable = "RUNIC_WEBUI_REMOTE_DEBUGGING_PORT";
+    /// <summary>RunicArtifex.Desktop's CS-WebUI switch since 0.22 (sdk#1082): <c>0</c> or a fixed port, in Development only.</summary>
+    public const string WebUiPortVariable = "RAX_WEBUI_REMOTE_DEBUGGING_PORT";
     public const string EnvironmentVariable = "DOTNET_ENVIRONMENT";
 
     private static readonly Regex RemoteDebuggingPort = new(@"(?:^|\s)--remote-debugging-port=(\d+)(?=\s|$)", RegexOptions.CultureInvariant);
@@ -278,13 +278,13 @@ public static class WindowDebug
     }
 
     /// <summary>
-    /// The Window's environment and port. CS-WebUI when the session asks for its port (<c>RUNIC_WEBUI_REMOTE_DEBUGGING_PORT</c>
+    /// The Window's environment and port. CS-WebUI when the session asks for its port (<c>RAX_WEBUI_REMOTE_DEBUGGING_PORT</c>
     /// in <c>window.environment</c>, 9225 with <c>--no-window</c> since 0.22; <c>0</c> becomes <paramref name="freePort"/>);
     /// otherwise WebView2, whose port goes into <c>WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS</c>, merged with the session's or
     /// Visual Studio's value. The variables, from lowest to highest (design/ide-run-debug §3.3): Visual Studio's,
     /// <c>DOTNET_ENVIRONMENT=Development</c> (as <c>dev</c> sets it; the session's own value counts as this default), the
     /// launch profile's <paramref name="profile"/> variables, then the session's Runic variables and the port. A profile
-    /// that sets <c>RUNIC_WEBUI_REMOTE_DEBUGGING_PORT</c> (the template's CS-WebUI profile) asks for CS-WebUI too.
+    /// that sets <c>RAX_WEBUI_REMOTE_DEBUGGING_PORT</c> (the template's CS-WebUI profile) asks for CS-WebUI too.
     /// </summary>
     public static WindowDebugPlan Plan(IReadOnlyDictionary<string, string> visualStudio, IReadOnlyDictionary<string, string>? session, Func<int> freePort, IReadOnlyList<KeyValuePair<string, string>>? profile = null)
     {
@@ -421,14 +421,14 @@ public static class CdpEndpoints
 }
 
 /// <summary>
-/// Whether the project's <c>dotnet-runic</c> has <c>dev --debug-endpoint</c> (0.22, runic-sdk#1082), which a CS-WebUI
+/// Whether the project's <c>RunicArtifex.Tool</c> has <c>dev --debug-endpoint</c> (0.22, sdk#1082), which a CS-WebUI
 /// Window needs to open its DevTools Protocol port when DevKit starts <c>dev</c> with its Window (D070.17).
 /// </summary>
 public static class DevToolVersions
 {
     private static readonly Regex Version = new(@"(?<![\d.])(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?", RegexOptions.CultureInvariant);
 
-    /// <summary>The first version in <c>dotnet runic --version</c>'s output (<c>0.22.0</c>, <c>0.22.0+abc</c>, <c>dotnet-runic 0.22.0</c>), or null.</summary>
+    /// <summary>The first version in <c>dotnet rax --version</c>'s output (<c>0.22.0</c>, <c>0.22.0+abc</c>, <c>RunicArtifex.Tool 0.22.0</c>), or null.</summary>
     public static string? ParseVersionOutput(string? text)
     {
         var match = Version.Match(text ?? "");
@@ -447,12 +447,12 @@ public static class DevToolVersions
 
     /// <summary>
     /// Whether <c>dev</c> stops at a <c>stop</c> line or the end of its standard input with
-    /// <c>RUNIC_DEV_STOP_ON_INPUT=1</c> (0.22, runic-sdk#1092, WIN-06); the same versions as <see cref="SupportsDebugEndpoint"/>.
+    /// <c>RAX_DEV_STOP_ON_INPUT=1</c> (0.22, sdk#1092, WIN-06); the same versions as <see cref="SupportsDebugEndpoint"/>.
     /// </summary>
     public static bool SupportsStopOnInput(string? version) => SupportsDebugEndpoint(version);
 
     /// <summary>
-    /// The tool manifest's version when it has one, else <c>&lt;dotnet&gt; runic|rax --version</c> in the project's directory
+    /// The tool manifest's version when it has one, else <c>&lt;dotnet&gt; rax|rax --version</c> in the project's directory
     /// (within 15 seconds); null when neither says.
     /// </summary>
     public static async Task<string?> DetectAsync(string dotnet, string project, string? manifestVersion, CancellationToken cancellationToken)
@@ -460,7 +460,7 @@ public static class DevToolVersions
         if (manifestVersion != null) return manifestVersion;
         try
         {
-            var result = await ToolProcess.RunAsync(dotnet, new[] { RunicTools.VerbFor(project), "--version" }, Path.GetDirectoryName(project) ?? Environment.CurrentDirectory, TimeSpan.FromSeconds(15), cancellationToken).ConfigureAwait(false);
+            var result = await ToolProcess.RunAsync(dotnet, new[] { RaxTools.VerbFor(project), "--version" }, Path.GetDirectoryName(project) ?? Environment.CurrentDirectory, TimeSpan.FromSeconds(15), cancellationToken).ConfigureAwait(false);
             return result.ExitCode == 0 ? ParseVersionOutput(result.Output) : null;
         }
         catch (Exception error) when (error is InvalidOperationException or TimeoutException) { return null; }
@@ -478,7 +478,7 @@ public sealed class ToolProcessResult
     public string Detail => (Error.Trim().Length > 0 ? Error : Output.Trim().Length > 0 ? Output : $"exit code {ExitCode}").Trim().Split('\n').Last().Trim();
 }
 
-/// <summary>Runs a short command with redirected output (<c>dotnet msbuild -getProperty</c>, <c>dotnet runic --version</c>).</summary>
+/// <summary>Runs a short command with redirected output (<c>dotnet msbuild -getProperty</c>, <c>dotnet rax --version</c>).</summary>
 public static class ToolProcess
 {
     public static async Task<ToolProcessResult> RunAsync(string program, IReadOnlyList<string> arguments, string directory, TimeSpan timeout, CancellationToken cancellationToken)

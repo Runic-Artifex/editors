@@ -8,33 +8,33 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 public class SettingsTests
 {
     [Test]
-    public void The_dotnet_option_wins_then_RUNIC_DOTNET_then_dotnet()
+    public void The_dotnet_option_wins_then_RAX_DOTNET_then_dotnet()
     {
-        Check.Equal("/opt/dotnet/dotnet", RunicSettings.Dotnet(" /opt/dotnet/dotnet ", "/env/dotnet"));
-        Check.Equal("/env/dotnet", RunicSettings.Dotnet("", "/env/dotnet"));
-        Check.Equal("/env/dotnet", RunicSettings.Dotnet("   ", "/env/dotnet"));
-        Check.Equal("dotnet", RunicSettings.Dotnet(null, null));
-        Check.Equal("dotnet", RunicSettings.Dotnet("", ""));
+        Check.Equal("/opt/dotnet/dotnet", RaxSettings.Dotnet(" /opt/dotnet/dotnet ", "/env/dotnet"));
+        Check.Equal("/env/dotnet", RaxSettings.Dotnet("", "/env/dotnet"));
+        Check.Equal("/env/dotnet", RaxSettings.Dotnet("   ", "/env/dotnet"));
+        Check.Equal("dotnet", RaxSettings.Dotnet(null, null));
+        Check.Equal("dotnet", RaxSettings.Dotnet("", ""));
     }
 
     [Test]
     public void The_server_assembly_option_is_absolute_or_relative_to_the_solution()
     {
-        string solution = Path.Combine(Path.GetTempPath(), "runic-solution");
-        string absolute = Path.Combine(Path.GetTempPath(), "server", "dotnet-runic-translations.dll");
+        string solution = Path.Combine(Path.GetTempPath(), "rax-solution");
+        string absolute = Path.Combine(Path.GetTempPath(), "server", "RunicArtifex.Translations.Tool.dll");
 
-        var relative = RunicSettings.ServerAssembly(Path.Combine("..", "server", "dotnet-runic-translations.dll"), "/env/server.dll", solution)!;
+        var relative = RaxSettings.ServerAssembly(Path.Combine("..", "server", "RunicArtifex.Translations.Tool.dll"), "/env/server.dll", solution)!;
         Check.Equal(Path.GetFullPath(absolute), relative.Path, "relative to the solution directory");
-        Check.Equal(RunicSettings.ServerAssemblyOption, relative.Source);
+        Check.Equal(RaxSettings.ServerAssemblyOption, relative.Source);
         Check.Equal("Tools > Options > Runic DevKit > General > Language server assembly", relative.Source);
 
-        Check.Equal(absolute, RunicSettings.ServerAssembly(absolute, null, null)!.Path);
+        Check.Equal(absolute, RaxSettings.ServerAssembly(absolute, null, null)!.Path);
 
-        var environment = RunicSettings.ServerAssembly("", "/env/server.dll", solution)!;
-        Check.Equal("/env/server.dll", environment.Path, "RUNIC_TRANSLATIONS_SERVER is used as given; the launch checks it is absolute");
-        Check.Equal("RUNIC_TRANSLATIONS_SERVER", environment.Source);
+        var environment = RaxSettings.ServerAssembly("", "/env/server.dll", solution)!;
+        Check.Equal("/env/server.dll", environment.Path, "RAX_TRANSLATIONS_SERVER is used as given; the launch checks it is absolute");
+        Check.Equal("RAX_TRANSLATIONS_SERVER", environment.Source);
 
-        Check.True(RunicSettings.ServerAssembly(" ", null, solution) == null, "no setting runs the local tool");
+        Check.True(RaxSettings.ServerAssembly(" ", null, solution) == null, "no setting runs the local tool");
     }
 
     [Test]
@@ -42,7 +42,7 @@ public class SettingsTests
     {
         try
         {
-            RunicSettings.ServerAssembly("server.dll", null, null);
+            RaxSettings.ServerAssembly("server.dll", null, null);
             throw new Exception("no error");
         }
         catch (InvalidOperationException error)
@@ -55,25 +55,25 @@ public class SettingsTests
     public void Trace_levels_match_VS_Code()
     {
         Check.Same(new[] { "Off", "Messages", "Verbose" }, Enum.GetNames<LspTraceLevel>());
-        Check.Equal(LspTraceLevel.Verbose, RunicSettings.ParseTrace("verbose"));
-        Check.Equal(LspTraceLevel.Messages, RunicSettings.ParseTrace(" Messages "));
-        Check.Equal(LspTraceLevel.Off, RunicSettings.ParseTrace("loud"));
-        Check.Equal(LspTraceLevel.Off, RunicSettings.ParseTrace("7"));
-        Check.Equal(LspTraceLevel.Off, RunicSettings.ParseTrace(null));
+        Check.Equal(LspTraceLevel.Verbose, RaxSettings.ParseTrace("verbose"));
+        Check.Equal(LspTraceLevel.Messages, RaxSettings.ParseTrace(" Messages "));
+        Check.Equal(LspTraceLevel.Off, RaxSettings.ParseTrace("loud"));
+        Check.Equal(LspTraceLevel.Off, RaxSettings.ParseTrace("7"));
+        Check.Equal(LspTraceLevel.Off, RaxSettings.ParseTrace(null));
     }
 
     [Test]
     public void The_options_page_has_the_three_settings_with_their_defaults()
     {
-        string page = File.ReadAllText(Path.Combine(Paths.Extension, "Settings", "RunicOptionsPage.cs"));
+        string page = File.ReadAllText(Path.Combine(Paths.Extension, "Settings", "RaxOptionsPage.cs"));
         foreach (string property in new[] { "public string DotnetPath { get; set; } = \"\";", "public string ServerAssembly { get; set; } = \"\";", "public LspTraceLevel Trace { get; set; } = LspTraceLevel.Off;" })
             Check.True(page.Contains(property), property);
-        string package = File.ReadAllText(Path.Combine(Paths.Extension, "RunicPackage.cs"));
-        Check.True(package.Contains("[ProvideOptionPage(typeof(RunicOptionsPage), RunicSettings.OptionsCategory, RunicSettings.OptionsPage"), "the package registers the page");
-        Check.Equal("Runic DevKit", RunicPackage_Title(package));
+        string package = File.ReadAllText(Path.Combine(Paths.Extension, "RaxPackage.cs"));
+        Check.True(package.Contains("[ProvideOptionPage(typeof(RaxOptionsPage), RaxSettings.OptionsCategory, RaxSettings.OptionsPage"), "the package registers the page");
+        Check.Equal("Runic DevKit", RaxPackage_Title(package));
     }
 
-    private static string RunicPackage_Title(string package)
+    private static string RaxPackage_Title(string package)
     {
         const string marker = "public const string Title = \"";
         int start = package.IndexOf(marker, StringComparison.Ordinal) + marker.Length;

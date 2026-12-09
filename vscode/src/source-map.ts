@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 
 /**
  * The development source map that the Bridge generator writes to
- * `obj/<Configuration>/<TargetFramework>/runic-bridge/sources.json` (Runic.Application.Views README, "Development source map").
- * Its format ID is `runic.views.bridge-sources/1` from runic-sdk 0.21; `runic-bridge-sources/1` is the 0.20 ID, which
+ * `obj/<Configuration>/<TargetFramework>/rax-bridge/sources.json` (RunicArtifex.Application.Views README, "Development source map").
+ * Its format ID is `rax.views.bridge-sources/1` from rax-sdk 0.21; `rax-bridge-sources/1` is the 0.20 ID, which
  * this extension keeps reading so that it works with both. Other versions are rejected.
  */
 export interface SourceLocation { file: string; line: number; column: number }
@@ -14,7 +14,7 @@ export interface SourceMember { id: string; viewModel: string; member: string; k
 export interface SourceMap { format: string; viewModels: SourceViewModel[]; members: SourceMember[] }
 
 /** The accepted format IDs: the current one, then the 0.20 one. */
-export const sourceMapFormats: readonly string[] = ["runic.views.bridge-sources/1", "runic-bridge-sources/1"];
+export const sourceMapFormats: readonly string[] = ["rax.views.bridge-sources/1", "rax-bridge-sources/1"];
 
 export function parseSourceMap(text: string): SourceMap {
   const map = JSON.parse(text) as Partial<SourceMap>;
@@ -24,7 +24,7 @@ export function parseSourceMap(text: string): SourceMap {
 }
 
 /**
- * The newest `runic-bridge/sources.json` under the project's `obj` (`obj/<Configuration>/<TargetFramework>/`), as the Vite
+ * The newest `rax-bridge/sources.json` under the project's `obj` (`obj/<Configuration>/<TargetFramework>/`), as the Vite
  * plugin picks it; undefined before the first build.
  */
 export function newestSourceMap(project: string): string | undefined {
@@ -35,7 +35,7 @@ export function newestSourceMap(project: string): string | undefined {
   };
   const directories = (path: string) => { try { return readdirSync(path, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => join(path, entry.name)); } catch { return []; } };
   for (const configuration of directories(obj))
-    for (const framework of directories(configuration)) consider(join(framework, "runic-bridge", "sources.json"));
+    for (const framework of directories(configuration)) consider(join(framework, "rax-bridge", "sources.json"));
   return newest?.path;
 }
 

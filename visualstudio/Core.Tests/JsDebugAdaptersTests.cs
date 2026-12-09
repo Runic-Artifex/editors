@@ -5,7 +5,7 @@ using TUnit.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
-/// <summary>runic-editors#44: which of Visual Studio's JavaScript debug adapters DevKit may end.</summary>
+/// <summary>editors#44: which of Visual Studio's JavaScript debug adapters DevKit may end.</summary>
 public class JsDebugAdaptersTests
 {
     private const string Root = @"C:\Program Files\Microsoft Visual Studio\18\Community";

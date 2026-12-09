@@ -2,14 +2,14 @@ using TUnit.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
-/// <summary>The message for an F2 the Translations language server refuses (runic-editors#32).</summary>
+/// <summary>The message for an F2 the Translations language server refuses (editors#32).</summary>
 public class RenameRefusalTests
 {
     [Test]
     public void A_refused_rename_shows_the_server_reason()
     {
-        Check.Equal("Runic Translations refused the rename: The catalog does not compile: RTR0001 at en.rmf2:3.",
-            RenameRefusal.Message(RenameRefusal.Rename, -32803, "The catalog does not compile: RTR0001 at en.rmf2:3."));
+        Check.Equal("Runic Translations refused the rename: The catalog does not compile: RAXTR0001 at en.ramf2:3.",
+            RenameRefusal.Message(RenameRefusal.Rename, -32803, "The catalog does not compile: RAXTR0001 at en.ramf2:3."));
         Check.Equal("Runic Translations refused the rename: Use an identifier.",
             RenameRefusal.Message(RenameRefusal.Rename, -32602, "Use an identifier"), "a full stop is added");
         Check.Equal("Runic Translations refused the rename: Rename requires a resource name, an MF2 variable or a slot reference.",

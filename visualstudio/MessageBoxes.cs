@@ -8,7 +8,7 @@ namespace RunicArtifex.DevKit.VisualStudio;
 
 /// <summary>
 /// DevKit's message boxes, in front. Visual Studio's message box is owned by its main window, so when the app's Window
-/// (started by <c>dotnet runic dev</c> or Debug the Window) is in front of Visual Studio, the box opened behind that
+/// (started by <c>dotnet rax dev</c> or Debug the Window) is in front of Visual Studio, the box opened behind that
 /// Window and blocked Visual Studio until the Window was minimized (the 0.24 VM run, Attach to the Page). The main window
 /// is brought to the front first, so its box is too.
 /// </summary>
@@ -18,7 +18,7 @@ internal static class MessageBoxes
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         BringVisualStudioToFront(provider);
-        return VsShellUtilities.ShowMessageBox(provider, message, RunicPackage.Title, icon, buttons, defaultButton);
+        return VsShellUtilities.ShowMessageBox(provider, message, RaxPackage.Title, icon, buttons, defaultButton);
     }
 
     /// <summary>

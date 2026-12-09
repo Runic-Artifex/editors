@@ -7,12 +7,12 @@ using System.Linq;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
-/// <summary>What <c>dotnet runic dev</c> says about itself in the session file.</summary>
+/// <summary>What <c>dotnet rax dev</c> says about itself in the session file.</summary>
 public enum DevSessionState { Starting, Ready, Stopped }
 
 /// <summary>
 /// What the extension shows for one project, as VS Code's <c>DevState</c>: <see cref="None"/> without a session file;
-/// <see cref="Stopped"/> when the file says so or when its <c>dotnet runic dev</c> process no longer runs.
+/// <see cref="Stopped"/> when the file says so or when its <c>dotnet rax dev</c> process no longer runs.
 /// </summary>
 public enum DevState { None, Starting, Ready, Stopped }
 
@@ -90,7 +90,7 @@ public sealed class DevDebugEndpoint
 }
 
 /// <summary>
-/// <c>obj/runic/dev-session.json</c>, which <c>dotnet runic dev</c> writes (runic-sdk <c>tools/dotnet-runic/README.md</c>,
+/// <c>obj/rax/dev-session.json</c>, which <c>dotnet rax dev</c> writes (rax-sdk <c>tools/RunicArtifex.Tool/README.md</c>,
 /// "Session file"; VS Code: <c>vscode/src/dev-session.ts</c> <c>DevSession</c>). Later versions of the schema only add
 /// properties, which the reader ignores.
 /// </summary>
@@ -101,7 +101,7 @@ public sealed class DevSessionFile
     /// <summary>The file's text, which identifies the snapshot (each write of <c>dev</c> replaces the whole file).</summary>
     public string Text { get; }
     public DevSessionState State { get; private set; }
-    /// <summary><c>dotnet runic dev</c> itself.</summary>
+    /// <summary><c>dotnet rax dev</c> itself.</summary>
     public int ProcessId { get; private set; }
     public DateTimeOffset? StartedAt { get; private set; }
     /// <summary><c>dev</c>'s process start time, for the liveness check; since 0.20.</summary>
@@ -117,7 +117,7 @@ public sealed class DevSessionFile
     /// <summary>Endpoints the environment asks for that the engine does not open, with the reason; since 0.20.</summary>
     public IReadOnlyList<DevDebugEndpoint> UnavailableDebugEndpoints { get; private set; } = Array.Empty<DevDebugEndpoint>();
     /// <summary>
-    /// The frontend packages the page depends on, dependencies first; since runic-sdk 0.24. Null for a file of an older
+    /// The frontend packages the page depends on, dependencies first; since rax-sdk 0.24. Null for a file of an older
     /// <c>dev</c>, which has no <c>dependencies</c> (then the build's graph file is read instead).
     /// </summary>
     public IReadOnlyList<DevDependency>? Dependencies { get; private set; }
@@ -181,7 +181,7 @@ public sealed class DevSnapshot
 
     public DevState State { get; }
     public DevSessionFile? Session { get; }
-    /// <summary>The file still says starting or ready, but its <c>dotnet runic dev</c> no longer runs (a killed <c>dev</c>).</summary>
+    /// <summary>The file still says starting or ready, but its <c>dotnet rax dev</c> no longer runs (a killed <c>dev</c>).</summary>
     public bool Exited { get; }
 
     /// <summary>Whether a dev session runs (the liveness rule applied): starting or ready.</summary>
@@ -228,7 +228,7 @@ public interface IDevSessionSource
 }
 
 /// <summary>
-/// The file times and the touch of <c>obj/runic/dev-stopped</c> (<see cref="DevSessions.StoppedStampName"/>) that the
+/// The file times and the touch of <c>obj/rax/dev-stopped</c> (<see cref="DevSessions.StoppedStampName"/>) that the
 /// follower needs to mark a killed <c>dev</c> as stopped; tests replace it.
 /// </summary>
 public interface IDevStoppedStamp
@@ -265,8 +265,8 @@ public sealed class FileSystemDevSessionSource : IDevSessionSource, IDevStoppedS
 
     public void Touch(string path)
     {
-        // As runic-sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change
-        // it. The directory is not created: without obj/runic (a clean), the next build runs anyway.
+        // As rax-sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change
+        // it. The directory is not created: without obj/rax (a clean), the next build runs anyway.
         File.WriteAllBytes(path, Array.Empty<byte>());
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
     }
@@ -314,24 +314,24 @@ public static class DevSessions
     public static readonly TimeSpan StartTimeTolerance = TimeSpan.FromSeconds(1);
 
     /// <summary>
-    /// The session file of a project: <c>obj/runic/dev-session.json</c> beside the project file (the default
+    /// The session file of a project: <c>obj/rax/dev-session.json</c> beside the project file (the default
     /// <c>BaseIntermediateOutputPath</c>), or <c>obj/rax/dev-session.json</c> when the project's tool manifest lists
     /// <c>RunicArtifex.Tool</c> (R5 A8).
     /// </summary>
-    public static string PathFor(string project) => PathFor(project, RunicTools.ProjectCoreTool(project)?.Tool);
+    public static string PathFor(string project) => PathFor(project, RaxTools.ProjectCoreTool(project)?.Tool);
 
-    /// <summary>The session file of a project whose core tool is <paramref name="tool"/> (null: <c>dotnet-runic</c>).</summary>
-    public static string PathFor(string project, RunicToolId? tool)
-        => Path.Combine(Path.GetDirectoryName(project) ?? "", "obj", (tool ?? RunicTools.DefaultCore).Former ? "runic" : "rax", "dev-session.json");  // rax-rename: keep
+    /// <summary>The session file of a project whose core tool is <paramref name="tool"/> (null: <c>RunicArtifex.Tool</c>).</summary>
+    public static string PathFor(string project, RaxToolId? tool)
+        => Path.Combine(Path.GetDirectoryName(project) ?? "", "obj", (tool ?? RaxTools.DefaultCore).Former ? "runic" : "rax", "dev-session.json");  // rax-rename: keep
 
     /// <summary>
-    /// The stamp that <c>dotnet runic dev</c> touches when it stops (runic-sdk <c>DevSession.StoppedStampName</c>).
-    /// Visual Studio's fast up-to-date check compares it with the build's <c>runic-www.stamp</c>, so the next F5 builds
+    /// The stamp that <c>dotnet rax dev</c> touches when it stops (rax-sdk <c>DevSession.StoppedStampName</c>).
+    /// Visual Studio's fast up-to-date check compares it with the build's <c>rax-www.stamp</c>, so the next F5 builds
     /// and copies the frontend over the development pages that <c>dev</c> left in <c>www/</c>.
     /// </summary>
     public const string StoppedStampName = "dev-stopped";
 
-    /// <summary>The <c>dev-stopped</c> stamp beside a session file (<c>obj/runic/dev-stopped</c>).</summary>
+    /// <summary>The <c>dev-stopped</c> stamp beside a session file (<c>obj/rax/dev-stopped</c>).</summary>
     public static string StoppedStampPathFor(string sessionPath) => Path.Combine(Path.GetDirectoryName(sessionPath) ?? "", StoppedStampName);
 
     /// <summary>
@@ -351,7 +351,7 @@ public static class DevSessions
     public static DevSessionFile? Parse(string text) => DevSessionFile.Parse(text);
 
     /// <summary>
-    /// The core tool's program names in a command line: <c>dotnet-runic</c> (its DLL or apphost), or after the rename
+    /// The core tool's program names in a command line: <c>RunicArtifex.Tool</c> (its DLL or apphost), or after the rename
     /// <c>rax</c> (the command, the global tool's shim and, under NativeAOT, the native program itself, R5 A7) and
     /// <c>RunicArtifex.Tool</c> (its DLL or apphost). <c>dotnet rax dev</c> need not run under a <c>dotnet</c> parent, so
     /// the program alone decides.
@@ -364,7 +364,7 @@ public static class DevSessions
     /// <summary>Images (without <c>.exe</c>) of a running <c>dev</c>: the <c>dotnet</c> host or the tool's own program.</summary>
     private static readonly HashSet<string> DevImages = new(StringComparer.OrdinalIgnoreCase) { "dotnet", "dotnet-runic", "rax", "RunicArtifex.Tool" };  // rax-rename: keep
 
-    /// <summary>True when <paramref name="arguments"/> (a process's command line) is <c>dotnet runic dev</c> or <c>rax dev</c>: the tool's program with <c>dev</c>.</summary>
+    /// <summary>True when <paramref name="arguments"/> (a process's command line) is <c>dotnet rax dev</c> or <c>rax dev</c>: the tool's program with <c>dev</c>.</summary>
     public static bool IsDevCommandLine(IReadOnlyList<string> arguments)
     {
         for (int index = 0; index < arguments.Count; index++)
@@ -377,10 +377,10 @@ public static class DevSessions
     }
 
     /// <summary>
-    /// Whether the session's <c>dotnet runic dev</c> still runs (runic-sdk's rule): a process with the top-level
+    /// Whether the session's <c>dotnet rax dev</c> still runs (rax-sdk's rule): a process with the top-level
     /// <c>processId</c> runs and its start time matches <c>processStartedAt</c> to within a second, so a reused process
     /// ID reads as stopped. A file without <c>processStartedAt</c> (before 0.20) checks the command line where it can be
-    /// read, else the image name (<c>dotnet</c>, <c>dotnet-runic</c>, <c>rax</c> or <c>RunicArtifex.Tool</c>), as VS Code does. A process whose start time cannot
+    /// read, else the image name (<c>dotnet</c>, <c>RunicArtifex.Tool</c>, <c>rax</c> or <c>RunicArtifex.Tool</c>), as VS Code does. A process whose start time cannot
     /// be read counts as running.
     /// </summary>
     public static bool IsRunning(DevSessionFile session, IDevSessionSource source)
@@ -411,15 +411,15 @@ public static class DevSessions
 /// file watcher event and on a timer, because a killed <c>dev</c> leaves <c>"ready"</c> behind without another write, and
 /// applies the liveness rule. A file that does not parse (another schema, a writer that is not <c>dev</c>) keeps the last
 /// snapshot. Thread-safe: a refresh that a later one overtook does not overwrite it. When the file says starting or
-/// ready but its <c>dev</c> has exited (killed, crashed), it touches <c>obj/runic/dev-stopped</c> beside the file once
+/// ready but its <c>dev</c> has exited (killed, crashed), it touches <c>obj/rax/dev-stopped</c> beside the file once
 /// per process ID, as <c>dev</c> does on a clean stop (<see cref="DevSessions.NeedsStoppedStamp"/>), so the next F5
-/// builds and puts the production frontend back in <c>www/</c> (runic-editors#29).
+/// builds and puts the production frontend back in <c>www/</c> (editors#29).
 /// </summary>
 public sealed class DevSessionFollower
 {
     private readonly IDevSessionSource source;
     private readonly IDevStoppedStamp? stamp;
-    private readonly IRunicOutput? output;
+    private readonly IRaxOutput? output;
     private readonly object gate = new();
     private readonly HashSet<int> marked = new();
     private DevSnapshot current = DevSnapshot.None;
@@ -427,7 +427,7 @@ public sealed class DevSessionFollower
 
     /// <param name="stamp">Touches <c>dev-stopped</c>; by default the file system, or <paramref name="source"/> when it is one; null with another source: no stamp.</param>
     /// <param name="output">Where the touch, or why it failed, is logged (the Runic SDK Output pane).</param>
-    public DevSessionFollower(string project, IDevSessionSource? source = null, string? path = null, IDevStoppedStamp? stamp = null, IRunicOutput? output = null)
+    public DevSessionFollower(string project, IDevSessionSource? source = null, string? path = null, IDevStoppedStamp? stamp = null, IRaxOutput? output = null)
     {
         Project = project;
         this.source = source ?? FileSystemDevSessionSource.Instance;
@@ -438,7 +438,7 @@ public sealed class DevSessionFollower
 
     public string Project { get; }
     public string Path { get; }
-    /// <summary><c>obj/runic/dev-stopped</c> beside the session file.</summary>
+    /// <summary><c>obj/rax/dev-stopped</c> beside the session file.</summary>
     public string StoppedStampPath => DevSessions.StoppedStampPathFor(Path);
 
     public DevSnapshot Snapshot { get { lock (gate) return current; } }
@@ -483,11 +483,11 @@ public sealed class DevSessionFollower
         try
         {
             stamp.Touch(target);
-            output?.WriteLine($"{name}: dotnet runic dev (process {session.ProcessId}) exited without stopping; touched {target} so that the next build restores www/.");
+            output?.WriteLine($"{name}: dotnet rax dev (process {session.ProcessId}) exited without stopping; touched {target} so that the next build restores www/.");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            output?.WriteLine($"{name}: dotnet runic dev (process {session.ProcessId}) exited without stopping, and {target} could not be touched ({error.Message}); rebuild before the next F5 if www/ still has the development pages.");
+            output?.WriteLine($"{name}: dotnet rax dev (process {session.ProcessId}) exited without stopping, and {target} could not be touched ({error.Message}); rebuild before the next F5 if www/ still has the development pages.");
         }
     }
 }

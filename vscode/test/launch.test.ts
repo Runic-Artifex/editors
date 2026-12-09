@@ -10,7 +10,7 @@ import { devSessionSchema, type DevSession } from "../src/dev-session.js";
 const project = "/w/Acme.Mock/Acme.Mock.csproj";
 const appHost: RunProperties = { RunCommand: "/w/Acme.Mock/bin/Debug/net10.0/Acme.Mock", RunArguments: "", RunWorkingDirectory: "", TargetPath: "/w/Acme.Mock/bin/Debug/net10.0/Acme.Mock.dll" };
 const profile = (overrides: Partial<LaunchProfile> = {}): LaunchProfile => ({ name: "Acme.Mock", environmentVariables: {}, ...overrides });
-const ideSession = (environment: Record<string, string> = { DOTNET_ENVIRONMENT: "Development", RUNIC_APPLICATION_DEVELOPMENT_ASSETS: "/w/Acme.Mock/Frontend/dist" }): DevSession => ({
+const ideSession = (environment: Record<string, string> = { DOTNET_ENVIRONMENT: "Development", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/w/Acme.Mock/Frontend/dist" }): DevSession => ({
   schema: devSessionSchema, state: "ready", processId: 41250, startedAt: "2026-11-26T10:00:00Z", project, configuration: "Debug",
   frontend: { developmentServer: "vite", url: "http://127.0.0.1:5173/", port: 5173, stateUrl: null, directory: "/w/Acme.Mock/Frontend", outputDirectory: "/w/Acme.Mock/Frontend/dist", generatedDirectory: null },
   webRoot: "/w/Acme.Mock/bin/Debug/net10.0/www", pages: [], window: { owner: "ide", program: "Acme.Mock", processId: null, starts: 0, environment }, debugEndpoints: [],
@@ -79,11 +79,11 @@ test("the working directory: cwd, else the profile's, else RunWorkingDirectory, 
 });
 
 test("the environment: default, profile, envFile, env, then the session's Runic variables", () => {
-  const session = ideSession({ DOTNET_ENVIRONMENT: "Development", RUNIC_APPLICATION_DEVELOPMENT_ASSETS: "/assets", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9333" });
+  const session = ideSession({ DOTNET_ENVIRONMENT: "Development", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/assets", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9333" });
   expect(windowEnvironment(session, profile({ environmentVariables: { DOTNET_ENVIRONMENT: "Staging", FROM: "profile", PROFILE_ONLY: "1" } }), { FROM: "envFile", FILE_ONLY: "1" },
-    { FROM: "env", RUNIC_APPLICATION_DEVELOPMENT_ASSETS: "/mine", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--lang=de" })).toEqual({
+    { FROM: "env", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/mine", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--lang=de" })).toEqual({
     DOTNET_ENVIRONMENT: "Staging", FROM: "env", PROFILE_ONLY: "1", FILE_ONLY: "1",
-    RUNIC_APPLICATION_DEVELOPMENT_ASSETS: "/assets", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--lang=de --remote-debugging-port=9333" });
+    RAX_APPLICATION_DEVELOPMENT_ASSETS: "/assets", WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--lang=de --remote-debugging-port=9333" });
   expect(windowEnvironment(undefined, undefined)).toEqual({ DOTNET_ENVIRONMENT: "Development" });
   // env values that are not strings: numbers and booleans as text, objects and null dropped.
   const launch = windowLaunchConfiguration(project, appHost, undefined, { configuration: { env: { PORT: 8080, DEBUG: true, SKIP: null, NESTED: {} } } });
@@ -92,12 +92,12 @@ test("the environment: default, profile, envFile, env, then the session's Runic 
 
 test("every other attribute of the configuration passes through to the C# debugger", () => {
   const launch = windowLaunchConfiguration(project, { ...appHost, RunArguments: "/mock" }, ideSession(), { profile: profile({ commandLineArgs: "/verbose" }), configuration: {
-    type: "runic", request: "launch", name: "Mock", project: "Acme.Mock/Acme.Mock.csproj", launchProfile: "Acme.Mock", launchSettingsProfile: "Other", launchSettingsFilePath: "x.json",
+    type: "rax", request: "launch", name: "Mock", project: "Acme.Mock/Acme.Mock.csproj", launchProfile: "Acme.Mock", launchSettingsProfile: "Other", launchSettingsFilePath: "x.json",
     envFile: "${workspaceFolder}/.env", devArgs: ["--verbosity", "minimal"], program: "/ignored", console: "integratedTerminal", stopAtEntry: true, justMyCode: false,
     logging: { moduleLoad: false }, symbolOptions: { searchMicrosoftSymbolServer: true }, preLaunchTask: "prepare", aFutureOption: 1 } });
   expect(launch).toEqual({
     type: "coreclr", request: "launch", name: "Mock", program: "/w/Acme.Mock/bin/Debug/net10.0/Acme.Mock", args: ["/mock", "/verbose"], cwd: "/w/Acme.Mock",
-    env: { DOTNET_ENVIRONMENT: "Development", RUNIC_APPLICATION_DEVELOPMENT_ASSETS: "/w/Acme.Mock/Frontend/dist" }, launchSettingsProfile: null,
+    env: { DOTNET_ENVIRONMENT: "Development", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/w/Acme.Mock/Frontend/dist" }, launchSettingsProfile: null,
     console: "integratedTerminal", stopAtEntry: true, justMyCode: false, logging: { moduleLoad: false }, symbolOptions: { searchMicrosoftSymbolServer: true }, preLaunchTask: "prepare", aFutureOption: 1 });
 });
 
@@ -128,7 +128,7 @@ const launchSettings = `{
       "workingDirectory": "data",
       "rax": { "dev": "no-window", "page": true, "devArguments": ["--verbosity", "minimal", 3] },
     },
-    "Custom": { "commandName": "RunicWindow", "commandLineArgs": "/mock" },
+    "Custom": { "commandName": "RaxWindow", "commandLineArgs": "/mock" },
   },
 }`;
 
@@ -170,7 +170,7 @@ test("the profile a launch uses: the first by default, a named one, or none", ()
 });
 
 test("a project's launchSettings.json is read from Properties, and a missing file means no profile", () => {
-  const directory = mkdtempSync(join(tmpdir(), "runic-vscode-launch-"));
+  const directory = mkdtempSync(join(tmpdir(), "rax-vscode-launch-"));
   try {
     const app = join(directory, "App.csproj");
     expect(launchSettingsPath(app)).toBe(join(directory, "Properties", "launchSettings.json"));
@@ -198,18 +198,18 @@ test("Run and Debug offers one entry per Window project and launch profile (E2)"
     { project: "/w/Acme.App/Acme.App.csproj", relative: "Acme.App/Acme.App.csproj", profiles: two },
     { project: "/w/Acme.Admin/Acme.Admin.csproj", relative: "Acme.Admin/Acme.Admin.csproj", profiles: two },
   ])).toEqual([
-    { type: "runic", request: "launch", name: "Runic: Acme.App (Acme.App)", project: "Acme.App/Acme.App.csproj", launchProfile: "Acme.App" },
-    { type: "runic", request: "launch", name: "Runic: Acme.App (Mock data)", project: "Acme.App/Acme.App.csproj", launchProfile: "Mock data" },
-    { type: "runic", request: "launch", name: "Runic: Acme.Admin (Acme.App)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Acme.App" },
-    { type: "runic", request: "launch", name: "Runic: Acme.Admin (Mock data)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Mock data" },
+    { type: "rax", request: "launch", name: "Runic: Acme.App (Acme.App)", project: "Acme.App/Acme.App.csproj", launchProfile: "Acme.App" },
+    { type: "rax", request: "launch", name: "Runic: Acme.App (Mock data)", project: "Acme.App/Acme.App.csproj", launchProfile: "Mock data" },
+    { type: "rax", request: "launch", name: "Runic: Acme.Admin (Acme.App)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Acme.App" },
+    { type: "rax", request: "launch", name: "Runic: Acme.Admin (Mock data)", project: "Acme.Admin/Acme.Admin.csproj", launchProfile: "Mock data" },
   ]);
   // One profile, or none: one entry, which takes the first profile by default.
   expect(windowDebugConfigurations([
     { project: "/w/App.csproj", relative: "App.csproj", profiles: [{ name: "App" }] },
     { project: "/w/Other/Other.csproj", relative: "Other/Other.csproj", profiles: [] },
   ])).toEqual([
-    { type: "runic", request: "launch", name: "Runic: App", project: "App.csproj" },
-    { type: "runic", request: "launch", name: "Runic: Other", project: "Other/Other.csproj" },
+    { type: "rax", request: "launch", name: "Runic: App", project: "App.csproj" },
+    { type: "rax", request: "launch", name: "Runic: Other", project: "Other/Other.csproj" },
   ]);
   expect(windowDebugConfigurations([])).toEqual([]);
 });
@@ -223,8 +223,8 @@ test("Restart rebuilds: the build is the resolved configuration's preLaunchTask,
   expect([hasTask("x"), hasTask(" "), hasTask(undefined), hasTask({ type: "npm" })]).toEqual([true, false, false, true]);
   // The template's build by its label; DevKit's own by its definition, as VS Code finds a contributed task.
   expect(taskReference({ name: "build", source: "Workspace", definition: { type: "process" } })).toBe("build");
-  expect(taskReference({ name: "build (Shop.csproj)", source: "runic", definition: { type: "runic", command: "build", project: "Shop/Shop.csproj" } }))
-    .toEqual({ type: "runic", command: "build", project: "Shop/Shop.csproj", name: "build (Shop.csproj)" });
+  expect(taskReference({ name: "build (Shop.csproj)", source: "rax", definition: { type: "rax", command: "build", project: "Shop/Shop.csproj" } }))
+    .toEqual({ type: "rax", command: "build", project: "Shop/Shop.csproj", name: "build (Shop.csproj)" });
   // The configuration's own tasks pass through to the coreclr configuration, and DevKit's are added beside them.
   const resolved = { ...windowLaunchConfiguration(project, appHost, ideSession(), { configuration: { preLaunchTask: "seed the database" } }), ...buildTasks("build", { preLaunchTask: "seed the database" }) };
   expect([resolved.preLaunchTask, resolved.preRestartTask]).toEqual(["seed the database", "build"]);

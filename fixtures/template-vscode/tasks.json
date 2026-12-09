@@ -3,22 +3,22 @@
   "tasks": [
     {
       "label": "dotnet: tool restore",
-      "detail": "Installs the project's dotnet runic tool",
+      "detail": "Installs the project's dotnet rax tool",
       "type": "process",
       "command": "dotnet",
       "args": ["tool", "restore"],
       "problemMatcher": []
     },
     {
-      // dotnet runic dev: the development server and the Window, restarted after each C# edit. While it runs, its failures
-      // (RAPPDEV) and the errors of each build go to the Problems panel; the task is ready at each [dev] Ready. VS Code
+      // dotnet rax dev: the development server and the Window, restarted after each C# edit. While it runs, its failures
+      // (RAXDEV) and the errors of each build go to the Problems panel; the task is ready at each [dev] Ready. VS Code
       // removes a background task's problems when its process ends; a failure that ends dev, such as a failed first build,
       // goes into dev's session file, and Runic DevKit keeps it in Problems. Without DevKit it stays in this terminal.
-      "label": "runic: dev",
-      "detail": "dotnet runic dev",
+      "label": "rax: dev",
+      "detail": "dotnet rax dev",
       "type": "process",
       "command": "dotnet",
-      "args": ["runic", "dev"],
+      "args": ["rax", "dev"],
       "dependsOn": ["dotnet: tool restore"],
       "isBackground": true,
       "problemMatcher": {
@@ -46,11 +46,11 @@
     },
     {
       // Only the frontend: the Window runs under the debugger instead (launch.json, "Window").
-      "label": "runic: dev --no-window",
-      "detail": "dotnet runic dev --no-window",
+      "label": "rax: dev --no-window",
+      "detail": "dotnet rax dev --no-window",
       "type": "process",
       "command": "dotnet",
-      "args": ["runic", "dev", "--no-window"],
+      "args": ["rax", "dev", "--no-window"],
       "dependsOn": ["dotnet: tool restore"],
       "isBackground": true,
       "problemMatcher": {
@@ -78,11 +78,11 @@
     },
     {
       // The Window served to a browser instead of a native window (launch.json, "Window in Chrome"); ready once it serves.
-      "label": "runic: dev --browser",
-      "detail": "dotnet runic dev --browser",
+      "label": "rax: dev --browser",
+      "detail": "dotnet rax dev --browser",
       "type": "process",
       "command": "dotnet",
-      "args": ["runic", "dev", "--browser"],
+      "args": ["rax", "dev", "--browser"],
       "dependsOn": ["dotnet: tool restore"],
       "isBackground": true,
       "problemMatcher": {
@@ -113,23 +113,23 @@
       "detail": "dotnet build",
       "type": "process",
       "command": "dotnet",
-      "args": ["build", "${workspaceFolder}/RunicWindowApp.csproj", "-p:GenerateFullPaths=true", "-consoleLoggerParameters:NoSummary;ForceNoAlign"],
+      "args": ["build", "${workspaceFolder}/RaxWindowApp.csproj", "-p:GenerateFullPaths=true", "-consoleLoggerParameters:NoSummary;ForceNoAlign"],
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": "$msCompile"
     },
     {
       // The frontend first, then the build, which keeps dev's development page in www/.
-      "label": "runic: window",
-      "dependsOn": ["runic: dev --no-window", "build"],
+      "label": "rax: window",
+      "dependsOn": ["rax: dev --no-window", "build"],
       "dependsOrder": "sequence",
       "problemMatcher": []
     },
     {
-      "label": "runic: doctor",
-      "detail": "dotnet runic doctor",
+      "label": "rax: doctor",
+      "detail": "dotnet rax doctor",
       "type": "process",
       "command": "dotnet",
-      "args": ["runic", "doctor"],
+      "args": ["rax", "doctor"],
       "dependsOn": ["dotnet: tool restore"],
       "problemMatcher": []
     }

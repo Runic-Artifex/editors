@@ -6,51 +6,51 @@ using TUnit.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
 /// <summary>
-/// Only Window projects are <c>dotnet runic dev</c> targets (runic-editors#77, as VS Code's #73 and
-/// <c>vscode/test/dependencies.test.ts</c>): a library or test project would stop <c>dev</c> with RAPPDEV1005. The
+/// Only Window projects are <c>dotnet rax dev</c> targets (editors#77, as VS Code's #73 and
+/// <c>vscode/test/dependencies.test.ts</c>): a library or test project would stop <c>dev</c> with RAXDEV1005. The
 /// ViewModels and Doctor sections still list every Runic SDK project.
 /// </summary>
 public class WindowProjectTests
 {
-    private const string Window = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><OutputType Condition="x">WinExe</OutputType><RunicApplicationFrontendWindowProject>true</RunicApplicationFrontendWindowProject></PropertyGroup><ItemGroup><PackageReference Include="Runic.Application.Views.Desktop" Version="0.24.0" /></ItemGroup></Project>""";
-    private const string ClientLibrary = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><RunicApplicationFrontendClientLibrary>true</RunicApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include="Runic.Application.Views" Version="0.24.0" /></ItemGroup></Project>""";
-    private const string Library = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Library</OutputType></PropertyGroup><ItemGroup><PackageReference Include="Runic.Application.Views" Version="0.24.0" /></ItemGroup></Project>""";
-    /// <summary>The template's tests: an executable (TUnit) that references Runic.Application.Testing.</summary>
-    private const string TestProject = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="TUnit" Version="1.73.19" /><PackageReference Include="Runic.Application.Testing" Version="0.24.0" /></ItemGroup></Project>""";
+    private const string Window = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><OutputType Condition="x">WinExe</OutputType><RaxApplicationFrontendWindowProject>true</RaxApplicationFrontendWindowProject></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Application.Views.Desktop" Version="0.24.0" /></ItemGroup></Project>""";
+    private const string ClientLibrary = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><RaxApplicationFrontendClientLibrary>true</RaxApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" /></ItemGroup></Project>""";
+    private const string Library = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Library</OutputType></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" /></ItemGroup></Project>""";
+    /// <summary>The template's tests: an executable (TUnit) that references RunicArtifex.Application.Testing.</summary>
+    private const string TestProject = """<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="TUnit" Version="1.73.19" /><PackageReference Include="RunicArtifex.Application.Testing" Version="0.24.0" /></ItemGroup></Project>""";
 
     [Test]
     public void A_Window_project_is_a_dev_target()
     {
-        Check.True(RunicSdkProjects.IsWindowProject(Window), "RunicApplicationFrontendWindowProject");
-        Check.True(RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../SharedUi/SharedUi.csproj" /><ProjectReference Include="../../../packages/dotnet/Runic.Application.Views.CsWebUi/Runic.Application.Views.CsWebUi.csproj" /></ItemGroup></Project>"""), "an executable that references Runic.Application");
-        Check.True(RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType> winexe </OutputType></PropertyGroup><ItemGroup><PackageReference Include="Runic.Desktop.WebView2" Version="0.24.0" /></ItemGroup></Project>"""), "WinExe, any case");
-        Check.True(RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><PackageReference Include="Runic.Desktop.Kestrel" Version="0.24.0" /></ItemGroup></Project>"""), "the Web SDK without an OutputType");
-        Check.True(RunicSdkProjects.IsWindowProject(File.ReadAllText(Path.Combine(Repository(), "fixtures", "sdk-app", "App.csproj"))), "fixtures/sdk-app");
+        Check.True(RaxSdkProjects.IsWindowProject(Window), "RaxApplicationFrontendWindowProject");
+        Check.True(RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../SharedUi/SharedUi.csproj" /><ProjectReference Include="../../../packages/dotnet/RunicArtifex.Application.Views.CsWebUi/RunicArtifex.Application.Views.CsWebUi.csproj" /></ItemGroup></Project>"""), "an executable that references RunicArtifex.Application");
+        Check.True(RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType> winexe </OutputType></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Desktop.WebView2" Version="0.24.0" /></ItemGroup></Project>"""), "WinExe, any case");
+        Check.True(RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><PackageReference Include="RunicArtifex.Desktop.Kestrel" Version="0.24.0" /></ItemGroup></Project>"""), "the Web SDK without an OutputType");
+        Check.True(RaxSdkProjects.IsWindowProject(File.ReadAllText(Path.Combine(Repository(), "fixtures", "sdk-app", "App.csproj"))), "fixtures/sdk-app");
     }
 
     [Test]
     public void A_library_is_no_dev_target()
     {
-        Check.True(!RunicSdkProjects.IsWindowProject(Library), "OutputType Library");
-        Check.True(!RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="Runic.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "no OutputType: a library");
-        Check.True(!RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="Runic.Translations" Version="0.15.1" /></ItemGroup></Project>"""), "an executable that is no Runic SDK project");
-        Check.True(RunicSdkProjects.IsSdkProject(Library), "still a Runic SDK project, for the ViewModels and Doctor sections");
+        Check.True(!RaxSdkProjects.IsWindowProject(Library), "OutputType Library");
+        Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "no OutputType: a library");
+        Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Translations" Version="0.15.1" /></ItemGroup></Project>"""), "an executable that is no Runic SDK project");
+        Check.True(RaxSdkProjects.IsSdkProject(Library), "still a Runic SDK project, for the ViewModels and Doctor sections");
     }
 
     [Test]
     public void A_test_project_is_no_dev_target()
     {
-        Check.True(!RunicSdkProjects.IsWindowProject(TestProject), "Runic.Application.Testing and TUnit");
-        Check.True(!RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><IsTestProject>true</IsTestProject></PropertyGroup><ItemGroup><PackageReference Include="Runic.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "IsTestProject");
-        Check.True(!RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" /><PackageReference Include="xunit.v3" Version="3.1.0" /><PackageReference Include="Runic.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "xunit");
+        Check.True(!RaxSdkProjects.IsWindowProject(TestProject), "RunicArtifex.Application.Testing and TUnit");
+        Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><IsTestProject>true</IsTestProject></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "IsTestProject");
+        Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" /><PackageReference Include="xunit.v3" Version="3.1.0" /><PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "xunit");
     }
 
     [Test]
     public void A_client_library_is_no_dev_target_even_as_an_executable()
     {
-        Check.True(!RunicSdkProjects.IsWindowProject(ClientLibrary), "RunicApplicationFrontendClientLibrary");
-        Check.True(!RunicSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><RunicApplicationFrontendClientLibrary>true</RunicApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include="Runic.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "with OutputType Exe");
-        Check.True(!RunicSdkProjects.IsWindowProject(File.ReadAllText(Path.Combine(Repository(), "fixtures", "sdk-library", "SharedUi", "SharedUi.csproj"))), "fixtures/sdk-library");
+        Check.True(!RaxSdkProjects.IsWindowProject(ClientLibrary), "RaxApplicationFrontendClientLibrary");
+        Check.True(!RaxSdkProjects.IsWindowProject("""<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><RaxApplicationFrontendClientLibrary>true</RaxApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" /></ItemGroup></Project>"""), "with OutputType Exe");
+        Check.True(!RaxSdkProjects.IsWindowProject(File.ReadAllText(Path.Combine(Repository(), "fixtures", "sdk-library", "SharedUi", "SharedUi.csproj"))), "fixtures/sdk-library");
     }
 
     // D079.13: DevKit recognises a project of either name family through 1.0.x. The former names are on a marked line,
@@ -60,32 +60,32 @@ public class WindowProjectTests
     [Arguments("RunicArtifex", "Rax")]
     public void Projects_of_either_name_family_are_sdk_projects_and_dev_targets(string family, string prefix)
     {
-        Check.True(RunicSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" />"), "Application");
-        Check.True(RunicSdkProjects.IsSdkProject($"<ProjectReference Include=\"..\\{family}.Desktop\\{family}.Desktop.csproj\" />"), "Desktop project");
-        Check.True(RunicSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Platform.Linux\" Version=\"0.25.0\" />"), "Platform");
-        Check.True(!RunicSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Translations\" Version=\"0.17.0\" />"), "Translations only");
-        Check.True(RunicWorkspace.IsRunicSdkProject($"<PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" />"), "the probe's rule");
-        Check.True(RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><{prefix}ApplicationFrontendWindowProject>true</{prefix}ApplicationFrontendWindowProject></PropertyGroup></Project>"), "Window project property");
-        Check.True(RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk.Web\"><ItemGroup><PackageReference Include=\"{family}.Desktop.Kestrel\" Version=\"0.25.0\" /></ItemGroup></Project>"), "the Web SDK");
-        Check.True(!RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><{prefix}ApplicationFrontendClientLibrary>true</{prefix}ApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" /></ItemGroup></Project>"), "client library");
-        Check.True(!RunicSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"{family}.Application.Testing\" Version=\"0.25.0\" /></ItemGroup></Project>"), "test project");
+        Check.True(RaxSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" />"), "Application");
+        Check.True(RaxSdkProjects.IsSdkProject($"<ProjectReference Include=\"..\\{family}.Desktop\\{family}.Desktop.csproj\" />"), "Desktop project");
+        Check.True(RaxSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Platform.Linux\" Version=\"0.25.0\" />"), "Platform");
+        Check.True(!RaxSdkProjects.IsSdkProject($"<PackageReference Include=\"{family}.Translations\" Version=\"0.17.0\" />"), "Translations only");
+        Check.True(RaxWorkspace.IsRaxSdkProject($"<PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" />"), "the probe's rule");
+        Check.True(RaxSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><{prefix}ApplicationFrontendWindowProject>true</{prefix}ApplicationFrontendWindowProject></PropertyGroup></Project>"), "Window project property");
+        Check.True(RaxSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk.Web\"><ItemGroup><PackageReference Include=\"{family}.Desktop.Kestrel\" Version=\"0.25.0\" /></ItemGroup></Project>"), "the Web SDK");
+        Check.True(!RaxSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><{prefix}ApplicationFrontendClientLibrary>true</{prefix}ApplicationFrontendClientLibrary></PropertyGroup><ItemGroup><PackageReference Include=\"{family}.Application.Views\" Version=\"0.25.0\" /></ItemGroup></Project>"), "client library");
+        Check.True(!RaxSdkProjects.IsWindowProject($"<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><PackageReference Include=\"{family}.Application.Testing\" Version=\"0.25.0\" /></ItemGroup></Project>"), "test project");
     }
 
     [Test]
     public void Neither_family_starts_with_Rax()
-        => Check.True(!RunicSdkProjects.IsSdkProject("""<PackageReference Include="Rax.Application.Views" Version="0.25.0" />"""), "Rax.");
+        => Check.True(!RaxSdkProjects.IsSdkProject("""<PackageReference Include="Rax.Application.Views" Version="0.25.0" />"""), "Rax.");
 
     [Test]
     public void A_solution_lists_every_project_but_dev_targets_only_its_Window_project()
     {
-        string root = Path.Combine(Path.GetTempPath(), "runic-vs-window-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "rax-vs-window-" + Guid.NewGuid().ToString("N"));
         try
         {
             string app = Write(root, "App", Window), shared = Write(root, "SharedUi", ClientLibrary), tests = Write(root, "App.Tests", TestProject);
-            var sdk = RunicSdkProjects.Find(new[] { app, shared, tests });
+            var sdk = RaxSdkProjects.Find(new[] { app, shared, tests });
             Check.Same(new[] { tests, app, shared }, sdk);
-            Check.Same(new[] { app }, RunicSdkProjects.WindowProjects(sdk));
-            var states = sdk.Select(project => new SdkProjectState(project, RunicSdkProjects.WindowProjects(new[] { project }).Count == 1)).ToList();
+            Check.Same(new[] { app }, RaxSdkProjects.WindowProjects(sdk));
+            var states = sdk.Select(project => new SdkProjectState(project, RaxSdkProjects.WindowProjects(new[] { project }).Count == 1)).ToList();
             Check.Same(new[] { app }, SdkSections.DevTargets(states));
             Check.Same(new[] { tests, shared }, SdkSections.Libraries(states));
 
@@ -97,7 +97,7 @@ public class WindowProjectTests
 
             // The Dev Session section shows the Window project alone; the ViewModels section still lists all three.
             var rows = DevSessionRows.Build(states, _ => DevSnapshot.None);
-            Check.Same(new[] { "dotnet runic dev: not started" }, rows.Select(row => row.ToString()).ToArray());
+            Check.Same(new[] { "dotnet rax dev: not started" }, rows.Select(row => row.ToString()).ToArray());
             Check.Equal(3, SdkSections.ViewModels(states).Count);
         }
         finally { if (Directory.Exists(root)) Directory.Delete(root, recursive: true); }
@@ -112,7 +112,7 @@ public class WindowProjectTests
         var rows = DevSessionRows.Build(states, _ => DevSnapshot.None);
         Check.Same(new[] { "No Window project — SharedUi.csproj, App.Tests.csproj" }, rows.Select(row => row.ToString()).ToArray());
         Check.Equal(RowIcon.Info, rows[0].Icon);
-        Check.Equal<string?>(null, rows[0].Project, "no project: the row offers no Start dotnet runic dev");
+        Check.Equal<string?>(null, rows[0].Project, "no project: the row offers no Start dotnet rax dev");
         Check.Equal(SdkSections.NoWindowProjectTooltip, rows[0].Tooltip);
         // Doctor and ViewModels keep the libraries.
         Check.Equal(2, SdkSections.ViewModels(states).Count);
@@ -121,12 +121,12 @@ public class WindowProjectTests
         try { DevTargets.Pick(SdkSections.DevTargets(states), null, new[] { states[0].Project }, SdkSections.Libraries(states)); Check.True(false, "no exception"); }
         catch (InvalidOperationException error)
         {
-            Check.Equal("This solution has no Window project that dotnet runic dev can run; SharedUi.csproj, App.Tests.csproj are library or test projects.", error.Message);
+            Check.Equal("This solution has no Window project that dotnet rax dev can run; SharedUi.csproj, App.Tests.csproj are library or test projects.", error.Message);
         }
         try { DevTargets.Pick(Array.Empty<string>(), null, null, new[] { states[0].Project }); Check.True(false, "no exception"); }
         catch (InvalidOperationException error)
         {
-            Check.Equal("This solution has no Window project that dotnet runic dev can run; SharedUi.csproj is a library or test project.", error.Message);
+            Check.Equal("This solution has no Window project that dotnet rax dev can run; SharedUi.csproj is a library or test project.", error.Message);
         }
         Check.Equal<string?>(null, DevGuard.Target(new[] { states[0].Project }, SdkSections.DevTargets(states), debuggerInDesignMode: true), "F5 of a library is no dev launch");
     }

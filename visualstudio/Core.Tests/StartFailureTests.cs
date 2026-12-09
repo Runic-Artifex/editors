@@ -12,28 +12,28 @@ public class StartFailureTests
     [Test]
     public void The_reason_comes_from_the_dotnet_tool_output()
     {
-        Check.Equal(ServerStartProblem.RestoreNeeded, ServerStartFailure.Classify(Stderr("Run \"dotnet tool restore\" to make the \"runic-translations\" command available.")));
-        Check.Equal(ServerStartProblem.RestoreNeeded, ServerStartFailure.Classify(Stderr("Tool 'dotnet-runic-translations' (version '0.13.0') is not installed.")));
+        Check.Equal(ServerStartProblem.RestoreNeeded, ServerStartFailure.Classify(Stderr("Run \"dotnet tool restore\" to make the \"rax-translations\" command available.")));
+        Check.Equal(ServerStartProblem.RestoreNeeded, ServerStartFailure.Classify(Stderr("Tool 'RunicArtifex.Translations.Tool' (version '0.13.0') is not installed.")));
         Check.Equal(ServerStartProblem.RuntimeMissing, ServerStartFailure.Classify(Stderr("You must install or update .NET to run this application.", "The framework 'Microsoft.NETCore.App', version '10.0.0' (x64) was not found.")));
-        Check.Equal(ServerStartProblem.WrongToolVersion, ServerStartFailure.Classify(Stderr("error RCLI1002: unknown command 'lsp'.")));
+        Check.Equal(ServerStartProblem.WrongToolVersion, ServerStartFailure.Classify(Stderr("error RAXCLI1002: unknown command 'lsp'.")));
         Check.Equal(ServerStartProblem.Other, ServerStartFailure.Classify(Stderr("Unhandled exception. System.IO.IOException: disk full")));
         Check.Equal(ServerStartProblem.DotnetMissing, ServerStartFailure.Classify(new ServerStartAttempt { ExecutableMissing = true, Error = "The system cannot find the file specified" }));
         Check.Equal(ServerStartProblem.AssemblyMissing, ServerStartFailure.Classify(new ServerStartAttempt { Known = ServerStartProblem.AssemblyMissing, Stderr = new[] { "dotnet tool restore" } }), "a known problem wins");
-        Check.Equal(ServerStartProblem.ToolMissing, ServerStartFailure.Classify(new ServerStartAttempt { Error = "No project-local runic-translations tool manifest found. Restore the local tool before opening MF2 resources." }));
+        Check.Equal(ServerStartProblem.ToolMissing, ServerStartFailure.Classify(new ServerStartAttempt { Error = "No project-local rax-translations tool manifest found. Restore the local tool before opening MF2 resources." }));
     }
 
     [Test]
     public void The_message_says_what_to_do()
     {
         const string prefix = "Runic Translations could not start its language server. ";
-        string restore = ServerStartFailure.Message(Stderr("Run \"dotnet tool restore\" to make the \"runic-translations\" command available."));
-        Check.Equal(prefix + "The local runic-translations tool is not restored. Run dotnet tool restore in C:\\src\\app, then restart the language server.", restore);
-        Check.True(ServerStartFailure.Message(new ServerStartAttempt { Known = ServerStartProblem.ToolMissing }).Contains("Install dotnet-runic-translations as a local tool"), "tool missing");
+        string restore = ServerStartFailure.Message(Stderr("Run \"dotnet tool restore\" to make the \"rax-translations\" command available."));
+        Check.Equal(prefix + "The local rax-translations tool is not restored. Run dotnet tool restore in C:\\src\\app, then restart the language server.", restore);
+        Check.True(ServerStartFailure.Message(new ServerStartAttempt { Known = ServerStartProblem.ToolMissing }).Contains("Install RunicArtifex.Translations.Tool as a local tool"), "tool missing");
         Check.True(ServerStartFailure.Message(new ServerStartAttempt { ExecutableMissing = true, Dotnet = "/opt/none/dotnet" })
             .Contains("The dotnet executable '/opt/none/dotnet' was not found. Install .NET, or set .NET executable in Tools > Options > Runic DevKit."), "dotnet missing");
         Check.True(ServerStartFailure.Message(Stderr("unknown command 'lsp'.")).Contains("has no language server (lsp)"), "wrong version");
-        Check.Equal(prefix + "RUNIC_TRANSLATIONS_SERVER must identify an existing absolute tool DLL; x.dll is not one. Fix the setting, then restart the language server.",
-            ServerStartFailure.Message(new ServerStartAttempt { Known = ServerStartProblem.AssemblyMissing, Error = "RUNIC_TRANSLATIONS_SERVER must identify an existing absolute tool DLL; x.dll is not one." }));
+        Check.Equal(prefix + "RAX_TRANSLATIONS_SERVER must identify an existing absolute tool DLL; x.dll is not one. Fix the setting, then restart the language server.",
+            ServerStartFailure.Message(new ServerStartAttempt { Known = ServerStartProblem.AssemblyMissing, Error = "RAX_TRANSLATIONS_SERVER must identify an existing absolute tool DLL; x.dll is not one." }));
         Check.Equal(prefix + "Unhandled exception.", ServerStartFailure.Message(new ServerStartAttempt { Error = "\r\nUnhandled exception.\r\n   at Main()" }));
         Check.Equal(prefix + "See the Runic Translations Output pane.", ServerStartFailure.Message(new ServerStartAttempt()));
     }
@@ -56,8 +56,8 @@ public class StartFailureTests
     [Test]
     public void The_two_output_panes_have_the_VS_Code_channel_roles()
     {
-        Check.Equal("Runic SDK", RunicOutputPanes.SdkName);
-        Check.Equal("Runic Translations", RunicOutputPanes.TranslationsName);
+        Check.Equal("Runic SDK", RaxOutputPanes.SdkName);
+        Check.Equal("Runic Translations", RaxOutputPanes.TranslationsName);
         string client = File.ReadAllText(Path.Combine(Paths.Extension, "LanguageClient.cs"));
         Check.True(!client.Contains("Trace.WriteLine"), "stderr no longer goes only to the diagnostic trace");
         Check.True(client.Contains("pane.OutputStringThreadSafe(args.Data"), "stderr goes to the Translations pane");
@@ -65,7 +65,7 @@ public class StartFailureTests
     }
 
     [Test]
-    public void The_Runic_SDK_pane_shows_dev_output_without_colour_codes()
+    public void The_Rax_SDK_pane_shows_dev_output_without_colour_codes()
     {
         // Vite's colour codes showed raw in the pane (0.24.0 checklist P4).
         Check.Equal("[vite] 01:23:14 [vite] page reload src/App.tsx",

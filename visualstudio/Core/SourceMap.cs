@@ -51,13 +51,13 @@ public sealed class SourceMember
 
 /// <summary>
 /// The development source map that the Bridge generator writes to
-/// <c>obj/&lt;Configuration&gt;/&lt;TargetFramework&gt;/runic-bridge/sources.json</c> (Runic.Application.Views README,
+/// <c>obj/&lt;Configuration&gt;/&lt;TargetFramework&gt;/rax-bridge/sources.json</c> (RunicArtifex.Application.Views README,
 /// "Development source map"), read as VS Code's <c>vscode/src/source-map.ts</c> reads it.
 /// </summary>
 public sealed class SourceMap
 {
-    /// <summary>The accepted format IDs: runic-sdk 0.21's, then the 0.20 one.</summary>
-    public static IReadOnlyList<string> Formats { get; } = new[] { "runic.views.bridge-sources/1", "runic-bridge-sources/1" };
+    /// <summary>The accepted format IDs: rax-sdk 0.21's, then the 0.20 one.</summary>
+    public static IReadOnlyList<string> Formats { get; } = new[] { "rax.views.bridge-sources/1", "rax-bridge-sources/1" };
 
     private SourceMap(string format, IReadOnlyList<SourceViewModel> viewModels, IReadOnlyList<SourceMember> members)
     {
@@ -94,7 +94,7 @@ public sealed class SourceMap
     }
 
     /// <summary>
-    /// The newest <c>runic-bridge/sources.json</c> under the project's <c>obj</c>
+    /// The newest <c>rax-bridge/sources.json</c> under the project's <c>obj</c>
     /// (<c>obj/&lt;Configuration&gt;/&lt;TargetFramework&gt;/</c>), as the Vite plugin picks it; null before the first build.
     /// </summary>
     public static string? Newest(string project)
@@ -105,7 +105,7 @@ public sealed class SourceMap
         foreach (string configuration in Directories(obj))
             foreach (string framework in Directories(configuration))
             {
-                string candidate = Path.Combine(framework, "runic-bridge", "sources.json");
+                string candidate = Path.Combine(framework, "rax-bridge", "sources.json");
                 if (!File.Exists(candidate)) continue;
                 var time = File.GetLastWriteTimeUtc(candidate);
                 if (newest == null || time > newestTime) { newest = candidate; newestTime = time; }

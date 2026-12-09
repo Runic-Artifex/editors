@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 
 /** The URI scheme of the read-only library sources that "Go to Definition" opens from an override source. */
-export const libraryScheme = "runic-library";
+export const libraryScheme = "rax-library";
 
 /**
  * The files a restore or an install rewrites (NuGet's restore output, npm/pnpm/Yarn/Bun install state and lockfiles): the
@@ -9,7 +9,7 @@ export const libraryScheme = "runic-library";
  */
 export const libraryInstallPattern = "**/{obj/project.assets.json,node_modules/.package-lock.json,node_modules/.modules.yaml,node_modules/.yarn-state.yml,package-lock.json,pnpm-lock.yaml,yarn.lock,bun.lock,bun.lockb}";
 
-/** A locale of a library catalog as the application sees it (`runic/libraryCatalogs`). */
+/** A locale of a library catalog as the application sees it (`rax/libraryCatalogs`). */
 export interface LibraryLocale {
   tag: string;
   origin: "library" | "application";
@@ -38,7 +38,7 @@ export interface LibraryCatalog {
   messages?: LibraryMessage[];
 }
 
-/** The `runic/libraryCatalogs` answer for a project. */
+/** The `rax/libraryCatalogs` answer for a project. */
 export interface LibraryCatalogs { project: string; catalogs: LibraryCatalog[]; warnings: string[] }
 
 export interface Choice<T> { label: string; description?: string; detail?: string; value: T }
@@ -51,7 +51,7 @@ export function libraryCatalogChoices(result: LibraryCatalogs): Choice<LibraryCa
       description: catalog.package ? `${catalog.package} ${catalog.version ?? ""}`.trim() : undefined,
       detail: catalog.overridden
         ? `Overridden in ${overriddenLocales(catalog).join(", ") || "no locale yet"}`
-        : "Not overridden yet: runic.json gets an \"overrides\" entry",
+        : "Not overridden yet: rax.json gets an \"overrides\" entry",
       value: catalog,
     }));
 }
@@ -120,17 +120,17 @@ export function unsavedDocuments<T extends OpenDocument>(documents: readonly T[]
   return documents.filter(document => document.isDirty && wanted.has(key(document.fsPath)));
 }
 
-/** `runic-translations overrides add <catalog> --locale <tag> [--key <key>]` for the project of `manifest` (its runic.json). */
+/** `rax-translations overrides add <catalog> --locale <tag> [--key <key>]` for the project of `manifest` (its rax.json). */
 export function overridesAddArguments(manifest: string, catalog: string, locale: string, key?: string): string[] {
   return ["overrides", "add", catalog, "--locale", locale, ...(key ? ["--key", key] : []), "--project", dirname(manifest)];
 }
 
-/** The override source of a locale: `overrides/<catalog>/<locale>.rmf2` beside runic.json. */
+/** The override source of a locale: `overrides/<catalog>/<locale>.ramf2` beside rax.json. */
 export function overrideSourcePath(manifest: string, catalog: string, locale: string): string {
-  return join(dirname(manifest), "overrides", catalog, `${locale}.rmf2`);
+  return join(dirname(manifest), "overrides", catalog, `${locale}.ramf2`);
 }
 
-/** The line of a message's name in an RMF2 source (its last path segment inside its groups), or 0. */
+/** The line of a message's name in an RAMF2 source (its last path segment inside its groups), or 0. */
 export function messageLine(text: string, path: string): number {
   const segments = path.split(".");
   const lines = text.split(/\r?\n/);
@@ -147,7 +147,7 @@ export function messageLine(text: string, path: string): number {
   return 0;
 }
 
-/** The application's runic.json (a file URI) that a `runic-library:` URI names in its `project` query parameter. */
+/** The application's rax.json (a file URI) that a `rax-library:` URI names in its `project` query parameter. */
 export function libraryDocumentProject(query: string): string | undefined {
   // The query as the server wrote it (project=<encoded file URI>), or with its "=" encoded as well by a URI round trip.
   for (const [candidate, decode] of [[query, true], [safeDecode(query), false]] as const) {

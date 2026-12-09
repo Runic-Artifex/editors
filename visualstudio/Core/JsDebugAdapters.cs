@@ -39,7 +39,7 @@ public sealed class AdapterCensus
 /// Visual Studio's JavaScript debug adapter: <c>node.exe …\jsdiagnostics\debugger\debugAdapter\src\vsDebugServer.js</c>,
 /// which devenv starts for a JavaScript debug session, including DevKit's page attach.
 /// <para>
-/// runic-editors#44: when that attach never completes, ending the adapter ends it. Adapters left behind by Visual Studio
+/// editors#44: when that attach never completes, ending the adapter ends it. Adapters left behind by Visual Studio
 /// instances that exited (killed, or even closed normally) outlive them; they were the leading suspect for the hang, but
 /// one alone did not cause it in the fix-phase runs. DevKit ends those orphans before an attach when they are provably
 /// this user's and this installation's, and ends this Visual Studio's new adapter when an attach does not complete or
@@ -118,7 +118,7 @@ public static class JsDebugAdapters
 
     /// <summary>The Runic SDK pane's line for orphaned adapters DevKit ended.</summary>
     public static string EndedOrphansMessage(IReadOnlyList<ProcessEntry> ended) =>
-        $"Ended {Count(ended.Count)} that an exited Visual Studio left running ({Ids(ended)}; runic-editors#44).";
+        $"Ended {Count(ended.Count)} that an exited Visual Studio left running ({Ids(ended)}; editors#44).";
 
     /// <summary>The Runic SDK pane's warning for leftover adapters DevKit does not end.</summary>
     public static string UnclearMessage(IReadOnlyList<ProcessEntry> unclear) =>

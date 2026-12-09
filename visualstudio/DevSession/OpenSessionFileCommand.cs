@@ -8,10 +8,10 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 
-/// <summary>Open the dev Session File (VS Code: <c>runic.dev.openSessionFile</c>): the project's <c>obj/runic/dev-session.json</c>.</summary>
-internal sealed class OpenSessionFileCommand : RunicCommandHandler
+/// <summary>Open the dev Session File (VS Code: <c>rax.dev.openSessionFile</c>): the project's <c>obj/rax/dev-session.json</c>.</summary>
+internal sealed class OpenSessionFileCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.OpenSessionFile;
+    public override int Id => RaxCommandIds.OpenSessionFile;
 
     public override void BeforeQueryStatus(OleMenuCommand command)
     {
@@ -20,13 +20,13 @@ internal sealed class OpenSessionFileCommand : RunicCommandHandler
         command.Enabled = DevSessionService.Instance.CommandState().CanOpenSessionFile;
     }
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         var service = DevSessionService.Instance;
         string project = await service.PickAsync(null, cancellationToken);
         string path = service.SessionPath(project);
         if (!File.Exists(path))
-            throw new InvalidOperationException($"{Path.GetFileName(project)} has no dev session file yet ({path}); start dotnet runic dev first.");
+            throw new InvalidOperationException($"{Path.GetFileName(project)} has no dev session file yet ({path}); start dotnet rax dev first.");
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         VsShellUtilities.OpenDocument(package, path);
     }

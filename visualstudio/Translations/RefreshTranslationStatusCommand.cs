@@ -7,12 +7,12 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
 /// Refresh Translation Status (the Runic tool window's toolbar and the Translations section): finds the solution's
-/// runic.json projects again and reads each one's <c>runic-translations status</c> (VS Code: <c>runic.translations.refreshStatusView</c>).
+/// rax.json projects again and reads each one's <c>rax-translations status</c> (VS Code: <c>rax.translations.refreshStatusView</c>).
 /// </summary>
-internal sealed class RefreshTranslationStatusCommand : RunicCommandHandler
+internal sealed class RefreshTranslationStatusCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.RefreshTranslationStatus;
+    public override int Id => RaxCommandIds.RefreshTranslationStatus;
 
-    public override Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
         => TranslationStatusState.Instance.RefreshAsync(cancellationToken);
 }

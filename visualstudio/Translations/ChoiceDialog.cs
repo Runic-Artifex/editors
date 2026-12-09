@@ -106,7 +106,7 @@ internal static class ChoiceDialog
     {
         var window = new DialogWindow
         {
-            Title = $"{RunicPackage.Title} — {title}", Width = 560, Height = 480, MinWidth = 360, MinHeight = 160,
+            Title = $"{RaxPackage.Title} — {title}", Width = 560, Height = 480, MinWidth = 360, MinHeight = 160,
             WindowStartupLocation = WindowStartupLocation.CenterOwner, ShowInTaskbar = false, ResizeMode = ResizeMode.CanResizeWithGrip,
             HasMinimizeButton = false, HasMaximizeButton = false,
         };

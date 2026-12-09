@@ -13,8 +13,8 @@ using RunicArtifex.DevKit.VisualStudio.ToolWindow;
 namespace RunicArtifex.DevKit.VisualStudio.Migration;
 
 /// <summary>
-/// The rename (D079.13, D080.7): when the solution's tool manifests still list <c>dotnet-runic</c> or
-/// <c>dotnet-runic-translations</c>, an InfoBar offers the move to <c>RunicArtifex.Tool</c> once per session (VS Code:
+/// The rename (D079.13, D080.7): when the solution's tool manifests still list <c>RunicArtifex.Tool</c> or
+/// <c>RunicArtifex.Translations.Tool</c>, an InfoBar offers the move to <c>RunicArtifex.Tool</c> once per session (VS Code:
 /// <c>offerMigration</c>), but only where <c>RunicArtifex.Tool</c>, whose <c>migrate</c> ships with the rename, is
 /// available: a manifest lists it, or <c>dotnet rax --version</c> / <c>rax --version</c> runs. Before the rename ships
 /// nothing shows. It runs <c>rax migrate</c> as a dry run first, then on confirmation.
@@ -32,9 +32,9 @@ internal static class FormerToolNotice
             await package.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
             if (await package.GetServiceAsync(typeof(SVsSolution)) is not IVsSolution solution
                 || ErrorHandler.Failed(solution.GetSolutionInfo(out string directory, out _, out _)) || string.IsNullOrEmpty(directory)) return;
-            string dotnet = await RunicSdkState.DotnetAsync(cancellationToken);
+            string dotnet = await RaxSdkState.DotnetAsync(cancellationToken);
             await TaskScheduler.Default;
-            var manifests = MigrationOffer.SolutionManifests(RunicWorkspace.Detect(directory), directory);
+            var manifests = MigrationOffer.SolutionManifests(RaxWorkspace.Detect(directory), directory);
             MigrateRunner? resolved = null;
             if (MigrationOffer.ProbeDirectory(manifests) is { } probe)
                 resolved = await ResolvesAsync(dotnet, probe, globalRax: false, cancellationToken) ? new MigrateRunner(probe, globalRax: false)
@@ -55,7 +55,7 @@ internal static class FormerToolNotice
         catch (Exception error) when (error is not OperationCanceledException)
         {
             // The offer is advice; never fail the package over it.
-            ActivityLog.TryLogWarning(RunicPackage.Title, "Could not check the solution's tool manifests: " + error.Message);
+            ActivityLog.TryLogWarning(RaxPackage.Title, "Could not check the solution's tool manifests: " + error.Message);
         }
     }
 
@@ -64,7 +64,7 @@ internal static class FormerToolNotice
     {
         try
         {
-            var result = await ToolProcess.RunAsync(globalRax ? "rax" : dotnet, RunicTools.RaxVersionArguments(globalRax), directory, TimeSpan.FromSeconds(15), cancellationToken);
+            var result = await ToolProcess.RunAsync(globalRax ? "rax" : dotnet, RaxTools.RaxVersionArguments(globalRax), directory, TimeSpan.FromSeconds(15), cancellationToken);
             return result.ExitCode == 0;
         }
         catch (Exception error) when (error is InvalidOperationException or TimeoutException or System.ComponentModel.Win32Exception) { return false; }
@@ -73,12 +73,12 @@ internal static class FormerToolNotice
     /// <summary><c>rax migrate --dry-run --json</c>, the report in the Runic SDK pane, then the run on confirmation.</summary>
     private static async Task MigrateAsync(AsyncPackage package, MigrateRunner runner)
     {
-        string dotnet = await RunicSdkState.DotnetAsync(package.DisposalToken);
+        string dotnet = await RaxSdkState.DotnetAsync(package.DisposalToken);
         string program = runner.GlobalRax ? "rax" : dotnet, directory = runner.Directory;
         await TaskScheduler.Default;
         async Task<string?> RunAsync(bool dryRun)
         {
-            var arguments = RunicTools.MigrateArguments(dryRun, runner.GlobalRax);
+            var arguments = RaxTools.MigrateArguments(dryRun, runner.GlobalRax);
             SdkOutput.WriteLine("> " + program + " " + string.Join(" ", arguments) + "  (in " + directory + ")");
             ToolProcessResult result;
             try { result = await ToolProcess.RunAsync(program, arguments, directory, TimeSpan.FromMinutes(5), package.DisposalToken); }
@@ -89,21 +89,21 @@ internal static class FormerToolNotice
             return result.ExitCode == 0 || (result.ExitCode == 2 && result.Output.Trim().Length > 0) ? result.Output : null;
         }
         string? plan = await RunAsync(dryRun: true);
-        _ = package.JoinableTaskFactory.RunAsync(async () => await RunicOutput.ShowAsync(await RunicOutput.SdkAsync()));
+        _ = package.JoinableTaskFactory.RunAsync(async () => await RaxOutput.ShowAsync(await RaxOutput.SdkAsync()));
         await package.JoinableTaskFactory.SwitchToMainThreadAsync();
         if (plan == null)
         {
-            VsShellUtilities.ShowMessageBox(package, "rax migrate --dry-run failed; the Runic SDK output pane has its output.", RunicPackage.Title,
+            VsShellUtilities.ShowMessageBox(package, "rax migrate --dry-run failed; the Runic SDK output pane has its output.", RaxPackage.Title,
                 OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
             return;
         }
         if (VsShellUtilities.ShowMessageBox(package, "rax migrate --dry-run: " + MigrationOffer.Summary(plan) + ". The full report is in the Runic SDK output pane. Rewrite the project now?",
-                RunicPackage.Title, OLEMSGICON.OLEMSGICON_QUERY, OLEMSGBUTTON.OLEMSGBUTTON_OKCANCEL, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_SECOND) != (int)VSConstants.MessageBoxResult.IDOK) return;
+                RaxPackage.Title, OLEMSGICON.OLEMSGICON_QUERY, OLEMSGBUTTON.OLEMSGBUTTON_OKCANCEL, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_SECOND) != (int)VSConstants.MessageBoxResult.IDOK) return;
         await TaskScheduler.Default;
         string? done = await RunAsync(dryRun: false);
         await package.JoinableTaskFactory.SwitchToMainThreadAsync();
         VsShellUtilities.ShowMessageBox(package, done != null ? "rax migrate: " + MigrationOffer.Summary(done) + ". Review the changes, then reload the solution." : "rax migrate failed; the Runic SDK output pane has its output.",
-            RunicPackage.Title, done != null ? OLEMSGICON.OLEMSGICON_INFO : OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
+            RaxPackage.Title, done != null ? OLEMSGICON.OLEMSGICON_INFO : OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
     }
 
     private sealed class Events : IVsInfoBarUIEvents
@@ -119,12 +119,12 @@ internal static class FormerToolNotice
             ThreadHelper.ThrowIfNotOnUIThread();
             if (actionItem.Text == Guide)
             {
-                VsShellUtilities.OpenSystemBrowser(RunicTools.MigrationGuide);
+                VsShellUtilities.OpenSystemBrowser(RaxTools.MigrationGuide);
                 return;
             }
             if (actionItem.Text != Migrate) return;
             infoBarUIElement.Close();
-            package.JoinableTaskFactory.RunAsync(() => MigrateAsync(package, offer.Runner)).FileAndForget("RunicDevKit/Migrate");
+            package.JoinableTaskFactory.RunAsync(() => MigrateAsync(package, offer.Runner)).FileAndForget("RaxDevKit/Migrate");
         }
     }
 }

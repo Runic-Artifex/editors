@@ -1,5 +1,5 @@
 {
-  "format": "runic.views.bridge-sources/1",
+  "format": "rax.views.bridge-sources/1",
   "viewModels": [
     { "id": "Demo.CounterViewModel", "name": "Counter", "route": "counter", "contract": "Demo.CounterViewModel:EE06", "pageKinds": ["counter"], "symbol": "Demo.CounterViewModel", "location": { "file": "/src/Demo/CounterViewModel.cs", "line": 6, "column": 29 } },
     { "id": "Demo.AboutViewModel", "name": "About", "symbol": "Demo.AboutViewModel" }

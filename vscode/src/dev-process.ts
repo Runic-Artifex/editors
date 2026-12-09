@@ -1,25 +1,25 @@
 import { execFile, spawn, type ChildProcess } from "node:child_process";
 
 /**
- * The variable that asks `dotnet runic dev` (0.22, runic-sdk#1092) to read its standard input and stop as on Ctrl+C at
+ * The variable that asks `dotnet rax dev` (0.22, sdk#1092) to read its standard input and stop as on Ctrl+C at
  * a line `stop` or at the end of the input (WIN-06): it marks the session file `"stopped"`, deletes its frontend
  * marker and development pages, and exits with 130.
  */
-export const stopOnInputVariable = "RUNIC_DEV_STOP_ON_INPUT";
+export const stopOnInputVariable = "RAX_DEV_STOP_ON_INPUT";
 
 /** How long a stop waits for `dev` to stop on its input before it ends the process by force. */
 export const inputStopTimeout = 10_000;
 
 const versionPattern = /(?<![\d.])(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?/;
 
-/** The first version in `dotnet runic --version`'s output (`0.22.0`, `0.22.0+abc`, `dotnet-runic 0.22.0`), or undefined. */
+/** The first version in `dotnet rax --version`'s output (`0.22.0`, `0.22.0+abc`, `RunicArtifex.Tool 0.22.0`), or undefined. */
 export function parseToolVersion(text: string | undefined): string | undefined {
   return versionPattern.exec(text ?? "")?.[0];
 }
 
 /**
- * Whether the project's `dotnet-runic` is 0.22 or later (its pre-releases and 1.x too), which has `dev --debug-endpoint`
- * (runic-sdk#1082, D070.17) and the stop request on standard input (runic-sdk#1092). False for an unknown version, so
+ * Whether the project's `RunicArtifex.Tool` is 0.22 or later (its pre-releases and 1.x too), which has `dev --debug-endpoint`
+ * (sdk#1082, D070.17) and the stop request on standard input (sdk#1092). False for an unknown version, so
  * an older or undetected tool runs as before. The same rule as Visual Studio's `DevToolVersions`.
  */
 export function supportsDevSdk022(version: string | undefined): boolean {
@@ -29,11 +29,11 @@ export function supportsDevSdk022(version: string | undefined): boolean {
 }
 
 /**
- * The arguments of `dotnet runic dev` for a project. `debugEndpoint` adds `--debug-endpoint` (0.22) to a `dev` with its
+ * The arguments of `dotnet rax dev` for a project. `debugEndpoint` adds `--debug-endpoint` (0.22) to a `dev` with its
  * Window, so a CS-WebUI Window opens its DevTools Protocol port because an IDE asked; `--no-window` needs nothing.
- * `verb` is the project's core tool (`runic` for `dotnet-runic`, `rax` for `RunicArtifex.Tool`; workspace.ts).
+ * `verb` is the project's core tool (`rax` for `RunicArtifex.Tool`, `rax` for `RunicArtifex.Tool`; workspace.ts).
  */
-export function devArguments(project: string, noWindow: boolean, debugEndpoint = false, verb = "runic"): string[] {
+export function devArguments(project: string, noWindow: boolean, debugEndpoint = false, verb = "rax"): string[] {
   return [verb, "dev", ...(noWindow ? ["--no-window"] : debugEndpoint ? ["--debug-endpoint"] : []), "--project", project];
 }
 
@@ -41,7 +41,7 @@ export function devArguments(project: string, noWindow: boolean, debugEndpoint =
  * The tool manifest's version when it has one, else `<dotnet> <verb> --version` in the project's directory (within 15
  * seconds); undefined when neither says.
  */
-export function detectToolVersion(dotnet: string, cwd: string, manifestVersion: string | undefined, verb = "runic"): Promise<string | undefined> {
+export function detectToolVersion(dotnet: string, cwd: string, manifestVersion: string | undefined, verb = "rax"): Promise<string | undefined> {
   if (manifestVersion) return Promise.resolve(manifestVersion);
   return new Promise(resolveVersion => execFile(dotnet, [verb, "--version"], { cwd, timeout: 15_000, windowsHide: true, env: { ...process.env, DOTNET_NOLOGO: "1" } },
     (error, stdout) => resolveVersion(error ? undefined : parseToolVersion(stdout))));
@@ -113,8 +113,8 @@ type Kill = (pid: number, signal: NodeJS.Signals) => void;
 
 /**
  * The forced stop: `taskkill /T /F` on Windows (no console to send Ctrl+C to); elsewhere SIGINT and then SIGKILL to the
- * process group that {@link spawnDev} starts the launcher in, as Ctrl+C in a terminal does (runic-editors#53).
- * `dotnet runic dev` runs as a child of the `dotnet` launcher of the local tool, which forwards neither SIGINT nor, after
+ * process group that {@link spawnDev} starts the launcher in, as Ctrl+C in a terminal does (editors#53).
+ * `dotnet rax dev` runs as a child of the `dotnet` launcher of the local tool, which forwards neither SIGINT nor, after
  * a SIGKILL of its own, anything: signalling the launcher alone left `dev`, its frontend server and its Window running.
  * The group holds `dev` and the processes it starts. After the SIGINT, whatever of the group is left after
  * {@link groupKillDelay} is killed, also when the launcher itself has exited by then.
@@ -183,7 +183,7 @@ export function toolRestoreArguments(): string[] {
  * Whether `<dotnet> <verb> --version` in `cwd` says that the local tools are not restored, within 15 seconds: for a
  * `dev` whose output DevKit did not read (a process task).
  */
-export function probeToolsMissing(dotnet: string, cwd: string, verb = "runic"): Promise<boolean> {
+export function probeToolsMissing(dotnet: string, cwd: string, verb = "rax"): Promise<boolean> {
   return new Promise(resolveProbe => execFile(dotnet, [verb, "--version"], { cwd, timeout: 15_000, windowsHide: true, env: { ...process.env, DOTNET_NOLOGO: "1" } },
     (error, stdout, stderr) => resolveProbe(!!error && toolRestorePattern.test(`${stdout}\n${stderr}`))));
 }
@@ -203,6 +203,6 @@ export function devExitMessage(code: number | undefined, lines: readonly string[
   const last = lines.filter(line => !ownExitLine.test(line.trim())).slice(-exitMessageLines).map(line => line.trim());
   const output = last.length ? `: ${last.join(" | ")}` : "; see its task terminal";
   const fix = missingTools ? " The project's local tools are not restored: choose Restore tools (dotnet tool restore), then press F5 again." : "";
-  const sentence = `dotnet runic dev ${exit} before its session was ready${output}`;
+  const sentence = `dotnet rax dev ${exit} before its session was ready${output}`;
   return `${/[.!?]$/.test(sentence) ? sentence : `${sentence}.`}${fix}`;
 }

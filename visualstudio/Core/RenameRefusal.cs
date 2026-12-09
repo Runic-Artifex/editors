@@ -3,7 +3,7 @@ using System;
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
 /// <summary>
-/// What DevKit says when the Translations language server refuses F2 (runic-editors#32). The server answers a rename it
+/// What DevKit says when the Translations language server refuses F2 (editors#32). The server answers a rename it
 /// cannot carry out (an invalid name, a catalog that does not compile) with a JSON-RPC error and its reason, as VS Code
 /// shows it; Visual Studio's language client closes the rename box without a message. The middle layer
 /// (<c>Translations/RenameRefusals.cs</c>) sees the error and shows the text decided here in an InfoBar, the status bar
@@ -15,7 +15,7 @@ public static class RenameRefusal
     public const string PrepareRename = "textDocument/prepareRename";
     /// <summary>LSP RequestCancelled: Visual Studio cancelled the request itself, nothing to report.</summary>
     public const int RequestCancelled = -32800;
-    /// <summary>LSP ContentModified: the files changed while the request was pending (runic-editors#9).</summary>
+    /// <summary>LSP ContentModified: the files changed while the request was pending (editors#9).</summary>
     public const int ContentModified = -32801;
     private const int MaximumReasonLength = 400;
 

@@ -26,7 +26,7 @@ class MockWatcher implements WatcherLike<string> {
 }
 
 test("local tool resolution respects a root manifest and preserves argument boundaries", () => {
-  const root = mkdtempSync(join(tmpdir(), "runic-vscode-"));
+  const root = mkdtempSync(join(tmpdir(), "rax-vscode-"));
   try {
     mkdirSync(join(root, ".config"));
     writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: {} }));
@@ -37,8 +37,8 @@ test("local tool resolution respects a root manifest and preserves argument boun
     expect(serverLaunch(root, "dotnet", "server with spaces.dll").args).toEqual([join(root, "server with spaces.dll"), "lsp"]);
   } finally { rmSync(root, { recursive: true }); }
 });
-test("the Translations tool runs as rax-translations or runic-translations, from either manifest location", () => {
-  const root = mkdtempSync(join(tmpdir(), "runic-vscode-rax-"));
+test("the Translations tool runs as rax-translations or rax-translations, from either manifest location", () => {
+  const root = mkdtempSync(join(tmpdir(), "rax-vscode-rax-"));
   try {
     expect(translationsCommand(JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }))).toBe("runic-translations");  // rax-rename: keep
     expect(translationsCommand(JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] }, "runicartifex.translations.tool": { commands: ["rax-translations"] } } }))).toBe("rax-translations");  // rax-rename: keep
@@ -58,46 +58,46 @@ test("the Translations tool runs as rax-translations or runic-translations, from
   } finally { rmSync(root, { recursive: true }); }
 });
 test("XLIFF commands run the same local tool with the project's manifest and keep argument boundaries", () => {
-  const root = mkdtempSync(join(tmpdir(), "runic-vscode-xliff-"));
+  const root = mkdtempSync(join(tmpdir(), "rax-vscode-xliff-"));
   try {
     mkdirSync(join(root, ".config"));
     writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));  // rax-rename: keep
     expect(projectManifest(root)).toBeUndefined();
     mkdirSync(join(root, "translations"));
-    writeFileSync(join(root, "translations", "runic.json"), "{}");
+    writeFileSync(join(root, "translations", "rax.json"), "{}");
     const project = projectManifest(root)!;
-    expect(project).toBe(join(root, "translations", "runic.json"));
+    expect(project).toBe(join(root, "translations", "rax.json"));
     expect(toolLaunch(root, "dotnet", "", xliffExportArguments(project, join(root, "out dir"))).args)
       .toEqual(["tool", "run", "runic-translations", "--", "xliff", "export", "--project", project, "--output", join(root, "out dir")]);  // rax-rename: keep
     expect(toolLaunch(root, "dotnet", "", xliffImportDryRunArguments(project, "de file.xliff")).args)
       .toEqual(["tool", "run", "runic-translations", "--", "xliff", "import", "--project", project, "--source", "de file.xliff", "--dry-run"]);  // rax-rename: keep
-    writeFileSync(join(root, "runic.json"), "{}");
-    expect(projectManifest(root)).toBe(join(root, "runic.json"));
+    writeFileSync(join(root, "rax.json"), "{}");
+    expect(projectManifest(root)).toBe(join(root, "rax.json"));
   } finally { rmSync(root, { recursive: true }); }
 });
-test("XLIFF commands pick the project of the active file: the nearest runic.json above it within the folder", () => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "runic-vscode-nearest-")));
+test("XLIFF commands pick the project of the active file: the nearest rax.json above it within the folder", () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "rax-vscode-nearest-")));
   try {
     mkdirSync(join(root, "apps", "shop", "translations"), { recursive: true });
     mkdirSync(join(root, "apps", "admin"), { recursive: true });
-    writeFileSync(join(root, "runic.json"), "{}");
-    writeFileSync(join(root, "apps", "shop", "translations", "runic.json"), "{}");
-    expect(nearestProjectManifest(join(root, "apps", "shop", "translations", "de.rmf2"), root)).toBe(join(root, "apps", "shop", "translations", "runic.json"));
-    expect(nearestProjectManifest(join(root, "apps", "admin", "en.rmf2"), root)).toBe(join(root, "runic.json"));
-    expect(nearestProjectManifest(join(root, "apps", "admin", "en.rmf2"), join(root, "apps"))).toBeUndefined();
-    expect(nearestProjectManifest(join(tmpdir(), "elsewhere.rmf2"), root)).toBeUndefined();
+    writeFileSync(join(root, "rax.json"), "{}");
+    writeFileSync(join(root, "apps", "shop", "translations", "rax.json"), "{}");
+    expect(nearestProjectManifest(join(root, "apps", "shop", "translations", "de.ramf2"), root)).toBe(join(root, "apps", "shop", "translations", "rax.json"));
+    expect(nearestProjectManifest(join(root, "apps", "admin", "en.ramf2"), root)).toBe(join(root, "rax.json"));
+    expect(nearestProjectManifest(join(root, "apps", "admin", "en.ramf2"), join(root, "apps"))).toBeUndefined();
+    expect(nearestProjectManifest(join(tmpdir(), "elsewhere.ramf2"), root)).toBeUndefined();
   } finally { rmSync(root, { recursive: true }); }
 });
 test("translation source watcher plans dedupe nested mounts and reject workspace escapes", () => {
-  const root = mkdtempSync(join(tmpdir(), "runic-vscode-mounts-"));
-  const outside = mkdtempSync(join(tmpdir(), "runic-vscode-outside-"));
+  const root = mkdtempSync(join(tmpdir(), "rax-vscode-mounts-"));
+  const outside = mkdtempSync(join(tmpdir(), "rax-vscode-outside-"));
   try {
     const canonicalRoot = realpathSync.native(root);
     mkdirSync(join(root, "translations"));
     mkdirSync(join(root, "feature"));
     mkdirSync(join(root, "feature", "nested"));
     if (process.platform !== "win32") symlinkSync(outside, join(root, "escaped-link"), "dir");
-    writeFileSync(join(root, "translations", "runic.json"), JSON.stringify({
+    writeFileSync(join(root, "translations", "rax.json"), JSON.stringify({
       schemaVersion: 1, catalog: "app",
       sourceRoots: [
         { path: "../feature", namespace: ["shop"] },
@@ -108,11 +108,11 @@ test("translation source watcher plans dedupe nested mounts and reject workspace
     }));
     expect(sourceWatchRoots(root)).toEqual([canonicalRoot]);
     mkdirSync(join(root, "new-feature"));
-    writeFileSync(join(root, "translations", "runic.json"), JSON.stringify({
+    writeFileSync(join(root, "translations", "rax.json"), JSON.stringify({
       schemaVersion: 1, catalog: "app",
       sourceRoots: [{ path: "../new-feature", namespace: ["new-shop"] }],
     }));
-    writeFileSync(join(root, "new-feature", "de.rmf2"), "title = Neu\n");
+    writeFileSync(join(root, "new-feature", "de.ramf2"), "title = Neu\n");
     // The extension refreshes its manually forwarded subscriptions from this
     // stable plan after the manifest event. The one containing watcher observes
     // the replacement mount without adding a duplicate recursive subscription.
@@ -136,14 +136,14 @@ test("refreshed source watchers forward events and dispose replaced subscription
   expect(created).toHaveLength(1);
   const old = created[0];
   roots = ["new"];
-  manifest.fireChange("runic.json");
+  manifest.fireChange("rax.json");
   expect(old.disposeCount).toBe(1);
   expect(created).toHaveLength(2);
-  created[1].fireChange("new/de.rmf2");
+  created[1].fireChange("new/de.ramf2");
   created[1].fireChange("new/de/title.mf2");
   expect(events).toEqual([
-    { uri: "runic.json", type: 2 },
-    { uri: "new/de.rmf2", type: 2 },
+    { uri: "rax.json", type: 2 },
+    { uri: "new/de.ramf2", type: 2 },
     { uri: "new/de/title.mf2", type: 2 },
   ]);
   forwarded.dispose();
@@ -156,13 +156,13 @@ test("execution-v2 preview selects server rendering and remains inert", async ()
   let rendered = false;
   const html = await resolvePreviewHtml({
     key: "<key>", locale: "en", examples: [], inputs: [],
-    ast: { astVersion: 5, profile: "rmf2-execution-v2", inputs: [] },
+    ast: { astVersion: 5, profile: "ramf2-execution-v2", inputs: [] },
   }, {}, async () => {
     rendered = true;
     return { key: "<key>", locale: "en", runs: [
     { text: "<script>alert(1)</script>" },
-    { name: "runic:link", text: null, children: [{ text: "Help" }] },
-    { name: "runic:action", text: null, children: [{ text: "Retry" }] },
+    { name: "rax:link", text: null, children: [{ text: "Help" }] },
+    { name: "rax:action", text: null, children: [{ text: "Retry" }] },
     { name: "shop:badge", text: null, children: [{ text: "Ready" }] },
     ] };
   });
@@ -183,8 +183,8 @@ test("the preview names the requested locale, its resolution, the formatting loc
   expect(renderedPreviewHtml({ key: "k", locale: "en", runs: [] })).toContain('dir="ltr"');
 });
 
-const metadata = (key = "count"): Preview => ({ key, locale: "en", inputs: [{ name: "count", type: "integer" }], examples: [{ count: 1 }, { count: 2 }], ast: { astVersion: 5, profile: "rmf2-execution-v2", inputs: [] } });
-const target = (key = "count", locale = "en") => ({ uri: "file:///en.rmf2", key, locale });
+const metadata = (key = "count"): Preview => ({ key, locale: "en", inputs: [{ name: "count", type: "integer" }], examples: [{ count: 1 }, { count: 2 }], ast: { astVersion: 5, profile: "ramf2-execution-v2", inputs: [] } });
+const target = (key = "count", locale = "en") => ({ uri: "file:///en.ramf2", key, locale });
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (error: unknown) => void;
@@ -287,17 +287,17 @@ test("a failed older render cannot publish an error over a newer preview", async
   expect(published.map(state => state.html)).toEqual(["new"]);
 });
 test("status shows the server state, the catalog and the file's locale", () => {
-  const info: DocumentInfo = { project: "file:///w/runic.json", catalog: "app", baseLocale: "en", locale: "de" };
+  const info: DocumentInfo = { project: "file:///w/rax.json", catalog: "app", baseLocale: "en", locale: "de" };
   expect(statusPresentation("running", info)).toEqual({ text: "$(globe) Runic: app · de", tooltip: "Runic language server: running\nCatalog: app\nLocale: de\nSelect to show the Runic Translations output.", error: false });
   expect(statusPresentation("running", { ...info, locale: "EN" }).tooltip).toContain("Locale: EN (base)");
-  // runic.json has a catalog but no locale.
+  // rax.json has a catalog but no locale.
   expect(statusPresentation("running", { ...info, locale: null }).text).toBe("$(globe) Runic: app");
   expect(statusPresentation("running").text).toBe("$(globe) Runic");
   expect(statusPresentation("starting").text).toBe("$(sync~spin) Runic: starting");
-  const failed = statusPresentation("failed", undefined, "No project-local runic-translations tool was found.");
+  const failed = statusPresentation("failed", undefined, "No project-local rax-translations tool was found.");
   expect(failed.error).toBe(true);
   expect(failed.text).toBe("$(error) Runic: not running");
-  expect(failed.tooltip).toContain("No project-local runic-translations tool was found.");
+  expect(failed.tooltip).toContain("No project-local rax-translations tool was found.");
   expect(statusPresentation("stopped").text).toBe("$(circle-slash) Runic: stopped");
 });
 test("start failures are announced once per folder until reset", () => {
@@ -312,10 +312,10 @@ test("start failures are announced once per folder until reset", () => {
   expect(errorSummary(new Error("Error: first line\nstack detail"))).toBe("first line");
   expect(errorSummary("plain")).toBe("plain");
 });
-test("the VSIX validates runic.json against the schema of the supported Translations release, copied at build time", () => {
+test("the VSIX validates rax.json against the schema of the supported Translations release, copied at build time", () => {
   const here = join(import.meta.dir, "..");
   const manifest = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
-  expect(manifest.contributes.jsonValidation).toEqual([{ fileMatch: "**/runic.json", url: "./dist/schemas/project-v1.schema.json" }]);
+  expect(manifest.contributes.jsonValidation).toEqual([{ fileMatch: "**/rax.json", url: "./dist/schemas/project-v1.schema.json" }]);
   const assets = readFileSync(join(here, "package-assets.mjs"), "utf8");
   expect(assets).toContain("join('dist', 'schemas', 'project-v1.schema.json')");
   expect(assets).toContain("'eng', 'translations', 'project-v1.schema.json'");
@@ -327,34 +327,34 @@ test("the VSIX validates runic.json against the schema of the supported Translat
     expect(readme).toContain(command.title.replace(/^Runic: /, ""));
 });
 
-test("coverage for the file's locale comes from runic-translations status, with its threshold and completeness policy", () => {
-  const stdout = JSON.stringify({ protocol: "runic.commandline/1", command: "status", success: true, exitCode: 0, payloadType: "runic.translations.status/1",
-    payload: { belowThreshold: false, projects: [{ project: "runic.json", catalog: "app", baseLocale: "en", messages: 40, reviewFile: "app.review.json", locales: [
+test("coverage for the file's locale comes from rax-translations status, with its threshold and completeness policy", () => {
+  const stdout = JSON.stringify({ protocol: "rax.commandline/1", command: "status", success: true, exitCode: 0, payloadType: "rax.translations.status/1",
+    payload: { belowThreshold: false, projects: [{ project: "rax.json", catalog: "app", baseLocale: "en", messages: 40, reviewFile: "app.review.json", locales: [
       { locale: "en", translated: 40, fallback: 0, missing: 0, coverage: 100, belowThreshold: false },
       { locale: "de-CH", fallbackLocale: "de", translated: 30, fallback: 5, missing: 5, coverage: 87.5, stale: 1, minimumCoverage: 90, belowThreshold: true, completeness: "warning" },
     ] }] }, fault: null, diagnostics: [] });
   const result = parseStatus(stdout);
   const swiss = localeStatus(result, "DE-ch")!;
   expect(coverageLine(swiss)).toBe("Coverage de-CH: 87.5% (30 translated, 5 from de, 5 missing, 1 stale), below its minimum 90%; missing translations are warnings");
-  const info: DocumentInfo = { project: "file:///w/runic.json", catalog: "app", baseLocale: "en", locale: "de-CH" };
+  const info: DocumentInfo = { project: "file:///w/rax.json", catalog: "app", baseLocale: "en", locale: "de-CH" };
   const presentation = statusPresentation("running", info, undefined, swiss);
   expect(presentation.text).toBe("$(globe) Runic: app · de-CH 87.5%");
   expect(presentation.tooltip).toContain("Coverage de-CH: 87.5%");
   const html = statusHtml(result);
   expect(html).toContain("<th scope=\"col\">Stale</th>"); expect(html).toContain('class="below"'); expect(html).toContain("warning"); expect(html).not.toContain("<script");
   expect(() => parseStatus(JSON.stringify({ success: false, payloadType: null, payload: null, fault: { message: "The catalog does not compile." } }))).toThrow("The catalog does not compile.");
-  expect(statusArguments("/w/runic.json")).toEqual(["status", "--project", "/w/runic.json", "--format", "json"]);
+  expect(statusArguments("/w/rax.json")).toEqual(["status", "--project", "/w/rax.json", "--format", "json"]);
 });
 
 test("catalog import runs the tool's importer: a dry run first, then the import, optionally overwriting", () => {
-  expect(importArguments("/w/runic.json", "resx", "/w/Strings resx/Strings.resx", { dryRun: true }))
-    .toEqual(["import", "--from", "resx", "/w/Strings resx/Strings.resx", "--project", "/w/runic.json", "--dry-run"]);
-  expect(importArguments("/w/runic.json", "i18next", "/w/locales", { dryRun: false, overwrite: true }))
-    .toEqual(["import", "--from", "i18next", "/w/locales", "--project", "/w/runic.json", "--overwrite"]);
+  expect(importArguments("/w/rax.json", "resx", "/w/Strings resx/Strings.resx", { dryRun: true }))
+    .toEqual(["import", "--from", "resx", "/w/Strings resx/Strings.resx", "--project", "/w/rax.json", "--dry-run"]);
+  expect(importArguments("/w/rax.json", "i18next", "/w/locales", { dryRun: false, overwrite: true }))
+    .toEqual(["import", "--from", "i18next", "/w/locales", "--project", "/w/rax.json", "--overwrite"]);
 });
 test("Override Library Message offers installed catalogs, messages and locales, and runs overrides add for the project", () => {
   const result: LibraryCatalogs = {
-    project: "file:///work/shop/translations/runic.json", warnings: [],
+    project: "file:///work/shop/translations/rax.json", warnings: [],
     catalogs: [
       { catalog: "acme.chart", package: "Acme.Chart", version: "2.0.0", origin: "nuget", overridden: false, problem: null, directory: null, baseLocale: "en",
         locales: [{ tag: "en", origin: "library", fallback: null, messages: 1, libraryTranslated: 1, overridden: 0, covered: 1, pending: false }],
@@ -374,16 +374,16 @@ test("Override Library Message offers installed catalogs, messages and locales, 
   const catalogs = libraryCatalogChoices(result);
   expect(catalogs.map(choice => choice.label)).toEqual(["acme.table", "acme.chart"]);
   expect(catalogs[0].detail).toBe("Overridden in de-CH");
-  expect(catalogs[1].detail).toContain("runic.json gets an \"overrides\" entry");
+  expect(catalogs[1].detail).toContain("rax.json gets an \"overrides\" entry");
   const messages = libraryMessageChoices(catalogs[0].value);
   expect(messages.map(choice => [choice.label, choice.description])).toEqual([["header.sort", "Sort by {$column}"], ["rows", ".input {$count :integer}"]]);
   expect(messages[0].detail).toBe("Overridden in de-CH; library text changed since the override in de-CH; Inputs: $column: string");
   const locales = libraryLocaleChoices(catalogs[0].value, messages[0].value);
   expect(locales.map(choice => choice.description)).toEqual(["library base locale", "added by the application, falls back to de"]);
   expect(locales[1].detail).toBe("1/2 messages in its own text; this message is overridden here");
-  const manifest = join("/work", "shop", "translations", "runic.json");
+  const manifest = join("/work", "shop", "translations", "rax.json");
   expect(overridesAddArguments(manifest, "acme.table", "fr", "header_sort")).toEqual(["overrides", "add", "acme.table", "--locale", "fr", "--key", "header_sort", "--project", join("/work", "shop", "translations")]);
-  expect(overrideSourcePath(manifest, "acme.table", "fr")).toBe(join("/work", "shop", "translations", "overrides", "acme.table", "fr.rmf2"));
+  expect(overrideSourcePath(manifest, "acme.table", "fr")).toBe(join("/work", "shop", "translations", "overrides", "acme.table", "fr.ramf2"));
   expect(messageLine("# header {\n#   sort = x\n# }\nrows = Rows\nheader {\n  sort = Trier\n}\n", "header.sort")).toBe(5);
   expect(messageLine("rows = Rows\n", "missing")).toBe(0);
 });
@@ -401,12 +401,12 @@ test("typed override locales are canonicalized and compared case-insensitively",
   expect(isOverriddenIn(message, "de")).toBe(false);
 });
 test("overrides add stops for unsaved edits to the files it writes", () => {
-  const source = join("/work", "overrides", "acme.table", "de-CH.rmf2");
-  const manifest = join("/work", "runic.json");
+  const source = join("/work", "overrides", "acme.table", "de-CH.ramf2");
+  const manifest = join("/work", "rax.json");
   const documents = [
     { fsPath: source, isDirty: true },
     { fsPath: manifest, isDirty: false },
-    { fsPath: join("/work", "other.rmf2"), isDirty: true },
+    { fsPath: join("/work", "other.ramf2"), isDirty: true },
   ];
   expect(unsavedDocuments(documents, [source, manifest], "linux")).toEqual([documents[0]]);
   expect(unsavedDocuments(documents, [source.toUpperCase(), manifest], "linux")).toEqual([]);
@@ -414,7 +414,7 @@ test("overrides add stops for unsaved edits to the files it writes", () => {
   expect(unsavedDocuments([{ fsPath: manifest, isDirty: true }], [source, manifest], "linux")).toHaveLength(1);
 });
 test("library documents name their project in the query, encoded or not", () => {
-  const project = "file:///work/my%20shop/translations/runic.json";
+  const project = "file:///work/my%20shop/translations/rax.json";
   expect(libraryDocumentProject(`project=${encodeURIComponent(project)}`)).toBe(project);
   expect(libraryDocumentProject(encodeURIComponent(`project=${project}`))).toBe(project);
   expect(libraryDocumentProject("other=1")).toBeUndefined();

@@ -11,7 +11,7 @@ namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 /// Doctor findings in the Error List, as VS Code's Problems on the project file (<c>sdk.ts</c>
 /// <c>publishDoctorDiagnostics</c>): one entry per failing or warning check, the check ID first in the description,
 /// the remediation after it. Help (F1) on an entry opens the doctor checks' documentation at the project's tool version;
-/// activating it opens the project file. The Error List's context menu has Run dotnet runic doctor (Commands.vsct).
+/// activating it opens the project file. The Error List's context menu has Run dotnet rax doctor (Commands.vsct).
 /// </summary>
 internal sealed class DoctorErrorList
 {
@@ -28,7 +28,7 @@ internal sealed class DoctorErrorList
     }
 
     /// <summary>Replaces the project's doctor entries.</summary>
-    public void Replace(string project, IVsHierarchy? hierarchy, IReadOnlyList<RunicErrorEntry> entries)
+    public void Replace(string project, IVsHierarchy? hierarchy, IReadOnlyList<RaxErrorEntry> entries)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         provider.SuspendRefresh();
@@ -43,8 +43,8 @@ internal sealed class DoctorErrorList
                     Category = TaskCategory.BuildCompile,
                     ErrorCategory = entry.Severity switch
                     {
-                        RunicErrorSeverity.Error => TaskErrorCategory.Error,
-                        RunicErrorSeverity.Warning => TaskErrorCategory.Warning,
+                        RaxErrorSeverity.Error => TaskErrorCategory.Error,
+                        RaxErrorSeverity.Warning => TaskErrorCategory.Warning,
                         _ => TaskErrorCategory.Message,
                     },
                     Text = entry.Text,

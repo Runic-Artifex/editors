@@ -23,31 +23,31 @@ namespace RunicArtifex.DevKit.VisualStudio;
 
 internal static class ContentTypes
 {
-    [Export, Name("rmf2"), BaseDefinition(CodeRemoteContentDefinition.CodeRemoteContentTypeName)]
+    [Export, Name("ramf2"), BaseDefinition(CodeRemoteContentDefinition.CodeRemoteContentTypeName)]
     internal static ContentTypeDefinition Definition = null!;
-    [Export, FileExtension(".rmf2"), ContentType("rmf2")]
+    [Export, FileExtension(".ramf2"), ContentType("ramf2")]
     internal static FileExtensionToContentTypeDefinition GroupedExtension = null!;
-    [Export, FileExtension(".mf2"), ContentType("rmf2")]
+    [Export, FileExtension(".mf2"), ContentType("ramf2")]
     internal static FileExtensionToContentTypeDefinition DirectExtension = null!;
 }
 
-[Export(typeof(ILanguageClient)), Export(typeof(RunicLanguageClient)), ContentType("rmf2")]
-public sealed class RunicLanguageClient : ILanguageClient, ILanguageClientCustomMessage2, IDisposable
+[Export(typeof(ILanguageClient)), Export(typeof(RaxLanguageClient)), ContentType("ramf2")]
+public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMessage2, IDisposable
 {
     private Process? process;
     private JsonRpc? rpc;
     public string Name => "Runic MF2";
     public IEnumerable<string> ConfigurationSections => Array.Empty<string>();
-    // runic.json buffers are synchronized by ConfigurationBuffers, so the server accepts
-    // configuration-changing refactors from this client. runicProtocol 2 opts in to the language server protocol of
+    // rax.json buffers are synchronized by ConfigurationBuffers, so the server accepts
+    // configuration-changing refactors from this client. raxProtocol 2 opts in to the language server protocol of
     // Translations 0.14 (F2 for inputs and slots, the Extract Group and Inline Resource code actions, rename
     // confirmation through window/showMessageRequest, the server's own file watcher); Translations 0.13 ignores it.
-    public object? InitializationOptions => new { runicConfigurationSync = true, runicProtocol = 2 };
+    public object? InitializationOptions => new { raxConfigurationSync = true, raxProtocol = 2 };
     internal ConfigurationBuffers Configuration { get; } = new();
-    public IEnumerable<string> FilesToWatch => new[] { "**/*.mf2", "**/*.rmf2", "**/runic.json" };
+    public IEnumerable<string> FilesToWatch => new[] { "**/*.mf2", "**/*.ramf2", "**/rax.json" };
     // The extension shows its own start-failure InfoBar, once per solution, with install help (ServerStartInfoBar).
     public bool ShowNotificationOnInitializeFailed => false;
-    // Go to Definition into a library catalog opens a read-only copy of its runic-library: source (Translations/LibraryDocuments.cs),
+    // Go to Definition into a library catalog opens a read-only copy of its rax-library: source (Translations/LibraryDocuments.cs),
     // the file Inline Resource empties is deleted once it is saved (Translations/InlineCleanup.cs), and a rename the
     // server refuses says why (Translations/RenameRefusals.cs), and a refactoring that creates a file in a missing folder
     // gets the folder first (Translations/NewFolders.cs; last, so the other layers see the edit it lets through).
@@ -74,8 +74,8 @@ public sealed class RunicLanguageClient : ILanguageClient, ILanguageClientCustom
     public async Task<Connection?> ActivateAsync(CancellationToken token)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(token);
-        var options = await RunicOptionsPage.GetAsync(token);
-        var pane = output = await RunicOutput.TranslationsAsync(token);
+        var options = await RaxOptionsPage.GetAsync(token);
+        var pane = output = await RaxOutput.TranslationsAsync(token);
         var dte = (EnvDTE.DTE)ServiceProvider.GlobalProvider.GetService(typeof(EnvDTE.DTE));
         string? solution = dte?.Solution?.FullName;
         string? solutionDirectory = string.IsNullOrEmpty(solution) ? null : Path.GetDirectoryName(solution);
@@ -84,13 +84,13 @@ public sealed class RunicLanguageClient : ILanguageClient, ILanguageClientCustom
         if (string.IsNullOrEmpty(file)) file = solution;
         // A project opened without a solution file leaves Solution.FullName empty, not null.
         solutionKey = string.IsNullOrEmpty(solution) ? file ?? "" : solution!;
-        attempt = new ServerStartAttempt { Dotnet = RunicSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RunicSettings.DotnetVariable)) };
+        attempt = new ServerStartAttempt { Dotnet = RaxSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RaxSettings.DotnetVariable)) };
         lock (stderrTail) stderrTail.Clear();
         DisposeProcess();
         try
         {
             if (string.IsNullOrEmpty(file)) throw new InvalidOperationException("Open an MF2 document in the solution or folder containing the local Runic tool manifest.");
-            var assembly = RunicSettings.ServerAssembly(options.ServerAssembly, Environment.GetEnvironmentVariable(RunicSettings.ServerAssemblyVariable), solutionDirectory);
+            var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, Environment.GetEnvironmentVariable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
             var launch = ServerLaunch.Find(Path.GetDirectoryName(file)!, assembly);
             attempt.Directory = launch.Directory;
             if (launch.UsesToolManifest) await ServerTrustGate.RequireAsync(launch.Directory, solutionDirectory, token);
@@ -188,12 +188,12 @@ internal sealed class ServerLaunch
                 throw new ServerLaunchException(ServerStartProblem.AssemblyMissing, $"{assembly.Source} must identify an existing absolute tool DLL; {assembly.Path} is not one.");
             return new ServerLaunch(directory, Quote(assembly.Path) + " lsp", usesToolManifest: false);
         }
-        // rax-translations (RunicArtifex.Translations.Tool) or runic-translations, in .config/dotnet-tools.json or
-        // dotnet-tools.json (RunicTools; the rename, D080.7).
-        foreach (var (manifest, text) in RunicTools.ManifestsAbove(directory))
-            if (RunicTools.TranslationsCommand(text) is { } command)
-                return new ServerLaunch(RunicTools.ManifestDirectory(manifest), "tool run " + command + " -- lsp", usesToolManifest: true);
-        throw new ServerLaunchException(ServerStartProblem.ToolMissing, "No project-local runic-translations tool manifest found. Restore the local tool before opening MF2 resources.");
+        // rax-translations (RunicArtifex.Translations.Tool) or rax-translations, in .config/dotnet-tools.json or
+        // dotnet-tools.json (RaxTools; the rename, D080.7).
+        foreach (var (manifest, text) in RaxTools.ManifestsAbove(directory))
+            if (RaxTools.TranslationsCommand(text) is { } command)
+                return new ServerLaunch(RaxTools.ManifestDirectory(manifest), "tool run " + command + " -- lsp", usesToolManifest: true);
+        throw new ServerLaunchException(ServerStartProblem.ToolMissing, "No project-local rax-translations tool manifest found. Restore the local tool before opening MF2 resources.");
     }
     // Windows CommandLineToArgvW escaping; ProcessStartInfo on .NET Framework has no ArgumentList.
     internal static string Quote(string value)

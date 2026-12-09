@@ -40,7 +40,7 @@ public sealed class NewFileFolderPlan
 
 /// <summary>
 /// Creates the missing folder of a file that a Translations refactoring creates, before Visual Studio applies its edit.
-/// Extract Group (Translations 0.14, protocol 2) moves a group into a new child file such as <c>counter/en.rmf2</c>,
+/// Extract Group (Translations 0.14, protocol 2) moves a group into a new child file such as <c>counter/en.ramf2</c>,
 /// with a <c>create</c> resource operation and an edit that fills it. Visual Studio 18 applies the edit that removes the
 /// group from the source, but drops the <c>create</c> and the edit of the new file when the file's folder does not
 /// exist, without a message, so the group's messages are lost after a save. The middle layer
@@ -48,7 +48,7 @@ public sealed class NewFileFolderPlan
 /// Studio route one through it) and acts on <see cref="Plan"/>:
 /// <list type="bullet">
 /// <item>Only folders of files the edit names in a <c>create</c> or as the new name of a <c>rename</c> are created.</item>
-/// <item>Only inside the solution's folder or a Translations project root (the folder of the <c>runic.json</c> above a
+/// <item>Only inside the solution's folder or a Translations project root (the folder of the <c>rax.json</c> above a
 /// file the edit changes), never a drive root, never through <c>.</c> or <c>..</c> segments.</item>
 /// <item>Anything else, or a folder that cannot be created, refuses the whole edit: Visual Studio applies none of it, so
 /// a group is never removed without its new file.</item>
@@ -129,12 +129,12 @@ public static class NewFileFolders
             : new NewFileFolderPlan(NewFileFolderOutcome.CreateFolders, title, folders, files, null);
     }
 
-    /// <summary>The folder of the nearest <c>runic.json</c> at or above <paramref name="path"/>'s folder, or null.</summary>
+    /// <summary>The folder of the nearest <c>rax.json</c> at or above <paramref name="path"/>'s folder, or null.</summary>
     public static string? TranslationsRoot(string path, IFolderState state)
     {
         for (string? current = Parent(path); !string.IsNullOrEmpty(current); current = Parent(current!))
         {
-            if (state.FileExists(Child(current!, "runic.json"))) return Usable(current) ? current : null;
+            if (state.FileExists(Child(current!, "rax.json"))) return Usable(current) ? current : null;
         }
         return null;
     }

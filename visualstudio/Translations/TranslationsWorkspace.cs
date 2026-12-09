@@ -18,7 +18,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
 /// What the Translations commands share (VS Code: <c>extension.ts</c> <c>interchangeFolder</c> and <c>runLocalTool</c>):
-/// the runic.json project they act on, running the local <c>runic-translations</c> tool with its output in the
+/// the rax.json project they act on, running the local <c>rax-translations</c> tool with its output in the
 /// "Runic Translations" Output pane, messages and documents.
 /// </summary>
 internal static class TranslationsWorkspace
@@ -42,19 +42,19 @@ internal static class TranslationsWorkspace
         catch (ArgumentException) { return null; }
     }
 
-    /// <summary>The runic.json projects of the solution directory (<see cref="RunicWorkspace.Detect"/>), sorted.</summary>
+    /// <summary>The rax.json projects of the solution directory (<see cref="RaxWorkspace.Detect"/>), sorted.</summary>
     public static async Task<IReadOnlyList<string>> ProjectsAsync(CancellationToken cancellationToken)
     {
         string? root = await SolutionDirectoryAsync(cancellationToken);
         await TaskScheduler.Default;
         if (root == null) return Array.Empty<string>();
-        var found = new SortedSet<string>(RunicWorkspace.Detect(root).TranslationsProjects, StringComparer.OrdinalIgnoreCase);
+        var found = new SortedSet<string>(RaxWorkspace.Detect(root).TranslationsProjects, StringComparer.OrdinalIgnoreCase);
         if (TranslationsTool.ProjectManifest(root) is { } conventional) found.Add(conventional);
         return found.ToList();
     }
 
     /// <summary>
-    /// The project to act on: that of the active file (the nearest runic.json above it within the solution directory, as
+    /// The project to act on: that of the active file (the nearest rax.json above it within the solution directory, as
     /// the language server resolves it); without one, the solution's only project, or the one the user picks. Null when
     /// the user cancels.
     /// </summary>
@@ -65,7 +65,7 @@ internal static class TranslationsWorkspace
         await TaskScheduler.Default;
         if (active != null && TranslationsTool.NearestProjectManifest(active, root) is { } nearest) return nearest;
         var projects = await ProjectsAsync(cancellationToken);
-        if (projects.Count == 0) throw new InvalidOperationException("No runic.json project in the solution.");
+        if (projects.Count == 0) throw new InvalidOperationException("No rax.json project in the solution.");
         if (projects.Count == 1) return projects[0];
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         var picked = ChoiceDialog.Pick("Choose the Runic translation project",
@@ -76,10 +76,10 @@ internal static class TranslationsWorkspace
     /// <summary>The configured <c>dotnet</c> and server assembly (Tools → Options → Runic DevKit, then the environment variables).</summary>
     public static async Task<TranslationsToolLaunch> LaunchAsync(string project, IReadOnlyList<string> toolArguments, CancellationToken cancellationToken)
     {
-        var options = await RunicOptionsPage.GetAsync(cancellationToken);
+        var options = await RaxOptionsPage.GetAsync(cancellationToken);
         string? solutionDirectory = await SolutionDirectoryAsync(cancellationToken);
-        string dotnet = RunicSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RunicSettings.DotnetVariable));
-        var assembly = RunicSettings.ServerAssembly(options.ServerAssembly, Environment.GetEnvironmentVariable(RunicSettings.ServerAssemblyVariable), solutionDirectory);
+        string dotnet = RaxSettings.Dotnet(options.DotnetPath, Environment.GetEnvironmentVariable(RaxSettings.DotnetVariable));
+        var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, Environment.GetEnvironmentVariable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
         await TaskScheduler.Default;
         return TranslationsTool.Find(Path.GetDirectoryName(project) ?? project, dotnet, assembly, toolArguments);
     }
@@ -91,13 +91,13 @@ internal static class TranslationsWorkspace
     public static async Task<string> RunToolAsync(string project, IReadOnlyList<string> toolArguments, CancellationToken cancellationToken, bool quiet = false)
     {
         var launch = await LaunchAsync(project, toolArguments, cancellationToken);
-        var pane = await RunicOutput.TranslationsAsync(cancellationToken);
+        var pane = await RaxOutput.TranslationsAsync(cancellationToken);
         await TaskScheduler.Default;
         Action<string>? write = quiet ? null : line => WriteLine(pane, line);
         try { return (await TranslationsTool.RunAsync(launch, toolArguments, write, cancellationToken)).Stdout; }
         catch (InvalidOperationException error) when (quiet)
         {
-            WriteLine(pane, "runic-translations " + string.Join(" ", toolArguments.Take(2)) + ": " + error.Message);
+            WriteLine(pane, "rax-translations " + string.Join(" ", toolArguments.Take(2)) + ": " + error.Message);
             throw;
         }
     }
@@ -111,12 +111,12 @@ internal static class TranslationsWorkspace
     }
 
     public static async Task ShowOutputAsync(CancellationToken cancellationToken)
-        => await RunicOutput.ShowAsync(await RunicOutput.TranslationsAsync(cancellationToken), cancellationToken);
+        => await RaxOutput.ShowAsync(await RaxOutput.TranslationsAsync(cancellationToken), cancellationToken);
 
     public static async Task InformAsync(string message, CancellationToken cancellationToken)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-        VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, message, RunicPackage.Title,
+        VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, message, RaxPackage.Title,
             OLEMSGICON.OLEMSGICON_INFO, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
     }
 
@@ -124,7 +124,7 @@ internal static class TranslationsWorkspace
     public static async Task<bool> ConfirmAsync(string message, CancellationToken cancellationToken)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-        return VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, message, RunicPackage.Title,
+        return VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, message, RaxPackage.Title,
             OLEMSGICON.OLEMSGICON_QUERY, OLEMSGBUTTON.OLEMSGBUTTON_OKCANCEL, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST) == (int)VSConstants.MessageBoxResult.IDOK;
     }
 
@@ -151,7 +151,7 @@ internal static class TranslationsWorkspace
     }
 
     /// <summary>The extension's temporary directory for generated read-only documents.</summary>
-    public static string TemporaryDirectory(string kind) => Path.Combine(Path.GetTempPath(), "RunicDevKit", kind);
+    public static string TemporaryDirectory(string kind) => Path.Combine(Path.GetTempPath(), "RaxDevKit", kind);
 
     /// <summary>The open documents with their unsaved state.</summary>
     public static IReadOnlyList<(OpenDocument Document, EnvDTE.Document Source)> OpenDocuments()
@@ -168,11 +168,11 @@ internal static class TranslationsWorkspace
     }
 
     /// <summary>The Runic language client (MEF), for custom requests.</summary>
-    public static async Task<RunicLanguageClient> LanguageClientAsync(CancellationToken cancellationToken)
+    public static async Task<RaxLanguageClient> LanguageClientAsync(CancellationToken cancellationToken)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         var components = await AsyncServiceProvider.GlobalProvider.GetServiceAsync(typeof(SComponentModel)) as IComponentModel
             ?? throw new InvalidOperationException("Visual Studio component service is unavailable.");
-        return components.GetService<RunicLanguageClient>();
+        return components.GetService<RaxLanguageClient>();
     }
 }

@@ -3,12 +3,12 @@ import { basename, dirname, join } from "node:path";
 
 /**
  * What a workspace folder holds: Runic SDK projects (a `.csproj` of a Runic Views Window or one that references a Runic
- * SDK package) and Translations projects (`runic.json`). The Runic SDK views show only for the first; a Translations-only
+ * SDK package) and Translations projects (`rax.json`). The Runic SDK views show only for the first; a Translations-only
  * workspace gets the same extension without them.
  */
 export interface WorkspaceKind {
   sdkProjects: string[];
-  /** The Runic SDK projects that `dotnet runic dev` runs ({@link isWindowProject}); the others are libraries or tests. */
+  /** The Runic SDK projects that `dotnet rax dev` runs ({@link isWindowProject}); the others are libraries or tests. */
   windowProjects: string[];
   translationsProjects: string[];
 }
@@ -34,24 +34,24 @@ const sdkReferencePattern = new RegExp(`<(?:PackageReference|ProjectReference)\\
 const testReferencePattern = new RegExp(`<(?:PackageReference|ProjectReference)\\b[^>]*\\bInclude\\s*=\\s*"[^"]*\\b(?:Microsoft\\.NET\\.Test\\.Sdk|TUnit|xunit(?:\\.v3)?|NUnit|MSTest(?:\\.Sdk)?|${sdkPackage}Application\\.Testing)\\b[^"]*"`, "i");
 
 /**
- * True for a project file of the Runic SDK: a Window project (`RunicApplicationFrontendWindowProject`), or one that
- * references a `Runic.Application.*`, `Runic.Desktop*` or `Runic.Platform.*` package or project, of either name family.
- * A project that references only Runic Translations packages (`Runic.Translations*`) is not one.
+ * True for a project file of the Runic SDK: a Window project (`RaxApplicationFrontendWindowProject`), or one that
+ * references a `RunicArtifex.Application.*`, `RunicArtifex.Desktop*` or `RunicArtifex.Platform.*` package or project, of either name family.
+ * A project that references only Runic Translations packages (`RunicArtifex.Translations*`) is not one.
  */
-export function isRunicSdkProject(projectText: string): boolean {
+export function isRaxSdkProject(projectText: string): boolean {
   return windowProjectPattern.test(projectText) || sdkReferencePattern.test(projectText);
 }
 
 /**
- * True for a Runic SDK project that `dotnet runic dev` can run, a Window project: one that sets
- * `RunicApplicationFrontendWindowProject`, or an executable (`OutputType` `Exe` or `WinExe`, or the Web and Worker SDKs
- * without an `OutputType`) that is neither a client library (`RunicApplicationFrontendClientLibrary`) nor a test
- * project (`IsTestProject`, or a reference to a test framework or `Runic.Application.Testing`). A library is not one:
- * `dev` stops on it with RAPPDEV1005, so DevKit lists it as a dependency of the Window project instead
+ * True for a Runic SDK project that `dotnet rax dev` can run, a Window project: one that sets
+ * `RaxApplicationFrontendWindowProject`, or an executable (`OutputType` `Exe` or `WinExe`, or the Web and Worker SDKs
+ * without an `OutputType`) that is neither a client library (`RaxApplicationFrontendClientLibrary`) nor a test
+ * project (`IsTestProject`, or a reference to a test framework or `RunicArtifex.Application.Testing`). A library is not one:
+ * `dev` stops on it with RAXDEV1005, so DevKit lists it as a dependency of the Window project instead
  * (devtools-library-dx §4.1).
  */
 export function isWindowProject(projectText: string): boolean {
-  if (!isRunicSdkProject(projectText)) return false;
+  if (!isRaxSdkProject(projectText)) return false;
   if (windowProjectPattern.test(projectText)) return true;
   if (clientLibraryPattern.test(projectText) || /<IsTestProject>\s*true\s*</i.test(projectText)) return false;
   if (testReferencePattern.test(projectText)) return false;
@@ -62,34 +62,34 @@ export function isWindowProject(projectText: string): boolean {
 
 /**
  * A Runic tool as a tool manifest names it. The rename (D079, D080.7) gives the core tool the ID `RunicArtifex.Tool` and
- * the command `rax` (`dotnet rax` from a manifest) in place of `dotnet-runic` (`dotnet runic`), and the Translations
- * tool `RunicArtifex.Translations.Tool` / `rax-translations` in place of `dotnet-runic-translations` /
- * `runic-translations`. DevKit accepts both and decides by what the manifest contains; the new ID wins when a manifest
+ * the command `rax` (`dotnet rax` from a manifest) in place of `RunicArtifex.Tool` (`dotnet rax`), and the Translations
+ * tool `RunicArtifex.Translations.Tool` / `rax-translations` in place of `RunicArtifex.Translations.Tool` /
+ * `rax-translations`. DevKit accepts both and decides by what the manifest contains; the new ID wins when a manifest
  * lists both (mid-migration).
  */
-export interface RunicToolId {
+export interface RaxToolId {
   /** The NuGet package ID (the manifest's key; NuGet IDs are case-insensitive). */
   readonly id: string;
   /** The tool's command. */
   readonly command: string;
-  /** What follows `dotnet` to run it from a manifest: `dotnet runic …`, `dotnet rax …`. */
+  /** What follows `dotnet` to run it from a manifest: `dotnet rax …`, `dotnet rax …`. */
   readonly verb: string;
   /** True for the IDs before the rename, which `rax migrate` rewrites. */
   readonly former: boolean;
 }
 
-export const coreTool: RunicToolId = { id: "RunicArtifex.Tool", command: "rax", verb: "rax", former: false };
-export const formerCoreTool: RunicToolId = { id: "dotnet-runic", command: "dotnet-runic", verb: "runic", former: true };  // rax-rename: keep
-export const translationsTool: RunicToolId = { id: "RunicArtifex.Translations.Tool", command: "rax-translations", verb: "rax-translations", former: false };
-export const formerTranslationsTool: RunicToolId = { id: "dotnet-runic-translations", command: "runic-translations", verb: "runic-translations", former: true };  // rax-rename: keep
+export const coreTool: RaxToolId = { id: "RunicArtifex.Tool", command: "rax", verb: "rax", former: false };
+export const formerCoreTool: RaxToolId = { id: "dotnet-runic", command: "dotnet-runic", verb: "runic", former: true };  // rax-rename: keep
+export const translationsTool: RaxToolId = { id: "RunicArtifex.Translations.Tool", command: "rax-translations", verb: "rax-translations", former: false };
+export const formerTranslationsTool: RaxToolId = { id: "dotnet-runic-translations", command: "runic-translations", verb: "runic-translations", former: true };  // rax-rename: keep
 /**
- * The core tool of a project whose tool manifests list none: `dotnet-runic` in 0.24. The rename of 0.25 makes it
+ * The core tool of a project whose tool manifests list none: `RunicArtifex.Tool` in 0.24. The rename of 0.25 makes it
  * {@link coreTool} (rename plan P11), as it makes the new IDs current.
  */
-export const defaultCoreTool: RunicToolId = formerCoreTool;
+export const defaultCoreTool: RaxToolId = formerCoreTool;
 /** Newest first: the order in which a manifest's tools are looked up. */
-export const coreTools: readonly RunicToolId[] = [coreTool, formerCoreTool];
-export const translationsTools: readonly RunicToolId[] = [translationsTool, formerTranslationsTool];
+export const coreTools: readonly RaxToolId[] = [coreTool, formerCoreTool];
+export const translationsTools: readonly RaxToolId[] = [translationsTool, formerTranslationsTool];
 
 /**
  * The tool manifests of one directory in the order .NET reads them: `.config/dotnet-tools.json`, then
@@ -104,7 +104,7 @@ export function manifestDirectory(manifest: string): string {
 }
 
 /** A Runic tool a manifest lists: which one, and its pinned version when the manifest has one. */
-export interface ManifestTool { tool: RunicToolId; version?: string; manifest?: string }
+export interface ManifestTool { tool: RaxToolId; version?: string; manifest?: string }
 
 type ManifestJson = { isRoot?: unknown; tools?: Record<string, { version?: unknown; commands?: unknown }> };
 function parseManifest(text: string): ManifestJson | undefined {
@@ -117,7 +117,7 @@ function manifestEntry(manifest: ManifestJson | undefined, id: string) {
 }
 
 /** The first of `tools` that a manifest's text lists (by package ID, any case), with its version. */
-export function manifestTool(manifestText: string, tools: readonly RunicToolId[] = coreTools): ManifestTool | undefined {
+export function manifestTool(manifestText: string, tools: readonly RaxToolId[] = coreTools): ManifestTool | undefined {
   const manifest = parseManifest(manifestText);
   for (const tool of tools) {
     const entry = manifestEntry(manifest, tool.id);
@@ -126,8 +126,8 @@ export function manifestTool(manifestText: string, tools: readonly RunicToolId[]
   return undefined;
 }
 
-/** The core tool version a tool manifest pins (`RunicArtifex.Tool` or `dotnet-runic`), or undefined. */
-export function runicToolVersion(manifestText: string): string | undefined {
+/** The core tool version a tool manifest pins (`RunicArtifex.Tool` or `RunicArtifex.Tool`), or undefined. */
+export function raxToolVersion(manifestText: string): string | undefined {
   return manifestTool(manifestText)?.version;
 }
 
@@ -183,9 +183,9 @@ export function detectWorkspace(root: string, depth = searchDepth): WorkspaceKin
         if (entry.name.endsWith(".csproj")) {
           let text = "";
           try { text = readFileSync(path, "utf8"); } catch { /* An unreadable project is not one. */ }
-          if (isRunicSdkProject(text)) sdkProjects.push(path);
+          if (isRaxSdkProject(text)) sdkProjects.push(path);
           if (isWindowProject(text)) windowProjects.push(path);
-        } else if (entry.name === "runic.json") translationsProjects.push(path);
+        } else if (entry.name === "rax.json") translationsProjects.push(path);
       } else if (entry.isDirectory() && level < depth && !entry.name.startsWith(".") && !skipped.has(entry.name)) {
         visit(path, level + 1);
       }
@@ -196,6 +196,6 @@ export function detectWorkspace(root: string, depth = searchDepth): WorkspaceKin
 }
 
 /** The core tool version of the nearest tool manifest at or above the project's directory, if any. */
-export function projectRunicToolVersion(project: string): string | undefined {
+export function projectRaxToolVersion(project: string): string | undefined {
   return projectCoreTool(project)?.version;
 }

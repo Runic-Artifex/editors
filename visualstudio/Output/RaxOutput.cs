@@ -10,16 +10,16 @@ namespace RunicArtifex.DevKit.VisualStudio.Output;
 
 /// <summary>
 /// The Output window panes "Runic SDK" and "Runic Translations" (VS Code's output channels). The language server's
-/// standard error, start messages and trace go to the Translations pane; <c>dotnet runic</c> output goes to the SDK pane.
+/// standard error, start messages and trace go to the Translations pane; <c>dotnet rax</c> output goes to the SDK pane.
 /// Panes are created on first use; <see cref="IVsOutputWindowPane.OutputStringThreadSafe"/> writes from any thread.
 /// </summary>
-internal static class RunicOutput
+internal static class RaxOutput
 {
     public static Task<IVsOutputWindowPane> TranslationsAsync(CancellationToken cancellationToken = default)
-        => PaneAsync(RunicOutputPanes.TranslationsGuid, RunicOutputPanes.TranslationsName, cancellationToken);
+        => PaneAsync(RaxOutputPanes.TranslationsGuid, RaxOutputPanes.TranslationsName, cancellationToken);
 
     public static Task<IVsOutputWindowPane> SdkAsync(CancellationToken cancellationToken = default)
-        => PaneAsync(RunicOutputPanes.SdkGuid, RunicOutputPanes.SdkName, cancellationToken);
+        => PaneAsync(RaxOutputPanes.SdkGuid, RaxOutputPanes.SdkName, cancellationToken);
 
     /// <summary>Opens the Output window on <paramref name="pane"/>.</summary>
     public static async Task ShowAsync(IVsOutputWindowPane pane, CancellationToken cancellationToken = default)

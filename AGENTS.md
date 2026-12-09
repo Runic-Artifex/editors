@@ -14,16 +14,16 @@ former command IDs, and both extensions ask users to uninstall their former
 identities (`vscode/src/identity.ts`, `visualstudio/Migration/`).
 
 The language server is not built here: the extensions run the workspace's
-`dotnet-runic-translations` tool, and this repository tests against the version in
+`RunicArtifex.Translations.Tool` tool, and this repository tests against the version in
 `.config/dotnet-tools.json`, restored from NuGet. Do not add a build of
-runic-translations-sdk to CI. The VS Code extension's Runic SDK features run the
-project's `dotnet-runic` tool and read the contracts runic-sdk documents (the dev
+rax-translations-sdk to CI. The VS Code extension's Runic SDK features run the
+project's `RunicArtifex.Tool` tool and read the contracts rax-sdk documents (the dev
 session file, doctor JSON, the development source map); the host test uses
-fixtures for them, not a build of runic-sdk.
+fixtures for them, not a build of rax-sdk.
 Both extensions accept the tool IDs before and after the rename (D079, D080.7):
-`dotnet-runic` / `dotnet runic` and `RunicArtifex.Tool` / `dotnet rax`,
-`runic-translations` and `rax-translations`, in `.config/dotnet-tools.json` or
-`dotnet-tools.json` (`vscode/src/workspace.ts`, `visualstudio/Core/RunicTools.cs`).
+`RunicArtifex.Tool` / `dotnet rax` and `RunicArtifex.Tool` / `dotnet rax`,
+`rax-translations` and `rax-translations`, in `.config/dotnet-tools.json` or
+`dotnet-tools.json` (`vscode/src/workspace.ts`, `visualstudio/Core/RaxTools.cs`).
 
 Match verification to the changed behavior. Run the focused checks of the
 extension you changed (CONTRIBUTING.md); GitHub owns the Windows build and the

@@ -13,22 +13,22 @@ using RunicArtifex.DevKit.VisualStudio.Translations;
 namespace RunicArtifex.DevKit.VisualStudio.Debugging;
 
 /// <summary>
-/// Attach to the Page (JavaScript) (VS Code: <c>runic.dev.attachPage</c>): the JavaScript engine over the CDP transport
+/// Attach to the Page (JavaScript) (VS Code: <c>rax.dev.attachPage</c>): the JavaScript engine over the CDP transport
 /// (SPIKE-VS-0 §3) to a running page. The endpoints are the session file's <c>debugEndpoints</c> (WebView2's, and since
 /// 0.22 a CS-WebUI Window's Chromium) and those of Windows Debug the Window started; with several, the user picks one.
 /// </summary>
-internal sealed class AttachToPageCommand : RunicCommandHandler
+internal sealed class AttachToPageCommand : RaxCommandHandler
 {
-    public override int Id => RunicCommandIds.AttachToPage;
+    public override int Id => RaxCommandIds.AttachToPage;
 
     public override void BeforeQueryStatus(OleMenuCommand command)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         command.Visible = true;
-        command.Enabled = RunicSdkState.Instance.DevTargets.Count > 0;
+        command.Enabled = RaxSdkState.Instance.DevTargets.Count > 0;
     }
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         var service = DevSessionService.Instance;
         string project = await service.PickAsync(null, cancellationToken);
@@ -41,7 +41,7 @@ internal sealed class AttachToPageCommand : RunicCommandHandler
             string reasons = string.Join(" ", (snapshot.IsActive ? snapshot.Session?.UnavailableDebugEndpoints : null)?.Select(item => $"{item.Engine} {item.Url}: {item.Reason}.") ?? Enumerable.Empty<string>());
             // In front: the Window that dev started is usually in front of Visual Studio here (the 0.24 VM run).
             MessageBoxes.Show(package,
-                $"No page of {Path.GetFileName(project)} has a DevTools Protocol endpoint. Start it with Debug the Window, or run dotnet runic dev with its Window (Runic DevKit passes --debug-endpoint to the 0.22 tool for CS-WebUI; for WebView2 set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222).{(reasons.Length > 0 ? " Unavailable: " + reasons : "")}",
+                $"No page of {Path.GetFileName(project)} has a DevTools Protocol endpoint. Start it with Debug the Window, or run dotnet rax dev with its Window (Runic DevKit passes --debug-endpoint to the 0.22 tool for CS-WebUI; for WebView2 set WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222).{(reasons.Length > 0 ? " Unavailable: " + reasons : "")}",
                 OLEMSGICON.OLEMSGICON_INFO);
             return;
         }

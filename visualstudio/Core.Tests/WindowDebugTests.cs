@@ -42,7 +42,7 @@ public class WindowDebugTests
     [Test]
     public void Webview2_gets_a_free_port_merged_into_its_browser_arguments()
     {
-        var session = new Dictionary<string, string> { ["DOTNET_ENVIRONMENT"] = "Development", ["RUNIC_DESKTOP_DEVTOOLS_EXTENSIONS"] = @"C:\ext" };
+        var session = new Dictionary<string, string> { ["DOTNET_ENVIRONMENT"] = "Development", ["RAX_DESKTOP_DEVTOOLS_EXTENSIONS"] = @"C:\ext" };
         var visualStudio = new Dictionary<string, string> { ["PATH"] = @"C:\bin", ["DOTNET_ENVIRONMENT"] = "Production" };
         var plan = WindowDebug.Plan(visualStudio, session, () => 41000);
         Check.Equal(PageHost.WebView2, plan.Host);
@@ -51,7 +51,7 @@ public class WindowDebugTests
         Check.Equal("Development", plan.Environment["DOTNET_ENVIRONMENT"]);
         Check.Equal(@"C:\bin", plan.Environment["PATH"]);
         Check.Equal("--remote-debugging-port=41000", plan.Environment[WindowDebug.WebView2ArgumentsVariable]);
-        Check.Same(new[] { "DOTNET_ENVIRONMENT", "RUNIC_DESKTOP_DEVTOOLS_EXTENSIONS", WindowDebug.WebView2ArgumentsVariable }, plan.Added.Keys);
+        Check.Same(new[] { "DOTNET_ENVIRONMENT", "RAX_DESKTOP_DEVTOOLS_EXTENSIONS", WindowDebug.WebView2ArgumentsVariable }, plan.Added.Keys);
 
         // Without a session environment (0.19 and older): Development, as dev sets it.
         Check.Equal("Development", WindowDebug.Plan(NoEnvironment, null, () => 1).Environment["DOTNET_ENVIRONMENT"]);
@@ -78,7 +78,7 @@ public class WindowDebugTests
     [Test]
     public void Cswebui_uses_the_sessions_port()
     {
-        // dev --no-window (0.22) puts 9225 into window.environment (runic-sdk#1082).
+        // dev --no-window (0.22) puts 9225 into window.environment (sdk#1082).
         var plan = WindowDebug.Plan(NoEnvironment, new Dictionary<string, string> { ["DOTNET_ENVIRONMENT"] = "Development", [WindowDebug.WebUiPortVariable] = "9225" }, () => throw new InvalidOperationException("no free port needed"));
         Check.Equal(PageHost.CsWebUi, plan.Host);
         Check.Equal(9225, plan.Port);
@@ -105,7 +105,7 @@ public class WindowDebugTests
     {
         var session = DevSessions.Parse("""
             {
-              "schema": "runic.application.tool.dev-session/1", "state": "ready", "processId": 1, "project": "/a/App.csproj",
+              "schema": "rax.application.tool.dev-session/1", "state": "ready", "processId": 1, "project": "/a/App.csproj",
               "debugEndpoints": [
                 { "engine": "webview2", "protocol": "cdp", "url": "http://127.0.0.1:9222/" },
                 { "engine": "chromium", "protocol": "cdp", "url": "http://localhost:9225" },
@@ -135,7 +135,7 @@ public class WindowDebugTests
         // DEV-SEC-83: a port dev reports as unavailable is another process's, even while debugEndpoints still names it.
         var session = DevSessions.Parse("""
             {
-              "schema": "runic.application.tool.dev-session/1", "state": "ready", "processId": 1, "project": "/a/App.csproj",
+              "schema": "rax.application.tool.dev-session/1", "state": "ready", "processId": 1, "project": "/a/App.csproj",
               "debugEndpoints": [
                 { "engine": "chromium", "protocol": "cdp", "url": "http://localhost:9225/" },
                 { "engine": "chromium", "protocol": "cdp", "url": "http://127.0.0.1:51234/" }
@@ -165,21 +165,21 @@ public class WindowDebugTests
     }
 
     [Test]
-    public void Debug_endpoint_needs_dotnet_runic_0_22()
+    public void Debug_endpoint_needs_dotnet_rax_0_22()
     {
         foreach (string version in new[] { "0.22.0", "0.22.0-rc.1", "0.23.1", "1.0.0-rc.2", "1.0.0" })
             Check.True(DevToolVersions.SupportsDebugEndpoint(version), version);
         foreach (string? version in new[] { "0.21.0", "0.9.0", "0.2.30", null, "", "main" })
             Check.True(!DevToolVersions.SupportsDebugEndpoint(version), version ?? "null");
         Check.Equal("0.22.0", DevToolVersions.ParseVersionOutput("0.22.0+abc123\n"));
-        Check.Equal("0.21.0", DevToolVersions.ParseVersionOutput("dotnet-runic 0.21.0\r\n"));
+        Check.Equal("0.21.0", DevToolVersions.ParseVersionOutput("RunicArtifex.Tool 0.21.0\r\n"));
         Check.Equal(null, DevToolVersions.ParseVersionOutput("Could not execute because the specified command or file was not found."));
-        Check.Same(new[] { "runic", "dev", "--debug-endpoint", "--project", "/a/App.csproj" }, DevOutput.Arguments("/a/App.csproj", noWindow: false, debugEndpoint: true));
-        Check.Same(new[] { "runic", "dev", "--no-window", "--project", "/a/App.csproj" }, DevOutput.Arguments("/a/App.csproj", noWindow: true, debugEndpoint: true));
+        Check.Same(new[] { "rax", "dev", "--debug-endpoint", "--project", "/a/App.csproj" }, DevOutput.Arguments("/a/App.csproj", noWindow: false, debugEndpoint: true));
+        Check.Same(new[] { "rax", "dev", "--no-window", "--project", "/a/App.csproj" }, DevOutput.Arguments("/a/App.csproj", noWindow: true, debugEndpoint: true));
     }
 
     [Test]
-    public void Stop_on_input_needs_dotnet_runic_0_22()
+    public void Stop_on_input_needs_dotnet_rax_0_22()
     {
         foreach (string version in new[] { "0.22.0", "0.22.0-rc.1", "0.23.1", "1.0.0" })
             Check.True(DevToolVersions.SupportsStopOnInput(version), version);
@@ -194,7 +194,7 @@ public class WindowDebugTests
         // A dotnet that cannot start gives no version, not an error.
         Check.Equal(null, await DevToolVersions.DetectAsync(Path.Combine(Path.GetTempPath(), "no-such-dotnet-" + Guid.NewGuid().ToString("N")), Path.Combine(Path.GetTempPath(), "App.csproj"), null, CancellationToken.None));
         if (OperatingSystem.IsWindows()) return;
-        string directory = Directory.CreateTempSubdirectory("runic-version-").FullName;
+        string directory = Directory.CreateTempSubdirectory("rax-version-").FullName;
         try
         {
             string fake = Path.Combine(directory, "dotnet");
@@ -213,7 +213,7 @@ public class WindowDebugTests
     }
 }
 
-/// <summary>runic-editors#44: the page attach is a js-debug attach configuration, started without Attach2's nested wait.</summary>
+/// <summary>editors#44: the page attach is a js-debug attach configuration, started without Attach2's nested wait.</summary>
 public class JsDebugAttachTests
 {
     [Test]

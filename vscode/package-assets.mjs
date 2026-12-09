@@ -21,7 +21,7 @@ function visit(name, from = import.meta.dirname) {
 visit('vscode-languageclient');
 writeFileSync(join(import.meta.dirname, 'THIRD-PARTY-NOTICES.md'), notices.join('').trimEnd() + '\n');
 
-// The runic.json schema is copied on every build from eng/translations/project-v1.schema.json, the schema of the
+// The rax.json schema is copied on every build from eng/translations/project-v1.schema.json, the schema of the
 // supported Translations release (.config/dotnet-tools.json); `bun eng/translations.mjs --check` compares it with
 // the one that release ships. package.json's jsonValidation points at this copy.
 const projectSchema = join('dist', 'schemas', 'project-v1.schema.json');

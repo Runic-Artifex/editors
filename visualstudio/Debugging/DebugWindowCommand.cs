@@ -19,20 +19,20 @@ using SolutionEvents = Microsoft.VisualStudio.Shell.Events.SolutionEvents;
 namespace RunicArtifex.DevKit.VisualStudio.Debugging;
 
 /// <summary>
-/// Debug the Window (VS Code: <c>runic.dev.debugWindow</c>): the .NET code and the page in one debug session
-/// (SPIKE-VS-0 §6, D070.19). It makes sure <c>dotnet runic dev --no-window</c> runs and is ready, builds the project,
+/// Debug the Window (VS Code: <c>rax.dev.debugWindow</c>): the .NET code and the page in one debug session
+/// (SPIKE-VS-0 §6, D070.19). It makes sure <c>dotnet rax dev --no-window</c> runs and is ready, builds the project,
 /// starts the program <c>dotnet run</c> would start under the CoreCLR debugger with the session file's
 /// <c>window.environment</c> and a DevTools Protocol port (<see cref="WindowDebug.Plan"/>), and once that endpoint
 /// answers attaches the JavaScript engine over the CDP transport (<see cref="PageAttach"/>). Unlike the
 /// <c>jsWebView2Debugging</c> profile there is no 30-second limit and the environment is not lost.
 /// </summary>
-internal sealed class DebugWindowCommand : RunicCommandHandler
+internal sealed class DebugWindowCommand : RaxCommandHandler
 {
     private static readonly TimeSpan ReadyTimeout = TimeSpan.FromMinutes(10);
 
     /// <summary>
     /// The running run, if any. A hung <c>Attach2</c> or a solution reload releases it, so the command does not stay
-    /// disabled until Visual Studio restarts (runic-editors#23).
+    /// disabled until Visual Studio restarts (editors#23).
     /// </summary>
     private static readonly SingleRun Run = new();
 
@@ -43,16 +43,16 @@ internal sealed class DebugWindowCommand : RunicCommandHandler
         SolutionEvents.OnAfterOpenSolution += (_, _) => ResetAfter("the solution opened");
     }
 
-    public override int Id => RunicCommandIds.DebugWindow;
+    public override int Id => RaxCommandIds.DebugWindow;
 
     public override void BeforeQueryStatus(OleMenuCommand command)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         command.Visible = true;
-        command.Enabled = RunicSdkState.Instance.DevTargets.Count > 0 && !Run.IsRunning;
+        command.Enabled = RaxSdkState.Instance.DevTargets.Count > 0 && !Run.IsRunning;
     }
 
-    public override async Task ExecuteAsync(RunicPackage package, CancellationToken cancellationToken)
+    public override async Task ExecuteAsync(RaxPackage package, CancellationToken cancellationToken)
     {
         if (Run.TryStart(cancellationToken) is not { } ticket) return;
         try { await RunAsync(ticket.Token, () => { if (Run.Release(ticket)) UpdateCommands(); }); }
@@ -72,7 +72,7 @@ internal sealed class DebugWindowCommand : RunicCommandHandler
     }
 
     /// <summary>Re-queries the command state now (toolbar buttons otherwise wait for the next idle query).</summary>
-    private static void UpdateCommands() => _ = RunicSdkState.Background.RunAsync(async () =>
+    private static void UpdateCommands() => _ = RaxSdkState.Background.RunAsync(async () =>
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
         await PageAttach.SetStatusAsync("");
@@ -85,11 +85,11 @@ internal sealed class DebugWindowCommand : RunicCommandHandler
         string project = await service.PickAsync(null, cancellationToken);
         string name = Path.GetFileName(project);
 
-        // 1. dotnet runic dev --no-window, until it is ready for the IDE (owner ide).
+        // 1. dotnet rax dev --no-window, until it is ready for the IDE (owner ide).
         var snapshot = service.Refresh(project);
         if (!snapshot.IsReadyForIde)
         {
-            await PageAttach.SetStatusAsync($"Runic: starting dotnet runic dev --no-window for {name}…");
+            await PageAttach.SetStatusAsync($"Runic: starting dotnet rax dev --no-window for {name}…");
             var run = await service.StartAsync(project, noWindow: true, StartDevCommand.ConfirmAsync, cancellationToken);
             var started = service.Refresh(project);
             if (started.IsActive && started.Session?.Window?.OwnedByIde != true) return; // the restart was declined
@@ -103,7 +103,7 @@ internal sealed class DebugWindowCommand : RunicCommandHandler
 
         // 3. The program dotnet run would start, with the session's environment and the page's port.
         await PageAttach.SetStatusAsync($"Runic: starting {name} under the debugger…");
-        string dotnet = await RunicSdkState.DotnetAsync(cancellationToken);
+        string dotnet = await RaxSdkState.DotnetAsync(cancellationToken);
         await TaskScheduler.Default;
         var arguments = WindowDebug.RunPropertiesArguments(project, configuration);
         var result = await ToolProcess.RunAsync(dotnet, arguments, Path.GetDirectoryName(project) ?? Environment.CurrentDirectory, TimeSpan.FromMinutes(2), cancellationToken);
@@ -120,7 +120,7 @@ internal sealed class DebugWindowCommand : RunicCommandHandler
         var plan = WindowDebug.Plan(visualStudio, session.Window?.Environment, WindowDebug.FreePort, profile?.EnvironmentVariables);
         string from = program.Profile != null ? $" (launch profile {program.Profile})" : "";
         SdkOutput.WriteLine($"Debugging {program.Program} {program.CommandLineArguments} in {program.WorkingDirectory}{from} with {string.Join(" ", plan.Added.Select(pair => pair.Key + "=" + pair.Value))}");
-        // Outside Development the host opens no page endpoint (runic-sdk specs/desktop/development-host-profile.md): say so
+        // Outside Development the host opens no page endpoint (rax-sdk specs/desktop/development-host-profile.md): say so
         // now, and wait only briefly instead of until the Window closes (the 0.24 VM run, profile "Mock data" in Staging).
         var host = plan.HostEnvironment;
         bool fromProfile = profile?.EnvironmentVariables.Any(pair => string.Equals(pair.Key, host.Variable, StringComparison.OrdinalIgnoreCase)) == true;
@@ -144,7 +144,7 @@ internal sealed class DebugWindowCommand : RunicCommandHandler
             var pages = await PageAttach.WaitForPageAsync(plan.EndpointUrl, processId, () => PageAttach.IsRunning(processId), PageAttach.SetStatusAsync, cancellationToken, attachHung, notDevelopment);
             SdkOutput.WriteLine($"Attached the JavaScript debugger to {string.Join(", ", pages)} ({plan.EndpointUrl}).");
             if (session.Frontend?.DevelopmentServer != null)
-                SdkOutput.WriteLine("TSX and TS breakpoints bind through the development server's source maps with absolute sources, which runic-sdk 0.22's vite-plugin-runic writes.");
+                SdkOutput.WriteLine("TSX and TS breakpoints bind through the development server's source maps with absolute sources, which rax-sdk 0.22's vite-plugin-rax writes.");
         }
         catch (Exception error) when (error is InvalidOperationException or TimeoutException)
         {
@@ -163,7 +163,7 @@ internal sealed class DebugWindowCommand : RunicCommandHandler
     private static async Task<string?> ActiveProfileNameAsync(string project, CancellationToken cancellationToken)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
-        if (RunicSdkState.Instance.Hierarchy(project) is IVsBuildPropertyStorage storage)
+        if (RaxSdkState.Instance.Hierarchy(project) is IVsBuildPropertyStorage storage)
         {
             try
             {
