@@ -144,7 +144,7 @@ Evaluating`, with the Window also `Window exited` and `Reloading`).
 
 **Frontend dependencies.** A page can import the frontend packages of other
 projects: a client library's package or a JavaScript workspace package
-([Library packages](https://github.com/Runic-Artifex/runic-sdk/blob/v0.24.0/packages/dotnet/Runic.Application.Views/README.md#library-packages),
+([Library packages](https://github.com/Runic-Artifex/sdk/blob/v0.25.0/packages/dotnet/RunicArtifex.Application.Views/README.md#library-packages),
 SDK 0.24). The **Dev Session** section lists them under **Frontend
 dependencies**, dependencies first. Each row shows the owning project, the
 state (`built`, `building`, `failed` with `dev`'s message below it, `not built`
@@ -339,7 +339,7 @@ and 0.21 does not work in Visual Studio: its JavaScript adapter starts the
 Window without the profile's environment variables. SDK 0.22 removes it
 (D070.18). Delete it from an existing project's `launchSettings.json` and use
 Debug the Window instead. See
-[Debugging a Runic Artifex application](https://github.com/Runic-Artifex/sdk/blob/main/docs/debugging.md#visual-studio)
+[Debugging a Runic Artifex application](https://github.com/Runic-Artifex/sdk/blob/v0.25.0/docs/debugging.md#visual-studio)
 in sdk.
 
 ### Troubleshooting
@@ -680,7 +680,7 @@ The VS host dependency set is pinned separately from the SDK's modern runtime
 packages: in-process dependencies target the Visual Studio 17.14 API surface.
 The declared host range is `[18.0,19.0)`, Visual Studio 2026 only. Native
 evidence covers Visual Studio Community 2026 18.8.2 (see
-[RAMF2 validation](https://github.com/Runic-Artifex/translations/blob/main/docs/guides/translations/ramf2-validation.md#visual-studio-2026-journey-after-the-server-fix-2026-10-07))
+[RAMF2 validation](https://github.com/Runic-Artifex/translations/blob/v0.17.0/docs/guides/translations/ramf2-validation.md#visual-studio-2026-journey-after-the-server-fix-2026-10-07-before-the-move))
 and 18.12.0 ([Windows integration check](#windows-integration-check)).
 `packages.lock.json` records the graph. The VSIX contains only the extension's
 own managed assembly; VS-owned DLLs resolve from the host.

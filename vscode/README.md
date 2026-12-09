@@ -164,7 +164,7 @@ the next build cycle (editors#52).
 
 The extension follows `obj/rax/dev-session.json`
 (`rax.application.tool.dev-session/1`, see "Session file" in the
-[RunicArtifex.Tool README](https://github.com/Runic-Artifex/sdk/blob/main/tools/RunicArtifex.Tool/README.md#ide-contract)),
+[RunicArtifex.Tool README](https://github.com/Runic-Artifex/sdk/blob/v0.25.0/tools/RunicArtifex.Tool/README.md#ide-contract)),
 which `dev` replaces on each change, wherever `dev` was started: a task, a
 terminal or another tool. The **Dev Session** view shows the state, the
 development server (open it in the browser), the Window's process or "started by
@@ -304,7 +304,7 @@ template's "Window") reads the first profile but not `StartArguments`; give it
 
 A Window project's page can import the frontend packages of other projects: a
 client library's package or a JavaScript workspace package
-([Library packages](https://github.com/Runic-Artifex/runic-sdk/blob/v0.24.0/packages/dotnet/Runic.Application.Views/README.md#library-packages),
+([Library packages](https://github.com/Runic-Artifex/sdk/blob/v0.25.0/packages/dotnet/RunicArtifex.Application.Views/README.md#library-packages),
 SDK 0.24). The **Dev Session** view lists them under **Frontend
 dependencies**, dependencies first, one row per package with its owning project,
 its state and how `dev` keeps it current: `built`, `building`, `failed` (with
@@ -314,7 +314,7 @@ script" or "watched by Vite". Selecting a row opens its `package.json`.
 
 - **While `dev` runs**, the rows come from the session file's `dependencies`
   (`RunicArtifex.Tool` 0.24, see "Library packages under dev" in the
-  [RunicArtifex.Tool README](https://github.com/Runic-Artifex/runic-sdk/blob/v0.24.0/tools/dotnet-runic/README.md#library-packages-under-dev)).
+  [RunicArtifex.Tool README](https://github.com/Runic-Artifex/sdk/blob/v0.25.0/tools/RunicArtifex.Tool/README.md#library-packages-under-dev)).
 - **Otherwise**, and with a `dev` before 0.24, whose session file has no
   `dependencies`, they come from the graph the last build wrote
   (`obj/rax/frontend-graph.json`, `rax.frontend-graph/1`): a compiled package
@@ -372,7 +372,7 @@ members (state, setters, command state, commands, interactions, View requests)
 from the development source map that each build writes
 (`obj/<Configuration>/<TargetFramework>/rax-bridge/sources.json`, the newest
 one; see "Development source map" in the
-[RunicArtifex.Application.Views README](https://github.com/Runic-Artifex/sdk/blob/main/packages/dotnet/RunicArtifex.Application.Views/README.md#development-source-map)).
+[RunicArtifex.Application.Views README](https://github.com/Runic-Artifex/sdk/blob/v0.25.0/packages/dotnet/RunicArtifex.Application.Views/README.md#development-source-map)).
 Selecting an entry (**Open C# Member**) opens its C# location: a command at its
 handler, a CommunityToolkit `[ObservableProperty]` at its field. The view follows
 each build, also the rebuilds of `dotnet rax dev`. Entries without a location
@@ -455,7 +455,7 @@ Diagnostics cover the whole catalog, not only open files: while any file of a
 project is open, catalog errors and warnings in its closed translations and in
 `rax.json` appear in the Problems view, and they are cleared when the last
 file of the project closes. Each `RAXTR` code links to its entry in the
-[diagnostics reference](https://github.com/Runic-Artifex/translations/blob/main/docs/guides/translations/diagnostics.md)
+[diagnostics reference](https://github.com/Runic-Artifex/translations/blob/v0.17.0/docs/guides/translations/diagnostics.md)
 at the release tag of the tool. Hover over a message in a translation shows the
 base-locale text with its comments and `@param` descriptions, and its review
 state from the project's review file (`<catalog>.review.json` beside
