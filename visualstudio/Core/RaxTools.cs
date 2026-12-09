@@ -49,7 +49,7 @@ public static class RaxTools
     /// The core tool of a project whose tool manifests list none: <c>RunicArtifex.Tool</c> in 0.24. The rename of 0.25 makes
     /// it <see cref="Core"/> (rename plan P11), as it makes the new IDs current.
     /// </summary>
-    public static readonly RaxToolId DefaultCore = FormerCore;
+    public static readonly RaxToolId DefaultCore = Core;
 
     /// <summary>Newest first: the order in which a manifest's tools are looked up.</summary>
     public static readonly IReadOnlyList<RaxToolId> CoreTools = new[] { Core, FormerCore };
