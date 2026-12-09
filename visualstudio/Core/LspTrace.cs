@@ -29,10 +29,12 @@ public sealed class LspTracer
     private readonly Dictionary<LspDirection, Framing> framing = new() { [LspDirection.Sending] = new Framing(), [LspDirection.Received] = new Framing() };
     // Request id → method and start, per direction of the request.
     private readonly Dictionary<(LspDirection, string), (string Method, DateTime Started)> pending = new();
+    private readonly ServerNames? names;
 
-    public LspTracer(Func<LspTraceLevel> level, Action<string> write, Func<DateTime>? now = null)
+    /// <param name="names">Reads the spelling the server advertises from its initialize response (D101.1), at every trace level.</param>
+    public LspTracer(Func<LspTraceLevel> level, Action<string> write, Func<DateTime>? now = null, ServerNames? names = null)
     {
-        this.level = level; this.write = write; this.now = now ?? (() => DateTime.Now);
+        this.level = level; this.write = write; this.now = now ?? (() => DateTime.Now); this.names = names;
     }
 
     /// <summary>Bytes that went over the connection in <paramref name="direction"/>.</summary>
@@ -51,13 +53,17 @@ public sealed class LspTracer
                     frame.Remaining = ContentLength(frame.Header.ToString());
                     frame.Header.Clear();
                     frame.Traced = level() != LspTraceLevel.Off;
+                    frame.Observed = direction == LspDirection.Received && names is { Known: false };
                     frame.Body.SetLength(0);
                     continue;
                 }
                 int take = Math.Min(frame.Remaining, offset + count - index);
-                if (frame.Traced) frame.Body.Write(buffer, index, take);
+                if (frame.Traced || frame.Observed) frame.Body.Write(buffer, index, take);
                 index += take; frame.Remaining -= take;
-                if (frame.Remaining == 0 && frame.Traced) Trace(direction, Encoding.UTF8.GetString(frame.Body.ToArray()));
+                if (frame.Remaining > 0 || !(frame.Traced || frame.Observed)) continue;
+                string json = Encoding.UTF8.GetString(frame.Body.ToArray());
+                if (frame.Observed) names!.Observe(json);
+                if (frame.Traced) Trace(direction, json);
             }
         }
     }
@@ -112,6 +118,7 @@ public sealed class LspTracer
         public readonly MemoryStream Body = new();
         public int Remaining;
         public bool Traced;
+        public bool Observed;
     }
 }
 

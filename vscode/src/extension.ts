@@ -8,12 +8,12 @@ import { PreviewSession, exampleSamples, sampleChoices, type Samples } from "./p
 import { ForwardedWatchers } from "./watchers.js";
 import { OneTimeNotice, errorSummary, localeStatus, parseStatus, statusHtml, statusPresentation, type DocumentInfo, type ServerState, type StatusResult } from "./status.js";
 import { RaxSdk } from "./sdk.js";
-import { ServerCommands, advertisedCommands, commandSource, refactoringRoute, renameOffset, requestedProtocol, raxProtocol, type Refactoring } from "./protocol.js";
+import { ServerCommands, advertisedCommands, commandSource, formerNamespace, initializationOptions, refactoringRoute, renameOffset, raxProtocol, serverNames, serverNamespace, type Refactoring, type ServerNames } from "./protocol.js";
 import { isContentModified, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "./refactor-retry.js";
 import { commandId, extensionId, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
 import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
 import { isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob } from "./workspace.js";
-import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, libraryScheme, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "./libraries.js";
+import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, librarySchemes, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "./libraries.js";
 
 /**
  * The extension reports a failed start once per workspace folder, with install guidance, so the
@@ -39,6 +39,8 @@ interface MessageInfo { key: string; localKey: string; isGroup: boolean; path: s
 const clients = new Map<string, Promise<LanguageClient>>();
 /** The Runic protocol each started client's server speaks (protocol.ts). */
 const protocols = new WeakMap<LanguageClient, number>();
+/** The spelling of the names each started client's server answers (protocol.ts, D101.1). */
+const spellings = new WeakMap<LanguageClient, ServerNames>();
 let serverCommands: ServerCommands | undefined;
 const watchers = new Map<string, ForwardedWatchers<vscode.Uri>>();
 const reviewWatchers = new Map<string, vscode.Disposable>();
@@ -142,7 +144,7 @@ function refreshStatus() {
   };
   show(documentInfo.get(uri));
   if (entry.state !== "running") return;
-  void clients.get(key)?.then(client => client.sendRequest<DocumentInfo>("rax/documentInfo", { textDocument: { uri } }))
+  void clients.get(key)?.then(client => client.sendRequest<DocumentInfo>(namesOf(client).request("documentInfo"), { textDocument: { uri } }))
     .then(info => {
       documentInfo.set(uri, info); show(info);
       // Coverage for the file's locale, from the same status report as the command line.
@@ -238,8 +240,9 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         const options: LanguageClientOptions = {
           documentSelector: [{ scheme: "file", language: "ramf2", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/${messageGlob}` }, { scheme: "file", language: "json", pattern: `${folder.uri.fsPath.replaceAll("\\", "/")}/**/${translationsProjectGlob}` }],
           workspaceFolder: folder, outputChannel: output,
-          // Protocol 2 (Translations 0.14) when the server speaks it; Translations 0.13 ignores the option.
-          initializationOptions: { raxConfigurationSync: true, raxProtocol: requestedProtocol },
+          // Protocol 2 (Translations 0.14) when the server speaks it; Translations 0.13 ignores the option. Both
+          // spellings, so a Translations 0.16 server (a 0.24 project) reads them too (D101.1).
+          initializationOptions: initializationOptions(),
           // Watchers are forwarded explicitly so a manifest refresh can replace
           // external mount subscriptions after the client has started.
           synchronize: {},
@@ -278,8 +281,10 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         try { await rax.start(); } finally { rax.starting = false; }
         const protocol = raxProtocol(rax.initializeResult);
         protocols.set(rax, protocol);
+        const names = serverNames(serverNamespace(rax.initializeResult));
+        spellings.set(rax, names);
         for (const failure of serverCommands?.add(advertisedCommands(rax.initializeResult)) ?? []) output.warn(`Runic server command not registered: ${failure}`);
-        output.info(`${folder.name}: Runic protocol ${protocol}${protocol < 2 ? " (refactorings ask for their arguments and apply the returned edit)" : ""}.`);
+        output.info(`${folder.name}: Runic protocol ${protocol}${protocol < 2 ? " (refactorings ask for their arguments and apply the returned edit)" : ""}${names.namespace === formerNamespace ? ", in the former spelling of a Translations 0.16 server" : ""}.`);
         // The client reads rax.translations.trace.server itself; the former runicTranslations.trace.server still applies when only it is set.
         const trace = setting<string>("rax.translations.trace.server", "off", uri);
         if (trace !== "off") await rax.setTrace(Trace.fromString(trace));
@@ -307,7 +312,7 @@ async function active() {
   if (!editor || editor.document.languageId !== "ramf2") throw new Error("Place the cursor in a Runic MF2 resource.");
   const client = await clientFor(editor.document.uri);
   // Asked again while a save's watched-file event makes the server answer ContentModified (#40).
-  const info = await retryContentModified(() => client.sendRequest<MessageInfo>("rax/message", { textDocument: { uri: editor.document.uri.toString() }, position: client.code2ProtocolConverter.asPosition(editor.selection.active) }));
+  const info = await retryContentModified(() => client.sendRequest<MessageInfo>(namesOf(client).request("message"), { textDocument: { uri: editor.document.uri.toString() }, position: client.code2ProtocolConverter.asPosition(editor.selection.active) }));
   return { editor, client, info };
 }
 async function apply(client: LanguageClient, command: string, args: unknown[]) {
@@ -321,10 +326,12 @@ async function renamePart(part: "Input" | "Slot", { editor, client, info }: Awai
   if (!oldName) return;
   const name = await vscode.window.showInputBox({ value: oldName, prompt: "Resource sources only. Application bindings and generated API call sites need their language's refactoring support.", validateInput: value => /^[A-Za-z_][A-Za-z0-9_]*$/.test(value) ? undefined : "Use an identifier." });
   if (!name || name === oldName) return;
-  await apply(client, `rax.rename${part}`, [editor.document.uri.toString(), info.localKey, oldName, name]);
+  await apply(client, namesOf(client).command(`rename${part}`), [editor.document.uri.toString(), info.localKey, oldName, name]);
 }
 /** The protocol of a client's server: 1 until it has started (Translations 0.13 and earlier). */
 const protocolOf = (client: LanguageClient) => protocols.get(client) ?? 1;
+/** The names a client's server answers: the current spelling until it has started. */
+const namesOf = (client: LanguageClient) => spellings.get(client) ?? serverNames();
 /** The document symbol of a resource or group: the server's outline names each by its dotted path in the file. */
 async function symbolOf(document: vscode.TextDocument, path: string[]): Promise<vscode.DocumentSymbol> {
   // An outline the server answered with ContentModified reads as empty, right after a save (#40): read it again.
@@ -374,7 +381,7 @@ interface RefactoringOptions { name?: string }
 async function refactor(refactoring: Refactoring, options?: RefactoringOptions): Promise<unknown> {
   const current = await active();
   const { editor, client, info } = current;
-  const route = refactoringRoute(protocolOf(client), refactoring);
+  const route = refactoringRoute(protocolOf(client), refactoring, namesOf(client));
   if (route.kind === "command") {
     if (refactoring === "renameInput") return renamePart("Input", current);
     if (refactoring === "renameSlot") return renamePart("Slot", current);
@@ -442,11 +449,16 @@ export function activate(context: vscode.ExtensionContext) {
   };
   const session = previewSession = new PreviewSession({
     revision: () => previewRevision,
-    load: async target => (await clientFor(vscode.Uri.parse(target.uri))).sendRequest<Preview>("workspace/executeCommand", { command: "rax.preview", arguments: [target.uri, target.key, target.locale] }),
+    load: async target => {
+      const client = await clientFor(vscode.Uri.parse(target.uri));
+      return client.sendRequest<Preview>("workspace/executeCommand", { command: namesOf(client).command("preview"), arguments: [target.uri, target.key, target.locale] });
+    },
     // The requested locale and time zone go to the runtime formatting; null keeps the catalog locale and the host's zone.
     choose: chooseSamples,
-    render: async (target, preview, samples) => resolvePreviewHtml(preview, samples, async () =>
-      (await clientFor(vscode.Uri.parse(target.uri))).sendRequest<RenderedPreview>("workspace/executeCommand", { command: "rax.renderPreview", arguments: [target.uri, target.key, target.locale, samples, target.requestedLocale ?? null, target.timeZone ?? null] })),
+    render: async (target, preview, samples) => resolvePreviewHtml(preview, samples, async () => {
+      const client = await clientFor(vscode.Uri.parse(target.uri));
+      return client.sendRequest<RenderedPreview>("workspace/executeCommand", { command: namesOf(client).command("renderPreview"), arguments: [target.uri, target.key, target.locale, samples, target.requestedLocale ?? null, target.timeZone ?? null] });
+    }),
     publish: state => {
       if (!previewPanel) {
         const panel = previewPanel = vscode.window.createWebviewPanel("rax.preview", "Runic Preview", vscode.ViewColumn.Beside, { enableScripts: false, localResourceRoots: [] });
@@ -588,13 +600,14 @@ export function activate(context: vscode.ExtensionContext) {
     void vscode.window.showInformationMessage(`${summary} Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.`);
   });
   // Library catalogs (T5d): "Go to Definition" in an override source opens the library's source as a read-only
-  // rax-library: document, read through the language server of the application's folder.
-  context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(libraryScheme, {
+  // rax-library: document, read through the language server of the application's folder. A Translations 0.16 server
+  // writes the former scheme (D101.1); the URI goes back to it unchanged.
+  for (const scheme of librarySchemes) context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider(scheme, {
     provideTextDocumentContent: async uri => {
       const project = libraryDocumentProject(uri.query);
       if (!project) throw new Error("The library document names no project.");
       const client = await clientFor(vscode.Uri.parse(project));
-      return (await client.sendRequest<{ text: string }>("rax/libraryDocument", { uri: uri.toString() })).text;
+      return (await client.sendRequest<{ text: string }>(namesOf(client).request("libraryDocument"), { uri: uri.toString() })).text;
     },
   }));
   // Override library message…: choose an installed library catalog, a message and a locale; rax-translations overrides
@@ -605,7 +618,7 @@ export function activate(context: vscode.ExtensionContext) {
     if (!chosen) return;
     const { folder, project } = chosen;
     const client = await clientFor(vscode.Uri.file(project));
-    const result = await client.sendRequest<LibraryCatalogs>("rax/libraryCatalogs", { uri: vscode.Uri.file(project).toString() });
+    const result = await client.sendRequest<LibraryCatalogs>(namesOf(client).request("libraryCatalogs"), { uri: vscode.Uri.file(project).toString() });
     for (const warning of result.warnings) output.appendLine(warning);
     const catalogs = libraryCatalogChoices(result);
     if (!catalogs.length) throw new Error("No installed package packs a library catalog. Restore the project (dotnet restore, npm install) first.");
@@ -688,7 +701,7 @@ export function activate(context: vscode.ExtensionContext) {
   register("previewTimeZone", options => openPreview(options, false, false, "timeZone"));
   refreshStatus();
   return { sdk: raxSdk.api(), ready: (uri: vscode.Uri) => clientFor(uri), previewState: () => session.state, statusHtml: () => statusPanel?.webview.html,
-    status: () => statusItem?.text, protocol: async (uri: vscode.Uri) => protocolOf(await clientFor(uri)), serverCommands: () => serverCommands?.commands ?? [], outdatedActions: () => [...outdatedActions], refusedActions: () => [...refusedActions], resolveLog: () => resolveLog.map(entry => ({ ...entry })), commandErrors: () => [...commandErrors], serverState: (uri: vscode.Uri) => { const folder = vscode.workspace.getWorkspaceFolder(uri); return folder && serverStates.get(folder.uri.toString())?.state; } };
+    status: () => statusItem?.text, protocol: async (uri: vscode.Uri) => protocolOf(await clientFor(uri)), serverNamespace: async (uri: vscode.Uri) => namesOf(await clientFor(uri)).namespace, serverCommands: () => serverCommands?.commands ?? [], outdatedActions: () => [...outdatedActions], refusedActions: () => [...refusedActions], resolveLog: () => resolveLog.map(entry => ({ ...entry })), commandErrors: () => [...commandErrors], serverState: (uri: vscode.Uri) => { const folder = vscode.workspace.getWorkspaceFolder(uri); return folder && serverStates.get(folder.uri.toString())?.state; } };
 }
 /**
  * Runic (runic-artifex.runic, 0.20–0.21) and Runic MF2 Translations (runic-artifex.runic-translations, up to 0.11) are

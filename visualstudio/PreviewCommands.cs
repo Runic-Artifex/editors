@@ -78,7 +78,7 @@ internal sealed class PreviewWindow : Window
     {
         try
         {
-            var preview = await client.RequestAsync("workspace/executeCommand", new { command = "rax.preview", arguments = new object[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()! } }, lifetime.Token);
+            var preview = await client.RequestAsync("workspace/executeCommand", new { command = client.Names.Command("preview"), arguments = new object[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()! } }, lifetime.Token);
             if (lifetime.IsCancellationRequested) return;
             foreach (var example in (preview["examples"] as JArray ?? new JArray()).OfType<JObject>()) exampleValues.Add(example);
             IEnumerable<string> inputNames = ((JArray)preview["inputs"]!).Select(input => input!.Value<string>("name")!);
@@ -118,7 +118,7 @@ internal sealed class PreviewWindow : Window
             var values = new JObject(); foreach (var pair in samples) values[pair.Key] = pair.Value.Text;
             string? requested = string.IsNullOrWhiteSpace(requestedLocale.Text) ? null : requestedLocale.Text.Trim();
             string? zone = string.IsNullOrWhiteSpace(timeZone.Text) ? null : timeZone.Text.Trim();
-            var preview = await client.RequestAsync("workspace/executeCommand", new { command = "rax.renderPreview", arguments = new object?[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()!, values, requested, zone } }, lifetime.Token);
+            var preview = await client.RequestAsync("workspace/executeCommand", new { command = client.Names.Command("renderPreview"), arguments = new object?[] { uri, info.Value<string>("key")!, locales.SelectedItem.ToString()!, values, requested, zone } }, lifetime.Token);
             if (lifetime.IsCancellationRequested) return;
             result.Inlines.Clear();
             foreach (JObject run in (JArray)preview["runs"]!) result.Inlines.Add(Build(run));
@@ -147,14 +147,16 @@ internal sealed class PreviewWindow : Window
     {
         if (run["text"]?.Type == JTokenType.String) return new Run(run.Value<string>("text"));
         string name = run.Value<string>("name")!;
-        if (name == "rax:br") return new LineBreak();
-        if (name == "rax:icon") return new Run("[icon: " + run["options"]?["ref"] + "]");
-        Span span = name is "rax:strong" or "rax:bold" ? new Bold() : name is "rax:em" or "rax:italic" ? new Italic() : new Span();
-        if (name == "rax:code") span.FontFamily = new System.Windows.Media.FontFamily("Consolas");
-        if (name == "rax:link") span.TextDecorations = TextDecorations.Underline;
-        if (!name.StartsWith("rax:", StringComparison.Ordinal)) span.Inlines.Add(new Run("[" + name + "] "));
+        // The built-in markup of either family: rax: (Translations 0.17) or the former one of a 0.24 project (D101.1).
+        string? builtIn = Core.ServerNames.BuiltInMarkup(name);
+        if (builtIn == "br") return new LineBreak();
+        if (builtIn == "icon") return new Run("[icon: " + run["options"]?["ref"] + "]");
+        Span span = builtIn is "strong" or "bold" ? new Bold() : builtIn is "em" or "italic" ? new Italic() : new Span();
+        if (builtIn == "code") span.FontFamily = new System.Windows.Media.FontFamily("Consolas");
+        if (builtIn == "link") span.TextDecorations = TextDecorations.Underline;
+        if (builtIn == null) span.Inlines.Add(new Run("[" + name + "] "));
         foreach (JObject child in (JArray)run["children"]!) span.Inlines.Add(Build(child));
-        if (name == "rax:action")
+        if (builtIn == "action")
         {
             var button = new Button { IsEnabled = false, Content = new TextBlock(span) };
             return new InlineUIContainer(button);

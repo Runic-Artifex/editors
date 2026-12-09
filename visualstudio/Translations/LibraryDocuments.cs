@@ -13,7 +13,8 @@ namespace RunicArtifex.DevKit.VisualStudio.Translations;
 /// Read-only library documents. Go to Definition in an override source answers with the library's source as a
 /// <c>rax-library:</c> URI, which VS Code opens through a content provider. Visual Studio's LSP client opens only files,
 /// so this middle layer of <see cref="RaxLanguageClient"/> reads each such location's text with
-/// <c>rax/libraryDocument</c>, writes it to a read-only file under the extension's temporary directory
+/// <c>rax/libraryDocument</c> (both in the server's spelling, <see cref="ServerNames"/>: a Translations 0.16 server
+/// writes the former scheme, D101.1), writes it to a read-only file under the extension's temporary directory
 /// (<see cref="LibraryCatalogs.DocumentPath"/>) and answers with that file instead. The ranges stay valid because the
 /// text is the same.
 /// </summary>
@@ -25,8 +26,9 @@ internal sealed class LibraryDocuments : ILanguageClientMiddleLayer2<JToken>
     };
 
     private readonly Func<string, object, CancellationToken, Task<JObject>> request;
+    private readonly ServerNames names;
 
-    public LibraryDocuments(Func<string, object, CancellationToken, Task<JObject>> request) { this.request = request; }
+    public LibraryDocuments(Func<string, object, CancellationToken, Task<JObject>> request, ServerNames names) { this.request = request; this.names = names; }
 
     public bool CanHandle(string methodName) => LocationMethods.Contains(methodName);
 
@@ -56,7 +58,7 @@ internal sealed class LibraryDocuments : ILanguageClientMiddleLayer2<JToken>
     {
         string path = LibraryCatalogs.DocumentPath(TranslationsWorkspace.TemporaryDirectory("library"), uri)
             ?? throw new InvalidOperationException("Not a library document URI.");
-        var document = await request("rax/libraryDocument", new { uri }, CancellationToken.None);
+        var document = await request(names.Request("libraryDocument"), new { uri }, CancellationToken.None);
         TranslationsWorkspace.WriteReadOnly(path, document.Value<string>("text") ?? "");
         return new Uri(path).AbsoluteUri;
     }

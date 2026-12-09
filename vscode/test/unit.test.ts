@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSyn
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { importArguments, nearestProjectManifest, projectManifest, serverLaunch, sourceWatchRoots, statusArguments, toolLaunch, translationsCommand, xliffExportArguments, xliffImportDryRunArguments } from "../src/server.js";
-import { previewDescription, renderedPreviewHtml, resolvePreviewHtml } from "../src/preview.js";
+import { builtInMarkup, previewDescription, renderedPreviewHtml, resolvePreviewHtml } from "../src/preview.js";
 import type { Preview } from "../src/preview.js";
 import { PreviewSession, sampleChoices, type PreviewHost, type PreviewState, type Samples } from "../src/preview-session.js";
 import { ForwardedWatchers, type DisposableLike, type WatcherLike } from "../src/watchers.js";
@@ -170,6 +170,14 @@ test("execution-v2 preview selects server rendering and remains inert", async ()
   expect(html).toContain("&lt;script&gt;"); expect(html).not.toContain("<script>");
   expect(html).toContain("aria-disabled=\"true\""); expect(html).toContain("<button disabled>"); expect(html).not.toContain("href=");
   expect(html).toContain("title=\"shop:badge\"");
+});
+
+test("the preview renders the built-in markup of both families: rax: (Translations 0.17) and the former one (0.16, a 0.24 project)", () => {
+  expect([builtInMarkup("rax:strong"), builtInMarkup("runic:strong"), builtInMarkup("shop:badge"), builtInMarkup(undefined)]).toEqual(["strong", "strong", undefined, undefined]);  // rax-rename: keep
+  for (const family of ["rax", "runic"]) {  // rax-rename: keep
+    const html = renderedPreviewHtml({ key: "k", locale: "en", runs: [{ name: `${family}:strong`, children: [{ text: "Bold" }] }, { name: `${family}:br` }, { name: `${family}:action`, children: [{ text: "Retry" }] }] });
+    expect(html).toContain("<strong>Bold</strong><br><button disabled>Retry</button>");
+  }
 });
 
 test("the preview names the requested locale, its resolution, the formatting locale and the time zone, and sets the direction", () => {

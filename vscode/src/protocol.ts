@@ -8,11 +8,54 @@ export const requestedProtocol = 2;
 
 interface InitializeResultLike { capabilities?: { experimental?: unknown; executeCommandProvider?: { commands?: unknown } } }
 
-/** The protocol the server speaks: `experimental.rax.protocol`, or 1 when the server does not advertise one. */
-export function raxProtocol(result: InitializeResultLike | undefined): number {
+/**
+ * The spelling of the protocol's names (D101.1). Translations 0.17 answers `rax/…` requests and `rax.…` commands and
+ * advertises `experimental.rax`. Translations 0.16, which the tool manifest of a 0.24 project starts, answers only the
+ * former spelling ({@link formerNamespace}: its requests, commands and library scheme) and advertises it under
+ * `experimental`. The client sends its initialization options in both spellings, then uses the one the server
+ * advertises, through 1.0.x (D079.13, D093.5). Translations 0.17 reads either spelling and answers in the current one
+ * when both are sent (D096.5).
+ */
+export const currentNamespace = "rax";
+export const formerNamespace = "runic";  // rax-rename: keep
+export type ServerNamespace = typeof currentNamespace | typeof formerNamespace;
+const formerProtocolOption = "runicProtocol";  // rax-rename: keep
+const formerConfigurationSyncOption = "runicConfigurationSync";  // rax-rename: keep
+
+/** The initialization options, in both spellings: the configuration synchronization opt-in and the requested protocol. */
+export function initializationOptions(protocol = requestedProtocol): Record<string, unknown> {
+  return { raxConfigurationSync: true, raxProtocol: protocol, [formerConfigurationSyncOption]: true, [formerProtocolOption]: protocol };
+}
+
+const member = (value: unknown, name: string): unknown => value && typeof value === "object" ? (value as Record<string, unknown>)[name] : undefined;
+const isObject = (value: unknown) => typeof value === "object" && value !== null;
+
+/**
+ * The spelling the server advertises: `experimental.rax`, else the former entry. A server that advertises neither
+ * (Translations 0.13) is read by the spelling of its advertised commands, and the current spelling when it has none.
+ */
+export function serverNamespace(result: InitializeResultLike | undefined): ServerNamespace {
   const experimental = result?.capabilities?.experimental;
-  const rax = experimental && typeof experimental === "object" ? (experimental as { rax?: unknown }).rax : undefined;
-  const protocol = rax && typeof rax === "object" ? (rax as { protocol?: unknown }).protocol : undefined;
+  if (isObject(member(experimental, currentNamespace))) return currentNamespace;
+  if (isObject(member(experimental, formerNamespace))) return formerNamespace;
+  return advertisedCommands(result).some(command => command.startsWith(`${formerNamespace}.`)) ? formerNamespace : currentNamespace;
+}
+
+/** The names a server answers, in its spelling: requests (`rax/message`), commands (`rax.preview`), the library scheme. */
+export interface ServerNames {
+  readonly namespace: ServerNamespace;
+  request(name: string): string;
+  command(name: string): string;
+  readonly libraryScheme: string;
+}
+export function serverNames(namespace: ServerNamespace = currentNamespace): ServerNames {
+  return { namespace, request: name => `${namespace}/${name}`, command: name => `${namespace}.${name}`, libraryScheme: `${namespace}-library` };
+}
+
+/** The protocol the server speaks: `protocol` of its `experimental` entry, or 1 when the server does not advertise one. */
+export function raxProtocol(result: InitializeResultLike | undefined): number {
+  const advertised = member(result?.capabilities?.experimental, serverNamespace(result));
+  const protocol = member(advertised, "protocol");
   return typeof protocol === "number" && Number.isInteger(protocol) && protocol >= 1 ? protocol : 1;
 }
 
@@ -32,10 +75,11 @@ export type Refactoring = "renameInput" | "renameSlot" | "renameResource" | "ext
 export type RefactoringRoute =
   | { kind: "rename" }
   | { kind: "codeAction"; codeActionKind: "refactor.extract" | "refactor.inline"; apply: "first" | "ifSingle" }
-  | { kind: "command"; command: `rax.${Refactoring}` };
+  | { kind: "command"; command: string };
 
-export function refactoringRoute(protocol: number, refactoring: Refactoring): RefactoringRoute {
-  if (protocol < 2) return { kind: "command", command: `rax.${refactoring}` };
+/** The route; a protocol 1 command is named in the server's spelling (`names`, the current one by default). */
+export function refactoringRoute(protocol: number, refactoring: Refactoring, names: ServerNames = serverNames()): RefactoringRoute {
+  if (protocol < 2) return { kind: "command", command: names.command(refactoring) };
   if (refactoring === "extractGroup") return { kind: "codeAction", codeActionKind: "refactor.extract", apply: "first" };
   // One action per ancestor resource of the same locale: VS Code applies a single candidate and lists several.
   if (refactoring === "inlineResource") return { kind: "codeAction", codeActionKind: "refactor.inline", apply: "ifSingle" };

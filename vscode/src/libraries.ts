@@ -2,6 +2,9 @@ import { dirname, join } from "node:path";
 
 /** The URI scheme of the read-only library sources that "Go to Definition" opens from an override source. */
 export const libraryScheme = "rax-library";
+/** The scheme a Translations 0.16 server writes (a 0.24 project), through 1.0.x (D101.1); both open the same way. */
+export const formerLibraryScheme = "runic-library";  // rax-rename: keep
+export const librarySchemes: readonly string[] = [libraryScheme, formerLibraryScheme];
 
 /**
  * The files a restore or an install rewrites (NuGet's restore output, npm/pnpm/Yarn/Bun install state and lockfiles): the

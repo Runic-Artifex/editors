@@ -87,6 +87,9 @@ public static class LibraryCatalogs
 {
     /// <summary>The URI scheme of the read-only library sources that Go to Definition opens from an override source.</summary>
     public const string Scheme = "rax-library";
+    /// <summary>The scheme a Translations 0.16 server writes (a 0.24 project), through 1.0.x (D101.1); both open the same way.</summary>
+    public const string FormerScheme = "runic-library";  // rax-rename: keep
+    public static IReadOnlyList<string> Schemes { get; } = new[] { Scheme, FormerScheme };
     public const string NoCatalog = "No installed package packs a library catalog. Restore the project (dotnet restore, npm install) first.";
 
     /// <summary>Reads the JSON of a <c>rax/libraryCatalogs</c> answer.</summary>
@@ -281,8 +284,10 @@ public static class LibraryCatalogs
         catch (UriFormatException) { return value; }
     }
 
-    /// <summary>True for a <c>rax-library:</c> URI.</summary>
-    public static bool IsLibraryUri(string? uri) => uri != null && uri.StartsWith(Scheme + ":", StringComparison.OrdinalIgnoreCase);
+    /// <summary>True for a <c>rax-library:</c> URI, or one in the former scheme.</summary>
+    public static bool IsLibraryUri(string? uri) => SchemeOf(uri) != null;
+
+    private static string? SchemeOf(string? uri) => uri == null ? null : Schemes.FirstOrDefault(scheme => uri.StartsWith(scheme + ":", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Where Visual Studio, whose LSP client opens only files, shows the library source of a
@@ -292,8 +297,8 @@ public static class LibraryCatalogs
     /// </summary>
     public static string? DocumentPath(string root, string uri)
     {
-        if (!IsLibraryUri(uri)) return null;
-        string rest = uri.Substring(Scheme.Length + 1);
+        if (SchemeOf(uri) is not { } scheme) return null;
+        string rest = uri.Substring(scheme.Length + 1);
         int query = rest.IndexOf('?');
         string path = query >= 0 ? rest.Substring(0, query) : rest;
         string project = (query >= 0 ? DocumentProject(rest.Substring(query + 1)) : null) ?? "";
