@@ -18,6 +18,13 @@ exports.run = async function () {
   const protocol = await api.protocol(en);
   if (process.env.RAX_TRANSLATIONS_PROTOCOL) assert.equal(protocol, Number(process.env.RAX_TRANSLATIONS_PROTOCOL), 'The server does not speak the requested Runic protocol');
   console.log(`Runic protocol ${protocol}`);
+  // D101.1: the client sent both spellings; the pinned Translations 0.17 answers in the current one.
+  assert.equal(await api.serverNamespace(en), 'rax', 'Translations 0.17 advertises experimental.rax to a client that sends both spellings');
+  // D101.2: DevKit 0.24's command IDs run the same commands.
+  const registered = await vscode.commands.getCommands(true);
+  for (const former of ['runic.translations.preview', 'runic.dev.start', 'runic.doctor.run', 'runic.showOutput', 'runic.tools.restore'])  // rax-rename: keep
+    assert.ok(registered.includes(former), `${former} is an alias`);
+  await vscode.commands.executeCommand('runic.translations.showOutput');  // rax-rename: keep
   const position = document.positionAt(document.getText().indexOf('payment ='));
   editor.selection = new vscode.Selection(position, position);
   const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', en);
