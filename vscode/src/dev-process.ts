@@ -6,6 +6,8 @@ import { execFile, spawn, type ChildProcess } from "node:child_process";
  * marker and development pages, and exits with 130.
  */
 export const stopOnInputVariable = "RAX_DEV_STOP_ON_INPUT";
+/** The same request in the former spelling, for a 0.24 tool's `dev`, through 1.0.x (D079.13, D099.3); SDK 0.25 does not report it. */
+export const formerStopOnInputVariable = "RUNIC_DEV_STOP_ON_INPUT";  // rax-rename: keep
 
 /** How long a stop waits for `dev` to stop on its input before it ends the process by force. */
 export const inputStopTimeout = 10_000;
@@ -139,7 +141,7 @@ function signalGroup(pid: number, signal: NodeJS.Signals, kill: Kill): void {
  */
 export function spawnDev(dotnet: string, args: string[], cwd: string, stopOnInput: boolean, env: NodeJS.ProcessEnv = process.env): ChildProcess {
   const childEnv: NodeJS.ProcessEnv = { ...env, DOTNET_NOLOGO: "1" };
-  if (stopOnInput) childEnv[stopOnInputVariable] = "1"; else delete childEnv[stopOnInputVariable];
+  for (const name of [stopOnInputVariable, formerStopOnInputVariable]) if (stopOnInput) childEnv[name] = "1"; else delete childEnv[name];
   return spawn(dotnet, args, { cwd, env: childEnv, stdio: ["pipe", "pipe", "pipe"], windowsHide: true, detached: process.platform !== "win32" });
 }
 
