@@ -91,6 +91,21 @@ public class WindowDebugTests
     }
 
     [Test]
+    public void Cswebui_of_a_024_project_uses_the_former_variable()
+    {
+        // SDK 0.24's dev session and the 0.24 template's CS-WebUI profile ask with the former name; the Window reads only it.
+        var plan = WindowDebug.Plan(NoEnvironment, new Dictionary<string, string> { [WindowDebug.FormerWebUiPortVariable] = "9225" }, () => throw new InvalidOperationException("no free port needed"));
+        Check.Equal(PageHost.CsWebUi, plan.Host);
+        Check.Equal(9225, plan.Port);
+        Check.Equal("9225", plan.Environment["RUNIC_WEBUI_REMOTE_DEBUGGING_PORT"]);  // rax-rename: keep
+        Check.True(!plan.Environment.ContainsKey(WindowDebug.WebUiPortVariable), "a 0.24 Window does not read the new name");
+        var profile = new[] { new KeyValuePair<string, string>("RUNIC_WEBUI_REMOTE_DEBUGGING_PORT", "0") };  // rax-rename: keep
+        var fromProfile = WindowDebug.Plan(NoEnvironment, null, () => 41005, profile);
+        Check.Equal(PageHost.CsWebUi, fromProfile.Host);
+        Check.Equal("41005", fromProfile.Environment[WindowDebug.FormerWebUiPortVariable]);
+    }
+
+    [Test]
     public void Environment_block_is_sorted_and_double_null_terminated()
     {
         var block = WindowDebug.EnvironmentBlock(new Dictionary<string, string> { ["b"] = "2", ["A"] = "1", ["=C:"] = "skip", ["bad\0"] = "x" });
