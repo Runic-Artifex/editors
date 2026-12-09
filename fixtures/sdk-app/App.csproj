@@ -6,6 +6,6 @@
     <RaxApplicationFrontendWindowProject>true</RaxApplicationFrontendWindowProject>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="RunicArtifex.Application.Views.Desktop" Version="0.20.0" />
+    <PackageReference Include="RunicArtifex.Application.Views.Desktop" Version="0.25.0" />
   </ItemGroup>
 </Project>

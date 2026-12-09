@@ -7,6 +7,6 @@
     <RaxApplicationFrontendDirectory>$(MSBuildProjectDirectory)/../shared-ui</RaxApplicationFrontendDirectory>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="RunicArtifex.Application.Views" Version="0.24.0" />
+    <PackageReference Include="RunicArtifex.Application.Views" Version="0.25.0" />
   </ItemGroup>
 </Project>
