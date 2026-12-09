@@ -343,10 +343,10 @@ public class DevSessionTests
     {
         string project = Path.Combine(Path.GetTempPath(), "app", "App.csproj");
         string directory = Path.GetDirectoryName(project)!;
-        var fault = DevOutput.Parse("/app/App.csproj : error RAXDEV1007: The vite development server exited unexpectedly with code 1.", directory, "0.21.0")!;
+        var fault = DevOutput.Parse("/app/App.csproj : error RAPPDEV1007: The vite development server exited unexpectedly with code 1.", directory, "0.21.0")!;  // rax-rename: keep
         Check.Equal(RaxErrorSeverity.Error, fault.Severity);
-        Check.Equal("RAXDEV1007", fault.Code);
-        Check.Equal("RAXDEV1007: The vite development server exited unexpectedly with code 1.", fault.Text);
+        Check.Equal("RAPPDEV1007", fault.Code);  // rax-rename: keep
+        Check.Equal("RAPPDEV1007: The vite development server exited unexpectedly with code 1.", fault.Text);  // rax-rename: keep
         Check.Equal("/app/App.csproj", fault.File);
         Check.Equal(0, fault.Line);
         Check.Equal("https://github.com/Runic-Artifex/runic-sdk/blob/v0.21.0/docs/diagnostics.md#rappdev1007", fault.HelpUri);
@@ -416,7 +416,7 @@ public class DevSessionTests
     {
         // editors#52: dev's [vite] lines of rax-sdk 0.23 (sdk#1212, recorded output around a .NET build).
         var lines = Fixture("dev-output-vite.txt").Replace("\r", "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
-        var problems = new DevProblems("/tmp/t1160/App/App.csproj", noWindow: false, toolVersion: "0.23.0");
+        var problems = new DevProblems("/tmp/t1160/App/App.csproj", noWindow: false, toolVersion: "0.25.0");
         foreach (string line in lines.Take(5)) problems.Add(line);
         var frontend = problems.Entries.Single();
         Check.Equal("RAXVITE008", frontend.Code);
@@ -424,7 +424,7 @@ public class DevSessionTests
         Check.Equal(28, frontend.Line);
         Check.Equal(49, frontend.Column);
         Check.Equal("RAXVITE008: [vite:oxc] [PARSE_ERROR] Expected corresponding JSX closing tag for 'p'.", frontend.Text);
-        Check.Equal("https://github.com/Runic-Artifex/runic-sdk/blob/v0.23.0/docs/diagnostics.md#runicp008", frontend.HelpUri);
+        Check.Equal("https://github.com/Runic-Artifex/sdk/blob/v0.25.0/docs/diagnostics.md#raxvite008", frontend.HelpUri);
         // A .NET build error comes and goes at [dev] Ready; the frontend error stays.
         Check.True(problems.Add(lines[5]), "build error");
         Check.True(problems.Add(lines[6]), "ready drops the build error");
