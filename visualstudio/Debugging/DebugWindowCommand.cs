@@ -120,7 +120,7 @@ internal sealed class DebugWindowCommand : RaxCommandHandler
         var plan = WindowDebug.Plan(visualStudio, session.Window?.Environment, WindowDebug.FreePort, profile?.EnvironmentVariables);
         string from = program.Profile != null ? $" (launch profile {program.Profile})" : "";
         SdkOutput.WriteLine($"Debugging {program.Program} {program.CommandLineArguments} in {program.WorkingDirectory}{from} with {string.Join(" ", plan.Added.Select(pair => pair.Key + "=" + pair.Value))}");
-        // Outside Development the host opens no page endpoint (rax-sdk specs/desktop/development-host-profile.md): say so
+        // Outside Development the host opens no page endpoint (sdk specs/desktop/development-host-profile.md): say so
         // now, and wait only briefly instead of until the Window closes (the 0.24 VM run, profile "Mock data" in Staging).
         var host = plan.HostEnvironment;
         bool fromProfile = profile?.EnvironmentVariables.Any(pair => string.Equals(pair.Key, host.Variable, StringComparison.OrdinalIgnoreCase)) == true;

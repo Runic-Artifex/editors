@@ -7,9 +7,9 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Import .resx or i18next Catalog…: migration through the local tool's importer (the Translations
+/// Tools → Runic Artifex → Import .resx or i18next Catalog…: migration through the local tool's importer (the Translations
 /// Editor's too), as VS Code's <c>rax.translations.importCatalog</c>. A dry run first, whose per-message outcome goes to
-/// the Runic Translations Output pane, then the import after confirmation, optionally overwriting existing text.
+/// the Runic Artifex Translations Output pane, then the import after confirmation, optionally overwriting existing text.
 /// </summary>
 internal sealed class ImportCatalogCommand : RaxCommandHandler
 {

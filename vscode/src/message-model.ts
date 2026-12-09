@@ -1,4 +1,4 @@
-// Copied from rax-translations-sdk 0.11.0 (apps/translations-editor/Frontend/src/lib/message-model.ts): the message
+// Copied from Translations 0.11.0 (apps/translations-editor/Frontend/src/lib/message-model.ts): the message
 // artifact model of the language server's rax.preview result. Keep it in step with the supported Translations release.
 export const inputTypes = ["string", "bool", "int64", "decimal", "date", "time", "instant", "uuid"] as const;
 export const formatFunctions = ["string", "integer", "number", "date", "time", "datetime", "uuid", "relativeTime"] as const;

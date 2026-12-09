@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace RunicArtifex.DevKit.VisualStudio.Core;
 
-/// <summary>The sections of the Runic tool window, in display order (PARITY §2.2: VS Code's four Runic views).</summary>
+/// <summary>The sections of the Runic Artifex tool window, in display order (PARITY §2.2: VS Code's four Runic Artifex views).</summary>
 public enum RaxSection
 {
     DevSession,
@@ -20,7 +20,7 @@ public sealed class RaxSectionInfo
 
     public RaxSection Section { get; }
     public string Title { get; }
-    /// <summary>Shown only for a solution with a Runic SDK project; Translations-only solutions see the Translations section.</summary>
+    /// <summary>Shown only for a solution with a Runic Artifex SDK project; Translations-only solutions see the Translations section.</summary>
     public bool SdkOnly { get; }
     /// <summary>The slice that fills the section; until then it shows <see cref="ToolWindowSections.Placeholder"/>.</summary>
     public RaxSlice Slice { get; }

@@ -1,8 +1,8 @@
 /**
- * Runic diagnostic codes from `dotnet rax` (`RAXTOOL`, `RAXDEV`, `RAXPKG`, `RAXCLI`), the Bridge generator and build
- * targets (`RAXBRIDGE`), and the Vite plugin (`RAXVITE`: frontend errors after `dev`'s `[vite] ` label, rax-sdk 0.23).
+ * Runic Artifex diagnostic codes from `dotnet rax` (`RAXTOOL`, `RAXDEV`, `RAXPKG`, `RAXCLI`), the Bridge generator and build
+ * targets (`RAXBRIDGE`), and the Vite plugin (`RAXVITE`: frontend errors after `dev`'s `[vite] ` label, SDK 0.23).
  * They reach the Problems panel through the `$msCompile`-based problem matchers of the `dev` and build tasks; each has
- * an entry in rax-sdk's diagnostics catalog under its lowercase code.
+ * an entry in sdk's diagnostics catalog under its lowercase code.
  */
 /** The former families, which a tool of 0.24 or earlier prints (D079.13, D093.5). */
 const formerCodeFamilies = "RUNICBRIDGE|RAPPCLI|RAPPDEV|RAPPPKG|RCLI|RUNICP";  // rax-rename: keep

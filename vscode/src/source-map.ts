@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 /**
  * The development source map that the Bridge generator writes to
  * `obj/<Configuration>/<TargetFramework>/rax-bridge/sources.json` (RunicArtifex.Application.Views README, "Development source map").
- * Its format ID is `rax.views.bridge-sources/1` from rax-sdk 0.21; `rax-bridge-sources/1` is the 0.20 ID, which
+ * Its format ID is `rax.views.bridge-sources/1` from SDK 0.21; `rax-bridge-sources/1` is the 0.20 ID, which
  * this extension keeps reading so that it works with both. Other versions are rejected.
  */
 export interface SourceLocation { file: string; line: number; column: number }

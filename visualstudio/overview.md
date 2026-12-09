@@ -1,19 +1,19 @@
-# Runic DevKit for Visual Studio
+# Runic Artifex DevKit for Visual Studio
 
-Runic DevKit is the Visual Studio 2026 (18.x, x64) extension for the
-[Runic SDK](https://github.com/Runic-Artifex) and Runic Translations. Before 1.0, a
+DevKit is the Visual Studio 2026 (18.x, x64) extension for the
+[Runic Artifex SDK](https://github.com/Runic-Artifex) and Runic Artifex Translations. Before 1.0, a
 minor release can still change its commands and environment variables; the
 release notes list every change.
 
-## Runic SDK
+## Runic Artifex SDK
 
-In a solution with a Runic SDK project, **Tools → Runic** and the **Runic** tool
-window (**View → Other Windows → Runic**) bring the Runic SDK's development loop:
+In a solution with a Runic Artifex SDK project, **Tools → Runic Artifex** and the **Runic Artifex** tool
+window (**View → Other Windows → Runic Artifex**) bring the Runic Artifex SDK's development loop:
 
 - start and stop `dotnet rax dev` (with or without its Window), follow its
   session in the tool window's **Dev Session** section and the status bar, and
   read its diagnostics in the Error List;
-- F5 and Ctrl+F5 of a Runic startup project offer to start `dev --no-window`
+- F5 and Ctrl+F5 of a Runic Artifex startup project offer to start `dev --no-window`
   first;
 - **Debug the Window**: the Window's C# code and its page in one debugging
   session, and **Attach to the Page (JavaScript)** for a running page;
@@ -22,9 +22,9 @@ window (**View → Other Windows → Runic**) bring the Runic SDK's development 
 - the **ViewModels** tree of the development source map, which opens the C#
   members.
 
-## Runic Translations
+## Translations
 
-Direct `.mf2` and grouped `.ramf2` translation resources get the Runic language
+Direct `.mf2` and grouped `.ramf2` translation resources get the Runic Artifex language
 server's features in the editor:
 
 - highlighting, diagnostics for every file of the project, completion, hover with
@@ -33,15 +33,15 @@ server's features in the editor:
   and MF2 locals, and with Translations 0.14 of inputs and slot references;
 - **Extract group** and **Inline into the ancestor resource** in the light bulb
   (Translations 0.14);
-- **Tools → Runic → Preview Message**: a native message preview with locale,
+- **Tools → Runic Artifex → Preview Message**: a native message preview with locale,
   pseudo-locale, sample-value, regional-locale and time-zone selectors;
 - XLIFF export and import, .resx and i18next catalog import, library message
   overrides, and each locale's coverage in the tool window's **Translations**
   section;
 - unsaved `rax.json` edits take part in diagnostics, preview and refactorings.
 
-Settings are in **Tools → Options → Runic DevKit**; the tools' output goes to the
-**Runic SDK** and **Runic Translations** Output panes.
+Settings are in **Tools → Options → Runic Artifex DevKit**; the tools' output goes to the
+**Runic Artifex SDK** and **Runic Artifex Translations** Output panes.
 
 ## Requirements
 
@@ -62,10 +62,10 @@ for the releases each extension version supports.
 ## Moving from Runic MF2 Translations
 
 Up to 0.21 this extension was **Runic MF2 Translations**
-(`Runic.Artifex.Translations.Rmf2`). Visual Studio installs Runic DevKit next to it,
+(`Runic.Artifex.Translations.Rmf2`). Visual Studio installs DevKit next to it,
 so uninstall Runic MF2 Translations in **Extensions → Manage Extensions →
-Installed**, then restart Visual Studio. Runic DevKit shows an InfoBar when it
-finds the former extension. See [Moving from Runic MF2 Translations](https://github.com/Runic-Artifex/editors/blob/main/visualstudio/README.md#moving-from-rax-mf2-translations).
+Installed**, then restart Visual Studio. DevKit shows an InfoBar when it
+finds the former extension. See <a href="https://github.com/Runic-Artifex/editors/blob/main/visualstudio/README.md#moving-from-runic-mf2-translations">Moving from Runic MF2 Translations</a>. <!-- rax-rename: keep -->
 
 ## Releases and support
 

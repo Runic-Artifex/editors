@@ -56,7 +56,7 @@ public sealed class SourceMember
 /// </summary>
 public sealed class SourceMap
 {
-    /// <summary>The accepted format IDs: rax-sdk 0.21's, then the 0.20 one.</summary>
+    /// <summary>The accepted format IDs: SDK 0.21's, then the 0.20 one.</summary>
     /// <remarks>The former IDs of 0.21-0.24 and 0.20 are read through 1.0.x (D079.13).</remarks>
     public static IReadOnlyList<string> Formats { get; } = new[] { "rax.views.bridge-sources/1", "runic.views.bridge-sources/1", "runic-bridge-sources/1" };  // rax-rename: keep
     /// <summary>The folder under <c>obj/&lt;Configuration&gt;/&lt;TargetFramework&gt;/</c>: the current one, or the former one before 0.25.</summary>

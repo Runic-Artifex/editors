@@ -3,7 +3,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 
 /**
  * A `Project` profile of `Properties/launchSettings.json`: the keys `dotnet run`, Visual Studio, Rider and the C#
- * debugger all read, and the optional `rax` object only Runic DevKit reads (design/ide-run-debug §3.2, D084.4).
+ * debugger all read, and the optional `rax` object only Runic Artifex DevKit reads (design/ide-run-debug §3.2, D084.4).
  */
 export interface LaunchProfile {
   name: string;

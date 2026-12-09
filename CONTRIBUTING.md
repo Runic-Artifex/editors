@@ -18,7 +18,7 @@ pushing:
 
 The VS Code host test and CI run the language server of the
 `RunicArtifex.Translations.Tool` release in `.config/dotnet-tools.json`, restored from
-NuGet; neither builds rax-translations-sdk. To test against a local server build,
+NuGet; neither builds translations. To test against a local server build,
 set `RAX_TRANSLATIONS_SERVER_ASSEMBLY` (VS Code host test) or
 `RAX_TRANSLATIONS_SERVER` (Visual Studio) to its `RunicArtifex.Translations.Tool.dll`.
 
@@ -27,7 +27,7 @@ set `RAX_TRANSLATIONS_SERVER_ASSEMBLY` (VS Code host test) or
 Pin exact versions: npm dependencies through `vscode/bun.lock`, NuGet packages
 in the project with `visualstudio/packages.lock.json`, actions by commit SHA with
 the version in a comment. Do not adopt a third-party npm or NuGet package version,
-action version or tool release published the same day; first-party Runic packages
+action version or tool release published the same day; first-party Runic Artifex packages
 are exempt.
 
 ## Releases

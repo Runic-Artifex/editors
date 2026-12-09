@@ -10,7 +10,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// </summary>
 public static class RaxCommandIds
 {
-    /// <summary>guidRaxCommands. New with the Runic DevKit identity (0.22).</summary>
+    /// <summary>guidRaxCommands. New with the DevKit identity (0.22).</summary>
     public const string CommandSet = "95a991f7-e4e2-4ce5-ad24-454213efa92f";
 
     // Translations. 0x0100 and 0x0101 were the two commands of Runic MF2 Translations, which kept their DTE names until
@@ -25,7 +25,7 @@ public static class RaxCommandIds
     public const int ShowTranslationStatus = 0x0107;
     public const int RefreshTranslationStatus = 0x0108;
 
-    // Runic SDK: dotnet rax dev.
+    // Runic Artifex SDK: dotnet rax dev.
     public const int StartDev = 0x0200;
     public const int StartDevNoWindow = 0x0201;
     public const int StopDev = 0x0202;
@@ -33,19 +33,19 @@ public static class RaxCommandIds
     public const int OpenSessionFile = 0x0204;
     public const int ShowSdkOutput = 0x0205;
 
-    // Runic SDK: doctor and ViewModels.
+    // Runic Artifex SDK: doctor and ViewModels.
     public const int RunDoctor = 0x0210;
     public const int RefreshViewModels = 0x0220;
 
-    // Runic SDK: debugging.
+    // Runic Artifex SDK: debugging.
     public const int DebugWindow = 0x0230;
     public const int AttachToPage = 0x0231;
 
-    // The Runic tool window and settings.
+    // The Runic Artifex tool window and settings.
     public const int ShowToolWindow = 0x0300;
     public const int OpenOptions = 0x0301;
 
-    /// <summary>The Runic tool window's toolbar (a ToolWindowToolbar menu in the same command set).</summary>
+    /// <summary>The Runic Artifex tool window's toolbar (a ToolWindowToolbar menu in the same command set).</summary>
     public const int ToolWindowToolbar = 0x1000;
 }
 
@@ -83,7 +83,7 @@ public sealed class RaxCommand
     /// <summary>A fixed DTE command name, for the commands that already had one.</summary>
     public string? CanonicalName { get; }
     /// <summary>
-    /// A Runic SDK command: visible only by <see cref="RaxActivation.ShowsSdkFeatures"/>, and DefaultInvisible in
+    /// A Runic Artifex SDK command: visible only by <see cref="RaxActivation.ShowsSdkFeatures"/>, and DefaultInvisible in
     /// <c>Commands.vsct</c> so that it stays hidden before the package loads.
     /// </summary>
     public bool SdkOnly { get; }
@@ -119,7 +119,7 @@ public static class RaxCommandCatalog
     public static RaxCommand Get(int id) => All.FirstOrDefault(command => command.Id == id)
         ?? throw new ArgumentOutOfRangeException(nameof(id), $"0x{id:X4} is not a Runic Artifex command.");
 
-    /// <summary>Whether the command shows: Translations and general commands always, Runic SDK commands by <see cref="RaxActivation.ShowsSdkFeatures"/>.</summary>
+    /// <summary>Whether the command shows: Translations and general commands always, Runic Artifex SDK commands by <see cref="RaxActivation.ShowsSdkFeatures"/>.</summary>
     public static bool IsVisible(int id, bool scanned, int sdkProjects) => !Get(id).SdkOnly || RaxActivation.ShowsSdkFeatures(scanned, sdkProjects);
 
     /// <summary>What a stub says when it runs before its slice lands. Stubs normally stay hidden.</summary>

@@ -8,7 +8,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core.Tests;
 
 /// <summary>
 /// The Dev Session section's frontend dependencies (devtools-library-dx S9) as VS Code's dependency tree shows them: the
-/// session file's <c>dependencies[]</c> (rax-sdk 0.24), the build's graph file, and sessions before 0.24 without them.
+/// session file's <c>dependencies[]</c> (SDK 0.24), the build's graph file, and sessions before 0.24 without them.
 /// </summary>
 public class FrontendDependenciesTests
 {

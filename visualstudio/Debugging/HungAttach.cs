@@ -89,7 +89,7 @@ internal static class HungAttach
 }
 
 /// <summary>
-/// A page attach that failed after DevKit stopped waiting for it or Visual Studio started to close. The Runic SDK
+/// A page attach that failed after DevKit stopped waiting for it or Visual Studio started to close. The Runic Artifex SDK
 /// pane has said so already; callers report it there only, never in a message box, which would keep a closing Visual
 /// Studio open (editors#44).
 /// </summary>

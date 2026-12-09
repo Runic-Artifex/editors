@@ -90,7 +90,7 @@ public sealed class DevDebugEndpoint
 }
 
 /// <summary>
-/// <c>obj/rax/dev-session.json</c>, which <c>dotnet rax dev</c> writes (rax-sdk <c>tools/RunicArtifex.Tool/README.md</c>,
+/// <c>obj/rax/dev-session.json</c>, which <c>dotnet rax dev</c> writes (sdk <c>tools/RunicArtifex.Tool/README.md</c>,
 /// "Session file"; VS Code: <c>vscode/src/dev-session.ts</c> <c>DevSession</c>). Later versions of the schema only add
 /// properties, which the reader ignores.
 /// </summary>
@@ -117,7 +117,7 @@ public sealed class DevSessionFile
     /// <summary>Endpoints the environment asks for that the engine does not open, with the reason; since 0.20.</summary>
     public IReadOnlyList<DevDebugEndpoint> UnavailableDebugEndpoints { get; private set; } = Array.Empty<DevDebugEndpoint>();
     /// <summary>
-    /// The frontend packages the page depends on, dependencies first; since rax-sdk 0.24. Null for a file of an older
+    /// The frontend packages the page depends on, dependencies first; since SDK 0.24. Null for a file of an older
     /// <c>dev</c>, which has no <c>dependencies</c> (then the build's graph file is read instead).
     /// </summary>
     public IReadOnlyList<DevDependency>? Dependencies { get; private set; }
@@ -265,7 +265,7 @@ public sealed class FileSystemDevSessionSource : IDevSessionSource, IDevStoppedS
 
     public void Touch(string path)
     {
-        // As rax-sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change
+        // As sdk's DevSession.Stop: an empty file, and its time set, since rewriting an empty file need not change
         // it. The directory is not created: without obj/rax (a clean), the next build runs anyway.
         File.WriteAllBytes(path, Array.Empty<byte>());
         File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
@@ -325,7 +325,7 @@ public static class DevSessions
         => Path.Combine(Path.GetDirectoryName(project) ?? "", "obj", (tool ?? RaxTools.DefaultCore).Former ? "runic" : "rax", "dev-session.json");  // rax-rename: keep
 
     /// <summary>
-    /// The stamp that <c>dotnet rax dev</c> touches when it stops (rax-sdk <c>DevSession.StoppedStampName</c>).
+    /// The stamp that <c>dotnet rax dev</c> touches when it stops (sdk <c>DevSession.StoppedStampName</c>).
     /// Visual Studio's fast up-to-date check compares it with the build's <c>rax-www.stamp</c>, so the next F5 builds
     /// and copies the frontend over the development pages that <c>dev</c> left in <c>www/</c>.
     /// </summary>
@@ -377,7 +377,7 @@ public static class DevSessions
     }
 
     /// <summary>
-    /// Whether the session's <c>dotnet rax dev</c> still runs (rax-sdk's rule): a process with the top-level
+    /// Whether the session's <c>dotnet rax dev</c> still runs (sdk's rule): a process with the top-level
     /// <c>processId</c> runs and its start time matches <c>processStartedAt</c> to within a second, so a reused process
     /// ID reads as stopped. A file without <c>processStartedAt</c> (before 0.20) checks the command line where it can be
     /// read, else the image name (<c>dotnet</c>, <c>RunicArtifex.Tool</c>, <c>rax</c> or <c>RunicArtifex.Tool</c>), as VS Code does. A process whose start time cannot
@@ -426,7 +426,7 @@ public sealed class DevSessionFollower
     private long revision;
 
     /// <param name="stamp">Touches <c>dev-stopped</c>; by default the file system, or <paramref name="source"/> when it is one; null with another source: no stamp.</param>
-    /// <param name="output">Where the touch, or why it failed, is logged (the Runic SDK Output pane).</param>
+    /// <param name="output">Where the touch, or why it failed, is logged (the Runic Artifex SDK Output pane).</param>
     public DevSessionFollower(string project, IDevSessionSource? source = null, string? path = null, IDevStoppedStamp? stamp = null, IRaxOutput? output = null)
     {
         Project = project;

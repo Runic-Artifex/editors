@@ -7,7 +7,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
-/// <summary>Tools → Runic → Restart Language Server (<c>RunicArtifex.RestartLanguageServer</c>).</summary>
+/// <summary>Tools → Runic Artifex → Restart Language Server (<c>RunicArtifex.RestartLanguageServer</c>).</summary>
 internal sealed class RestartLanguageServerCommand : RaxCommandHandler
 {
     public override int Id => RaxCommandIds.RestartLanguageServer;

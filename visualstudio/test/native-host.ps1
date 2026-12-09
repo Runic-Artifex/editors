@@ -1,5 +1,5 @@
-# The native Visual Studio check of Runic DevKit (VS-8; README.md in this folder). It runs in the signed-in desktop
-# session, started by run-native-checks.ps1 (which installs the VSIX first) or by rax-sdk's
+# The native Visual Studio check of Runic Artifex DevKit (VS-8; README.md in this folder). It runs in the signed-in desktop
+# session, started by run-native-checks.ps1 (which installs the VSIX first) or by sdk's
 # run-windows-ui-automation.ps1. It starts its own Visual Studio experimental instance on a temporary copy of
 # fixtures/ and quits it at the end, so no instance with the same root suffix may run. It writes progress to
 # <ReceiptPath>.log, the failure to <ReceiptPath>.error and the result to <ReceiptPath>.
@@ -11,7 +11,7 @@ param(
     [string]$RaxToolVersion = '0.25.0',
     # The VSIX version that must be installed (run-native-checks.ps1 passes the one it installed).
     [string]$ExpectedVersion = '',
-    # A NuGet.config copied into the temporary workspace (the rax-sdk release candidate's, README.md).
+    # A NuGet.config copied into the temporary workspace (the sdk release candidate's, README.md).
     [string]$NuGetConfig = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -66,7 +66,7 @@ function Texts($window) {
     return (@($window.FindAll([Windows.Automation.TreeScope]::Descendants,
         [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Text)) | ForEach-Object {$_.Current.Name}) -join '|')
 }
-# The pre-F5 guard's question: a Visual Studio message box ("Microsoft Visual Studio") whose text starts with "Runic DevKit".
+# The pre-F5 guard's question: a Visual Studio message box ("Microsoft Visual Studio") whose text starts with "Runic Artifex DevKit".
 function Guard-Question {
     $main = (Get-Process -Id $ide.Id).MainWindowHandle
     $windows = @([Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,
@@ -155,7 +155,7 @@ function Write-Session([string]$path, $session) {
 $running = @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $Executable -and $_.CommandLine -match "/RootSuffix\s+$RootSuffix(?:\s|$)" })
 if ($running.Count) { throw "Close the /RootSuffix $RootSuffix instance first (process $($running.ProcessId -join ', ')): this check starts its own." }
 
-# The temporary workspace: fixtures/ramf2 (Translations only) and fixtures/sdk-app (a Runic SDK Window project) in one
+# The temporary workspace: fixtures/ramf2 (Translations only) and fixtures/sdk-app (a Runic Artifex SDK Window project) in one
 # solution, with a tool manifest for the language server (this repository's pin) and RunicArtifex.Tool (doctor). fixtures/ramf2
 # gets a minimal SDK project, so its files are project items, as the refactorings' delete expects.
 $work = Join-Path $env:TEMP ('rax-vs-host-' + [Guid]::NewGuid().ToString('N'))
@@ -177,7 +177,7 @@ try {
     try {
         & dotnet tool restore 2>&1 | ForEach-Object { Note "tool restore: $_" }
         if ($LASTEXITCODE) { throw "dotnet tool restore failed ($LASTEXITCODE)." }
-        # Doctor evaluates the project with the Runic Views targets, which come from the restored packages.
+        # Doctor evaluates the project with the Runic Artifex Views targets, which come from the restored packages.
         & dotnet restore $project 2>&1 | ForEach-Object { Note "restore: $_" }
         if ($LASTEXITCODE) { throw "dotnet restore of the SDK fixture failed ($LASTEXITCODE)." }
         & dotnet new sln -n RaxHost 2>&1 | ForEach-Object { Note "new sln: $_" }
@@ -206,15 +206,15 @@ try {
     if ($installed['Runic.Artifex.Translations.Rmf2']) { throw "Uninstall Runic MF2 Translations (Runic.Artifex.Translations.Rmf2) from the $RootSuffix hive first." }  # rax-rename: keep
     Passed "VSIX $version installed in /RootSuffix $RootSuffix"
 
-    # 2. Visual Studio opens the solution; the package autoloads on the Runic SDK project (UIContext rule).
+    # 2. Visual Studio opens the solution; the package autoloads on the Runic Artifex SDK project (UIContext rule).
     $activity = "$ReceiptPath.activity.xml"
     $ide = Start-Process $Executable -ArgumentList @("`"$solution`"", '/RootSuffix', $RootSuffix, '/Log', "`"$activity`"") -PassThru
-    # rax-sdk's runner ends this process if the task does not finish.
+    # sdk's runner ends this process if the task does not finish.
     @{ processId = $ide.Id; executable = $Executable } | ConvertTo-Json | Set-Content "$ReceiptPath.running"
     Note "devenv $($ide.Id) started on $solution"
     $dte = Wait-For { [VisualStudioAutomation]::FindDte($ide.Id) } 'Visual Studio automation did not register (a first-run or sign-in dialog may be open).' 180
     Wait-For { $dte.Solution.IsOpen -and $dte.Solution.Projects.Count -ge 2 } 'The fixture solution did not open.' 180 | Out-Null
-    # The solution lists ramf2\Translations.csproj first; F5 (5b) starts the Runic SDK project.
+    # The solution lists ramf2\Translations.csproj first; F5 (5b) starts the Runic Artifex SDK project.
     # (dotnet sln puts each project in a solution folder, so the startup project is named by its relative path.)
     Wait-For { $dte.Solution.SolutionBuild.StartupProjects = 'sdk-app\App.csproj'; @($dte.Solution.SolutionBuild.StartupProjects) -contains 'sdk-app\App.csproj' } 'The Runic Artifex SDK project could not be made the startup project.' 60 | Out-Null
     Passed 'solution with a Runic Artifex SDK project opened'
@@ -237,7 +237,7 @@ try {
     if ($unnamed.Count) { Note "Registered without their canonical name: $($unnamed -join ', ')" }
     Passed "$($buttons.Count) commands of Commands.vsct registered"
 
-    # 4. The package loads: RunicArtifex.ShowToolWindow opens the Runic tool window.
+    # 4. The package loads: RunicArtifex.ShowToolWindow opens the Runic Artifex tool window.
     Run-Command 'RunicArtifex.ShowToolWindow'
     $main = [Windows.Automation.AutomationElement]::FromHandle((Get-Process -Id $ide.Id).MainWindowHandle)
     foreach ($section in 'Dev Session', 'ViewModels', 'Doctor', 'Translations') {
@@ -246,7 +246,7 @@ try {
     Passed 'package loaded, Runic Artifex tool window open'
 
     # 5. The dev session follower: a session file of a running stand-in for dotnet rax dev reads as ready, in the
-    #    Runic SDK Output pane and the tool window's Dev Session section; once the process ends, as stopped.
+    #    Runic Artifex SDK Output pane and the tool window's Dev Session section; once the process ends, as stopped.
     $standIn = Start-Process powershell.exe -ArgumentList '-NoProfile', '-NonInteractive', '-Command', 'Start-Sleep -Seconds 900' -WindowStyle Hidden -PassThru
     $session = [ordered]@{
         schema = 'rax.application.tool.dev-session/1'; state = 'ready'; processId = $standIn.Id
@@ -289,7 +289,7 @@ try {
     if ($mode -ne 1) { throw "Cancel in the F5 question still started debugging (debugger mode $mode)." }
     Passed 'F5 asks to start dotnet rax dev --no-window; Cancel starts nothing'
 
-    # 6. Run dotnet rax doctor (the pinned tool) on the project; its summary reaches the Runic SDK pane.
+    # 6. Run dotnet rax doctor (the pinned tool) on the project; its summary reaches the Runic Artifex SDK pane.
     Run-Command 'RunicArtifex.RunDoctor'
     $summary = Wait-Pane 'Runic Artifex SDK' {
         param($text)
@@ -437,7 +437,7 @@ try {
     Wait-For { [IO.File]::ReadAllText("$fixture\de.ramf2") -match '(?m)^details =' } 'The resource rename did not reach de.ramf2.' | Out-Null
     Passed 'F2 on a resource in a mixed workspace asks through window/showMessageRequest; Cancel keeps it, the confirmation renames it'
     # A rename the server refuses (editors#32): Visual Studio closes the rename box, and DevKit shows the server's
-    # reason in an InfoBar and the Runic Translations pane.
+    # reason in an InfoBar and the Runic Artifex Translations pane.
     $refusal = 'Runic Artifex Translations refused the rename: Input names must be identifiers.'
     Rename-At $document '\.input \{\$attempts' 9 'attempts' '9bad'
     Wait-For { InfoBar $refusal } "A refused F2 showed no InfoBar: $refusal" 30 | Out-Null

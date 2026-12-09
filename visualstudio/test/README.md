@@ -1,6 +1,6 @@
 # Visual Studio native check
 
-Runic DevKit for Visual Studio has unit tests of its Core library (`../Core.Tests`, every CI run on Linux and
+Runic Artifex DevKit for Visual Studio has unit tests of its Core library (`../Core.Tests`, every CI run on Linux and
 Windows) and this native check, which runs the installed VSIX in Visual Studio 2026 on a Windows desktop. Hosted CI
 runners have no signed-in desktop, so the check runs by hand on a Windows machine before each release
 ([release runbook](../../eng/release/README.md#publishing-to-the-visual-studio-marketplace)). Parts that need human
@@ -29,13 +29,13 @@ as well as from a console:
    The receipt (`-ReceiptPath`, default `visualstudio/artifacts/native-host-<time>.json`), its `.log` and Visual
    Studio's activity log (`.activity.xml`) stay next to each other.
 
-On the rax-sdk release candidate ([release runbook](../../eng/release/README.md#checklist-on-the-rax-sdk-candidate)),
+On the sdk release candidate ([release runbook](../../eng/release/README.md#checklist-on-the-sdk-candidate)),
 add `-NuGetConfig <home>\rax-candidate\NuGet.config -RaxToolVersion <rax-sdk version>`: the temporary workspace
 then restores the candidate's `RunicArtifex.Tool` from the candidate folder (and everything else from nuget.org) into the
 candidate's own packages folder, and Run Doctor runs it.
 
 Close every Visual Studio instance of that root suffix first: the check starts and quits its own. `-SkipInstall`
-checks the VSIX that is installed already. rax-sdk's `tests/native/RunicArtifex.Desktop.WebViewSmoke/run-windows-ui-automation.ps1`
+checks the VSIX that is installed already. sdk's `tests/native/RunicArtifex.Desktop.WebViewSmoke/run-windows-ui-automation.ps1`
 can also start `native-host.ps1` (`-AutomationScript`) once the VSIX is installed; its timeout is at most 240 s.
 
 The first start of a new experimental instance shows Visual Studio's first-run dialogs. Start
@@ -51,15 +51,15 @@ them and the SDK project, and puts the project into a solution with a minimal SD
 | Check | How |
 | --- | --- |
 | The VSIX is installed | Its manifest in the instance's `Extensions` folder has the expected identity and version; the former identity is absent |
-| The solution opens | DTE reports the solution with the Runic SDK project |
+| The solution opens | DTE reports the solution with the Runic Artifex SDK project |
 | Commands | Every button of `Commands.vsct` is registered (command set and ID). The receipt lists those Visual Studio does not name: commands placed only on the tool window's toolbar (Refresh ViewModels, Refresh Translation Status) |
-| The package loads | `RunicArtifex.ShowToolWindow` opens the Runic tool window with its Dev Session, ViewModels, Doctor and Translations sections (UI Automation) |
-| Dev session followed | A session file (`obj/rax/dev-session.json`, state `ready`, Window owned by the IDE) of a running stand-in process reads as ready in the Runic SDK Output pane and the Dev Session section; Open the dev Session File opens it; when the process ends, the session reads as stopped |
+| The package loads | `RunicArtifex.ShowToolWindow` opens the Runic Artifex tool window with its Dev Session, ViewModels, Doctor and Translations sections (UI Automation) |
+| Dev session followed | A session file (`obj/rax/dev-session.json`, state `ready`, Window owned by the IDE) of a running stand-in process reads as ready in the Runic Artifex SDK Output pane and the Dev Session section; Open the dev Session File opens it; when the process ends, the session reads as stopped |
 | F5 asks first | With no `dev --no-window` running, F5 (a key press posted to Visual Studio's window) shows the D070.6 question about the project, and Cancel leaves the debugger in design mode |
-| Doctor runs | Run dotnet rax doctor runs the real tool on the project and its summary reaches the Runic SDK pane |
-| Language server | It starts (Runic Translations pane) when an RAMF2 document opens |
+| Doctor runs | Run dotnet rax doctor runs the real tool on the project and its summary reaches the Runic Artifex SDK pane |
+| Language server | It starts (Runic Artifex Translations pane) when an RAMF2 document opens |
 | Translations | Preview Message renders inert rich content, reports and recovers from an invalid number, switches locale and has samples; Restart Language Server keeps an unsaved buffer |
-| Refactorings (protocol 2) | The light bulb's **Inline into ../en.ramf2 (leaves en.ramf2 empty)** empties `account/en.ramf2`; saving it alone keeps it, saving `en.ramf2` too deletes it (closed, no longer a project item). **Extract group** creates it again, and Extract Group into a folder that does not exist (`profile/`) creates the folder and keeps the messages after Save All. An emptied child written into before the save is kept. F2 renames an input in every locale and a slot with its `rax.json` contract; F2 on a resource asks in an InfoBar (`window/showMessageRequest`, the sdk-app's C# makes the workspace mixed): Cancel keeps it, **Rename in resource sources** renames it. F2 to an invalid input name shows the server's refusal in an InfoBar and the Runic Translations pane |
+| Refactorings (protocol 2) | The light bulb's **Inline into ../en.ramf2 (leaves en.ramf2 empty)** empties `account/en.ramf2`; saving it alone keeps it, saving `en.ramf2` too deletes it (closed, no longer a project item). **Extract group** creates it again, and Extract Group into a folder that does not exist (`profile/`) creates the folder and keeps the messages after Save All. An emptied child written into before the save is kept. F2 renames an input in every locale and a slot with its `rax.json` contract; F2 on a resource asks in an InfoBar (`window/showMessageRequest`, the sdk-app's C# makes the workspace mixed): Cancel keeps it, **Rename in resource sources** renames it. F2 to an invalid input name shows the server's refusal in an InfoBar and the Runic Artifex Translations pane |
 
 The stand-in follows the VS Code host test (`vscode/test/run-host.mjs`): a real `dotnet rax dev` needs a frontend
 toolchain and minutes, and the follower only reads the session file and checks the process.
@@ -67,27 +67,27 @@ toolchain and minutes, and the follower only reads the session file and checks t
 ## Manual checklist
 
 Run these on the same machine with a real app (`dotnet new rax-app --frontend react --package-manager bun`, the
-release's templates), in the experimental instance with the VSIX installed. Before the rax-sdk publish, the app comes
-from the rax-sdk release candidate: `rax-candidate\Use-Candidate.ps1 -New <name> -TemplateArguments
-'--frontend','react','--package-manager','bun'` ([release runbook](../../eng/release/README.md#checklist-on-the-rax-sdk-candidate)).
-Row 13's help link names rax-sdk's release tag, which exists only after the publish: open it in the check on the
+release's templates), in the experimental instance with the VSIX installed. Before the sdk publish, the app comes
+from the sdk release candidate: `rax-candidate\Use-Candidate.ps1 -New <name> -TemplateArguments
+'--frontend','react','--package-manager','bun'` ([release runbook](../../eng/release/README.md#checklist-on-the-sdk-candidate)).
+Row 13's help link names sdk's release tag, which exists only after the publish: open it in the check on the
 published packages. Record the Visual Studio version and the result of each line in the release PR.
 
 | # | Area | Do | Expect |
 | --- | --- | --- | --- |
-| 1 | Look | Open View > Other Windows > Runic in the light and the dark theme | Sections, icons and toolbar read in both themes; nothing clipped at 150 % scaling |
-| 2 | Activation | Open a solution without a Runic project, then one with only `.ramf2` files, and open View > Other Windows > Runic in each | Without a Runic project there is no Tools > Runic; with only `.ramf2` files Tools > Runic has the Translations commands, Runic and Options only (no `dev`, doctor or debugging commands), and the tool window and its toolbar show the Translations section and its buttons alone |
-| 3 | Former extension | Install the 0.21 `runic-translations-visualstudio.vsix` beside Runic DevKit | An InfoBar offers to uninstall Runic MF2 Translations |
+| 1 | Look | Open View > Other Windows > Runic Artifex in the light and the dark theme | Sections, icons and toolbar read in both themes; nothing clipped at 150 % scaling |
+| 2 | Activation | Open a solution without a Runic Artifex project, then one with only `.ramf2` files, and open View > Other Windows > Runic Artifex in each | Without a Runic Artifex project there is no Tools > Runic Artifex; with only `.ramf2` files Tools > Runic Artifex has the Translations commands, Runic Artifex and Options only (no `dev`, doctor or debugging commands), and the tool window and its toolbar show the Translations section and its buttons alone |
+| 3 | Former extension | Install the 0.21 `runic-translations-visualstudio.vsix` beside DevKit | An InfoBar offers to uninstall Runic MF2 Translations |
 | 4 | Start failure | Rename `.config/dotnet-tools.json` and open an `.ramf2` file | One InfoBar with "Show output" and the install help |
-| 5 | Options | Tools > Options > Runic DevKit: set the .NET executable and trace level | Run Doctor uses the new executable; the Translations pane shows the trace |
-| 6 | dev | Start dotnet rax dev, then Stop | The Runic SDK pane shows `dev`; Dev Session shows the server, Window, pages; Open the Development Server opens the browser; Stop ends `dev` within 15 s and the session reads as stopped |
-| 7 | dev errors | While `dev` runs, break a C# file (a ViewModel), then fix it; break `Frontend/src/App.tsx`, then fix it | The C# error is an Error List row with file and line that opens the file there; after the fix it goes once the Runic SDK pane shows `[dev] Ready`. The `.tsx` error is an Error List row too (`RAXVITE008`, with file and line; `RunicArtifex.Tool` 0.23 or later), also shown in the Runic SDK pane (Vite's output) and the page's overlay; it goes when the pane shows `[vite] [runic] Frontend errors cleared` |
+| 5 | Options | Tools > Options > DevKit: set the .NET executable and trace level | Run Doctor uses the new executable; the Translations pane shows the trace |
+| 6 | dev | Start dotnet rax dev, then Stop | The Runic Artifex SDK pane shows `dev`; Dev Session shows the server, Window, pages; Open the Development Server opens the browser; Stop ends `dev` within 15 s and the session reads as stopped |
+| 7 | dev errors | While `dev` runs, break a C# file (a ViewModel), then fix it; break `Frontend/src/App.tsx`, then fix it | The C# error is an Error List row with file and line that opens the file there; after the fix it goes once the Runic Artifex SDK pane shows `[dev] Ready`. The `.tsx` error is an Error List row too (`RAXVITE008`, with file and line; `RunicArtifex.Tool` 0.23 or later), also shown in the Runic Artifex SDK pane (Vite's output) and the page's overlay; it goes when the pane shows `[vite] [runic] Frontend errors cleared` |
 | 8 | F5 guard | F5 without `dev --no-window` | The question; Yes starts `dev --no-window` and then the Window, No starts the Window alone, Cancel starts nothing |
 | 9 | F5 up-to-date (sdk#1091) | F5 twice; edit `Frontend/src/App.tsx`, F5; start and stop `dev --no-window`, F5 | The second F5 builds nothing; the edit and the stop each make F5 build, and the Window then shows the production page. Tools > Options > Projects and Solutions > SDK-Style Projects > Up to date checks > Logging level: Verbose names the `RaxFrontend`/`RaxDevSession` items in the Build pane |
-| 10 | Debug the Window | Breakpoints in a ViewModel and in `Frontend/src/*.tsx` (on a line each render runs), then Tools > Runic > Debug the Window; click in the page so that both hit, several times; then stop debugging | Both breakpoints hit in one debugging session, and Visual Studio never hangs on "a debugger operation is taking a long time". The Runic SDK pane says DevKit turned off "Break all processes when one process breaks" and, after the stop, on again; Tools > Options shows it on |
+| 10 | Debug the Window | Breakpoints in a ViewModel and in `Frontend/src/*.tsx` (on a line each render runs), then Tools > Runic Artifex > Debug the Window; click in the page so that both hit, several times; then stop debugging | Both breakpoints hit in one debugging session, and Visual Studio never hangs on "a debugger operation is taking a long time". The Runic Artifex SDK pane says DevKit turned off "Break all processes when one process breaks" and, after the stop, on again; Tools > Options shows it on |
 | 11 | Attach to the page | A Window started with the CDP port (or `dev --browser` in Edge with `--remote-debugging-port`), then Attach to the Page | TSX breakpoints hit |
 | 12 | ViewModels | Build, then click a ViewModel member in the ViewModels section | The C# file opens at the member |
 | 13 | Doctor | Run Doctor on a project with a failing check | The Doctor section and the Error List show it; the help link opens the tool's README |
 | 14 | Translations tools | Export XLIFF, Import XLIFF (Dry Run), Import Catalog, Override Library Message, Show Translation Status | Each writes its result to the Translations pane; library documents open read-only |
 | 15 | Refactoring | In the real app: F2 on an `$input`, a slot and a resource; the light bulb's Extract Group and Inline Resource (Translations 0.14); then Save All, and check Solution Explorer and Git Changes | The edits apply. Visual Studio saves F2's renames at once, open documents included (its LSP client's behaviour); the light bulb's edits stay open and unsaved until saved. After the save, the file Inline Resource emptied is gone from disk, Solution Explorer and the project, and Git Changes shows it deleted |
-| 16 | Keyboard | Open the tool window from View > Other Windows > Runic and from Tools > Runic > Runic with the keyboard; reach its toolbar, every section header and every tree row; Narrator reads the names | Everything is reachable and named; every Tab stop is a section header, a tree, a button or a toolbar item |
+| 16 | Keyboard | Open the tool window from View > Other Windows > Runic Artifex and from Tools > Runic Artifex > Runic Artifex with the keyboard; reach its toolbar, every section header and every tree row; Narrator reads the names | Everything is reachable and named; every Tab stop is a section header, a tree, a button or a toolbar item |

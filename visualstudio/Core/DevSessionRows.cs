@@ -9,7 +9,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// The Dev Session section as VS Code's Dev Session view shows it (<c>vscode/src/sdk.ts</c> <c>devRoots</c>,
 /// <c>devDetails</c>): the state, and while <c>dev</c> runs the development server or watcher, the Window's owner or
 /// process, the pages, the <c>debugEndpoints</c> and the generated clients. With several projects, one project row each.
-/// Also the toolbar's enabled commands and the status text (VS Code's "Runic dev" status bar item).
+/// Also the toolbar's enabled commands and the status text (VS Code's "Runic Artifex dev" status bar item).
 /// </summary>
 public static class DevSessionRows
 {
@@ -151,7 +151,7 @@ public static class DevSessionRows
 }
 
 /// <summary>
-/// Which dev commands the toolbar and the Tools → Runic menu enable, from the snapshots of the solution's projects (VS
+/// Which dev commands the toolbar and the Tools → Runic Artifex menu enable, from the snapshots of the solution's projects (VS
 /// Code's view title buttons with <c>rax.devActive</c>; its Actions quick pick offers Start while <c>dev</c> does not run).
 /// </summary>
 public sealed class DevCommandState

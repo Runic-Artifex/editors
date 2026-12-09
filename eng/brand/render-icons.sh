@@ -2,7 +2,7 @@
 # Renders the store icons of both extensions from the Runic Artifex brand mark (D070.14).
 #   eng/brand/render-icons.sh        rewrite the committed PNG files
 #
-# runic-artifex.svg is a copy of rax-site static/brand/marks/runic-artifex.svg (light variant). The mark sits on a
+# runic-artifex.svg is a copy of site static/brand/marks/runic-artifex.svg (light variant). The mark sits on a
 # rounded tile in the site's --rune-stone colour with a --rune-groove border, so it reads on the light and the dark
 # store pages. Needs ImageMagick 7 (`magick`) with the librsvg delegate. Re-run after the mark changes and commit the
 # PNG files; eng/release/release.test.mjs checks their sizes.

@@ -5,7 +5,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 
 namespace RunicArtifex.DevKit.VisualStudio.Settings;
 
-/// <summary>Tools → Runic → Options...: opens Tools → Options → Runic DevKit (<see cref="RaxOptionsPage"/>).</summary>
+/// <summary>Tools → Runic Artifex → Options...: opens Tools → Options → Runic Artifex DevKit (<see cref="RaxOptionsPage"/>).</summary>
 internal sealed class OpenOptionsCommand : RaxCommandHandler
 {
     public override int Id => RaxCommandIds.OpenOptions;

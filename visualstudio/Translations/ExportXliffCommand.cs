@@ -8,9 +8,9 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.Translations;
 
 /// <summary>
-/// Tools → Runic → Export XLIFF…: <c>rax-translations xliff export</c> of the project (one XLIFF 2.1 document per
+/// Tools → Runic Artifex → Export XLIFF…: <c>rax-translations xliff export</c> of the project (one XLIFF 2.1 document per
 /// translated locale) into a folder the user picks, through the local tool, as VS Code's <c>rax.translations.exportXliff</c>.
-/// The tool's output goes to the Runic Translations Output pane.
+/// The tool's output goes to the Runic Artifex Translations Output pane.
 /// </summary>
 internal sealed class ExportXliffCommand : RaxCommandHandler
 {

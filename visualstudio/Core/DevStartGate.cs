@@ -25,7 +25,7 @@ public static class DevStartGate
     public static DevStartStep Decide(bool ownedRunning, bool stopping)
         => !ownedRunning ? DevStartStep.Start : stopping ? DevStartStep.WaitForStop : DevStartStep.AlreadyRunning;
 
-    /// <summary>The Runic SDK pane's line while Start waits.</summary>
+    /// <summary>The Runic Artifex SDK pane's line while Start waits.</summary>
     public static string Waiting(string projectName, int processId)
         => $"Waiting for dotnet rax dev (process {processId}) to finish stopping before starting it again for {projectName}.";
 
@@ -37,11 +37,11 @@ public static class DevStartGate
     public static string AlreadyRunning(string projectName, int processId, string stateLabel)
         => $"dotnet rax dev (process {processId}) that Visual Studio started for {projectName} is still running ({stateLabel}), so another was not started. Wait for it to get ready, or choose Stop dotnet rax dev first.";
 
-    /// <summary>The Runic SDK pane's line when Start finds <c>dev</c> already running in the requested mode.</summary>
+    /// <summary>The Runic Artifex SDK pane's line when Start finds <c>dev</c> already running in the requested mode.</summary>
     public static string AlreadyActive(string projectName, int? processId, string stateLabel)
         => $"dotnet rax dev{(processId is { } id ? $" (process {id})" : "")} already runs for {projectName} ({stateLabel}); nothing to start.";
 
-    /// <summary>The Runic SDK pane's line when <c>dev</c> exited after a stop and the processes it left running were ended.</summary>
+    /// <summary>The Runic Artifex SDK pane's line when <c>dev</c> exited after a stop and the processes it left running were ended.</summary>
     public static string EndedLeftovers(int count)
         => count == 1
             ? "Ended 1 process that dotnet rax dev left running after it stopped (such as its frontend server)."

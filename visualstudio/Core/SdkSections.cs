@@ -29,7 +29,7 @@ public sealed class TreeRow
 
     public string Label { get; }
     public RowIcon Icon { get; }
-    /// <summary>The Runic SDK project the row belongs to.</summary>
+    /// <summary>The Runic Artifex SDK project the row belongs to.</summary>
     public string? Project { get; }
     public string? Description { get; set; }
     public string? Tooltip { get; set; }
@@ -44,7 +44,7 @@ public sealed class TreeRow
     public override string ToString() => Description != null ? $"{Label} — {Description}" : Label;
 }
 
-/// <summary>What the tool window knows about one Runic SDK project of the solution.</summary>
+/// <summary>What the tool window knows about one Runic Artifex SDK project of the solution.</summary>
 public sealed class SdkProjectState
 {
     public SdkProjectState(string project, bool isWindow = true) { Project = project; IsWindow = isWindow; }
@@ -93,7 +93,7 @@ public static class SdkSections
     public const string NoWindowProjectTooltip = "dotnet rax dev runs a Window project (RaxApplicationFrontendWindowProject, or an executable). The projects found here are libraries or tests; open the solution or folder of the Window project that references them.";
 
     /// <summary>
-    /// Why no dev command has a target: no Runic SDK project at all, or only libraries and test projects (VS Code's
+    /// Why no dev command has a target: no Runic Artifex SDK project at all, or only libraries and test projects (VS Code's
     /// <c>pick</c> message).
     /// </summary>
     public static string NoWindowProject(IReadOnlyList<string> libraries)

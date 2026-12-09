@@ -1,11 +1,11 @@
-# Runic DevKit for VS Code
+# Runic Artifex DevKit for VS Code
 
 Before 1.0, a minor release can still change commands and settings; the
 release notes list every change.
 
 ## Install
 
-- **VS Code Marketplace** (from 0.22.0): search for **Runic DevKit** in the
+- **VS Code Marketplace** (from 0.22.0): search for **Runic Artifex DevKit** in the
   Extensions view, open
   [runic-artifex.runic-devkit](https://marketplace.visualstudio.com/items?itemName=runic-artifex.runic-devkit),
   or run `code --install-extension runic-artifex.runic-devkit`. Release
@@ -13,22 +13,22 @@ release notes list every change.
   Pre-Release Version** to get them.
 - **VSIX file:** download `runic-devkit.vsix` from the
   [GitHub releases](https://github.com/Runic-Artifex/editors/releases) of
-  rax-editors and run `code --install-extension runic-devkit.vsix` (or
+  editors and run `code --install-extension runic-devkit.vsix` (or
   **Extensions: Install from VSIX…**). `SHA256SUMS` and a build-provenance
   attestation come with each release.
-- **Open VSX:** Runic DevKit is not on Open VSX for now. In VSCodium, Cursor,
+- **Open VSX:** DevKit is not on Open VSX for now. In VSCodium, Cursor,
   Windsurf and other editors that install from Open VSX, install the VSIX file
   from the GitHub release.
 
-One extension for the Runic SDK and Runic Translations:
+One extension for the Runic Artifex SDK and Runic Artifex Translations:
 
-- **Runic SDK** (in a workspace with a Runic SDK project): start and stop
+- **Runic Artifex SDK** (in a workspace with a Runic Artifex SDK project): start and stop
   `dotnet rax dev` and follow it through its session file, F5 of the Window
   under the debugger with `dotnet rax dev --no-window`, `dotnet rax doctor`
-  results, Runic diagnostics with code actions, and a ViewModels tree from the
+  results, Runic Artifex diagnostics with code actions, and a ViewModels tree from the
   development source map that opens the C# members.
 - **Translations** (in every workspace): direct `.mf2` and grouped `.ramf2`
-  resources through the shared Runic language server: highlighting,
+  resources through the shared Runic Artifex language server: highlighting,
   diagnostics, symbols, folding, completion, hover, definition/reference
   navigation, formatting and versioned resource edits, the message preview,
   XLIFF, library overrides and translation status. It synchronizes open
@@ -41,13 +41,13 @@ This extension has had three identities:
 
 | Releases | Name | Extension ID | VSIX |
 | --- | --- | --- | --- |
-| 0.22 and later | **Runic DevKit** | `runic-artifex.runic-devkit` | `runic-devkit.vsix` |
+| 0.22 and later | **Runic DevKit**, since 0.25 **Runic Artifex DevKit** | `runic-artifex.runic-devkit` | `runic-devkit.vsix` |
 | 0.20–0.21 | Runic | `runic-artifex.runic` | `runic.vsix` |
 | up to 0.11 | Runic MF2 Translations (Translations only) | `runic-artifex.runic-translations` | `runic-translations.vsix` |
 
 0.22 only renames the extension, before its first Marketplace listing: its
 commands, settings, views and Command Palette titles stay the same. Since 0.20
-Translations-only workspaces use the same extension; the Runic SDK views stay
+Translations-only workspaces use the same extension; the Runic Artifex SDK views stay
 hidden there. VS Code treats each identity as another extension, so a `.vsix`
 install does not replace the former one:
 
@@ -55,10 +55,10 @@ install does not replace the former one:
    `code --uninstall-extension runic-artifex.runic` and
    `code --uninstall-extension runic-artifex.runic-translations`). While one is
    installed, both register the same `runic.*` commands and start a language
-   server for the same files. On activation Runic DevKit shows one notification
+   server for the same files. On activation DevKit shows one notification
    that names the former extensions it finds and offers to uninstall them; reload
    the window afterwards.
-2. Install Runic DevKit from the Marketplace or the release ([Install](#install))
+2. Install DevKit from the Marketplace or the release ([Install](#install))
    (`code --install-extension runic-devkit.vsix`).
 
 From Runic MF2 Translations, settings and commands also moved to the `rax.`
@@ -76,14 +76,14 @@ The Command Palette titles are unchanged (`Runic: Preview Message`).
 
 ## Moving to the Runic Artifex tool IDs
 
-Runic Artifex renames its tools (rax-sdk 0.25, Translations 0.17):
+Runic Artifex renames its tools (SDK 0.25, Translations 0.17):
 
 | Tool | Former ID and command | Since the rename |
 | --- | --- | --- |
-| Runic SDK tool | `RunicArtifex.Tool`, `dotnet rax …` | `RunicArtifex.Tool`, `dotnet rax …` (`rax …` when global) |
-| Translations tool | `RunicArtifex.Translations.Tool`, `rax-translations` | `RunicArtifex.Translations.Tool`, `rax-translations` |
+| Runic Artifex SDK tool | `dotnet-runic`, `dotnet runic …` | `RunicArtifex.Tool`, `dotnet rax …` (`rax …` when global) | <!-- rax-rename: keep -->
+| Translations tool | `dotnet-runic-translations`, `runic-translations` | `RunicArtifex.Translations.Tool`, `rax-translations` | <!-- rax-rename: keep -->
 
-Runic DevKit runs whichever IDs the workspace's tool manifest lists
+DevKit runs whichever IDs the workspace's tool manifest lists
 (`.config/dotnet-tools.json` or, since .NET 10, `dotnet-tools.json` at the root).
 When a manifest lists both, the new one runs. The dev session file is
 `obj/rax/dev-session.json` with `RunicArtifex.Tool` and `obj/rax/` with
@@ -96,24 +96,24 @@ a notification offers the move once per workspace. Before the rename ships it sh
 nothing. `rax migrate` rewrites the project: the tool manifest, package
 references, MSBuild names, namespaces, `rax.json` and catalogs. **Migrate to
 Runic Artifex** runs `rax migrate --dry-run --json` in the manifest's folder,
-writes the report to the **Runic Translations** output channel and asks before it runs `rax migrate`.
+writes the report to the **Runic Artifex Translations** output channel and asks before it runs `rax migrate`.
 Commit or stash your changes first: `migrate` refuses a dirty Git tree. Without
 the tool, run it once with `dnx RunicArtifex.Tool migrate --dry-run`, then
-without `--dry-run`. Runic DevKit's own command and setting names stay as they
+without `--dry-run`. DevKit's own command and setting names stay as they
 are.
 
-## Runic SDK features
+## Runic Artifex SDK features
 
 ### Workspace detection
 
-A workspace folder has a Runic SDK project when a `.csproj` up to four levels
+A workspace folder has a Runic Artifex SDK project when a `.csproj` up to four levels
 below it (not in `bin`, `obj`, `node_modules`, `artifacts`, `dist`, `www` or a
-dot directory) is a Runic Views Window project
+dot directory) is a Runic Artifex Views Window project
 (`RaxApplicationFrontendWindowProject`) or references a `RunicArtifex.Application.*`,
 `RunicArtifex.Desktop*` or `RunicArtifex.Platform.*` package or project. Only then does the
-**Runic** view container show **Dev Session**, **ViewModels** and **Doctor**, and
-the status bar **Runic dev** item. A project that references only Runic
-Translations packages is not a Runic SDK project. The **Translations** view shows
+**Runic Artifex** view container show **Dev Session**, **ViewModels** and **Doctor**, and
+the status bar **Runic Artifex dev** item. A project that references only Runic Artifex
+Translations packages is not a Runic Artifex SDK project. The **Translations** view shows
 in any workspace with a `rax.json`. Adding or removing a project file updates
 the views.
 
@@ -230,7 +230,7 @@ page breakpoint, use the template's "Window + WebView2 (Windows)" or "Window +
 WebKitGTK (Linux)" compound, or attach to the page yourself.
 
 When the `dev` that F5 started exits before its session is ready, F5 stops at
-once with `dev`'s exit code and last output lines (all of them in the Runic
+once with `dev`'s exit code and last output lines (all of them in the Runic Artifex
 output and the task terminal). On a fresh clone whose local tools aren't
 restored (`Run "dotnet tool restore" …`), the error offers **Restore tools**,
 which runs `dotnet tool restore` in the project's folder as a task; press F5
@@ -238,7 +238,7 @@ again afterwards. DevKit doesn't restore by itself. The template's `Window`
 configuration restores the tools in its `preLaunchTask`.
 
 **Run and Debug** lists one `runic` entry per Window project and `Project`
-launch profile ("Runic: Acme.App (Mock data)"; "Runic: Acme.App" when the
+launch profile ("Runic Artifex: Acme.App (Mock data)"; "Runic Artifex: Acme.App" when the
 project has one profile or none), under the project's folder, and a new
 `launch.json` gets the same entries.
 
@@ -304,7 +304,7 @@ template's "Window") reads the first profile but not `StartArguments`; give it
 A Window project's page can import the frontend packages of other projects: a
 client library's package or a JavaScript workspace package
 ([Library packages](https://github.com/Runic-Artifex/runic-sdk/blob/v0.24.0/packages/dotnet/Runic.Application.Views/README.md#library-packages),
-rax-sdk 0.24). The **Dev Session** view lists them under **Frontend
+SDK 0.24). The **Dev Session** view lists them under **Frontend
 dependencies**, dependencies first, one row per package with its owning project,
 its state and how `dev` keeps it current: `built`, `building`, `failed` (with
 `dev`'s message below it), `not built` (an exported file is missing), `source`
@@ -340,19 +340,19 @@ your click, and `dotnet build`, `dev` and F5 install and build through MSBuild
 anyway. Workspace trust applies, since the extension does not run in Restricted
 Mode.
 
-### Doctor and Runic diagnostics
+### Doctor and Runic Artifex diagnostics
 
 **Run dotnet rax doctor** runs `dotnet rax doctor --format json --fail-on never`
 for the project and lists every check in the **Doctor** view, failures first,
 with its remediation. Failing checks and warnings also appear in the Problems
 panel on the project file; their quick fix **Run dotnet rax doctor again**
-checks again. Diagnostics with Runic codes (`RAXBRIDGE`, `RAXDEV`, `RAXTOOL`,
+checks again. Diagnostics with Runic Artifex codes (`RAXBRIDGE`, `RAXDEV`, `RAXTOOL`,
 `RAXPKG`, `RAXCLI`), from the `dev` and build tasks' problem matchers, get the quick
-fix **Show <code> in the Runic diagnostics catalog**, which opens the code's entry
+fix **Show <code> in the Runic Artifex diagnostics catalog**, which opens the code's entry
 at the release tag of the project's `RunicArtifex.Tool` tool; `RAXDEV1007`,
 `RAXDEV1008` and `RAXTOOL1009` also offer to run doctor.
 
-The frontend workspace and dependency diagnostics of rax-sdk 0.24 point at the
+The frontend workspace and dependency diagnostics of SDK 0.24 point at the
 file to change and offer the change:
 
 | Code | Quick fixes |
@@ -388,22 +388,22 @@ status bar coverage does.
 
 | Command | What it does |
 | --- | --- |
-| Runic: Start dotnet rax dev | The development server and the Window |
-| Runic: Start dotnet rax dev --no-window (frontend only) | The frontend; the debugger starts the Window |
-| Runic: Stop dotnet rax dev | Ends the task, or a `dev` started in a terminal |
-| Runic: Debug the Window (F5 with dotnet rax dev --no-window) | The template's `Window` configuration, or the extension's |
-| Runic: Open the Development Server | The session's development server in the browser |
-| Runic: Open the dev Session File | `obj/rax/dev-session.json` |
-| Runic: dotnet rax dev Actions… | The status bar item's choices |
-| Runic: Run dotnet rax doctor | The Doctor view and Problems |
-| Runic: Build Frontend Dependencies (dotnet build) | Builds the Window project, and with it its frontend packages |
-| Runic: Install Frontend Dependencies | The workspace's locked install, after you confirm |
-| Runic: Show Frontend Dependencies | The **Dev Session** view's dependency tree |
-| Runic: Open package.json | From a dependency row |
-| Runic: Run Package Manager | From the `RAXBRIDGE026` quick fix |
-| Runic: Refresh ViewModels | Rereads the development source map |
-| Runic: Open C# Member | From the ViewModels view |
-| Runic: Refresh Translation Status | The Translations view |
+| Runic Artifex: Start dotnet rax dev | The development server and the Window |
+| Runic Artifex: Start dotnet rax dev --no-window (frontend only) | The frontend; the debugger starts the Window |
+| Runic Artifex: Stop dotnet rax dev | Ends the task, or a `dev` started in a terminal |
+| Runic Artifex: Debug the Window (F5 with dotnet rax dev --no-window) | The template's `Window` configuration, or the extension's |
+| Runic Artifex: Open the Development Server | The session's development server in the browser |
+| Runic Artifex: Open the dev Session File | `obj/rax/dev-session.json` |
+| Runic Artifex: dotnet rax dev Actions… | The status bar item's choices |
+| Runic Artifex: Run dotnet rax doctor | The Doctor view and Problems |
+| Runic Artifex: Build Frontend Dependencies (dotnet build) | Builds the Window project, and with it its frontend packages |
+| Runic Artifex: Install Frontend Dependencies | The workspace's locked install, after you confirm |
+| Runic Artifex: Show Frontend Dependencies | The **Dev Session** view's dependency tree |
+| Runic Artifex: Open package.json | From a dependency row |
+| Runic Artifex: Run Package Manager | From the `RAXBRIDGE026` quick fix |
+| Runic Artifex: Refresh ViewModels | Rereads the development source map |
+| Runic Artifex: Open C# Member | From the ViewModels view |
+| Runic Artifex: Refresh Translation Status | The Translations view |
 | Runic Artifex: Show SDK Output | The **Runic Artifex SDK** output (dev session changes, doctor) |
 
 ## Install the tool
@@ -418,7 +418,7 @@ dotnet tool install RunicArtifex.Translations.Tool --version <VERSION>
 dotnet tool restore
 ```
 
-Use the same exact version as the project's Runic Translations packages, and
+Use the same exact version as the project's Translations packages, and
 commit `.config/dotnet-tools.json`; collaborators then run only
 `dotnet tool restore`. The tool needs the .NET 10 runtime. Projects created with
 the `rax-translations` templates already contain the manifest.
@@ -430,10 +430,10 @@ tool. The extension starts `dotnet tool run rax-translations -- lsp` from the
 nearest tool-manifest directory.
 If the server cannot start (no tool manifest, an unrestored tool, a missing
 .NET runtime), a notification says why once per workspace folder, with
-**Show output** and **How to install the tool**; **Runic: Restart Language
+**Show output** and **How to install the tool**; **Runic Artifex: Restart Language
 Server** tries again. The status bar shows the server state for the active
 `.mf2`, `.ramf2` or `rax.json` file and, while the server runs, the catalog ID
-and the file's locale (`Runic: app · de`). Select it, or run **Runic: Show
+and the file's locale (`Runic Artifex: app · de`). Select it, or run **Runic Artifex: Show
 Output**, for the server log.
 
 For SDK development, set `rax.translations.serverAssembly` to the built tool DLL;
@@ -478,29 +478,29 @@ published URL); templates write the published `project-v1.schema.json` URI.
 
 | Command | What it does |
 | --- | --- |
-| Runic: Restart Language Server | Stops and starts the language server; reopens unsaved buffers |
-| Runic: Show Output | The language server's log |
-| Runic: Preview Message | The message preview panel |
-| Runic: Change Preview Samples | Another `@example` sample set, or custom values |
-| Runic: Change Preview Locale | The open panel's language, pseudo-locales included |
-| Runic: Change Preview Regional Locale | The locale a user requests, such as `de-CH` for `de` text |
-| Runic: Change Preview Time Zone | The zone `timeZone=local` formats in |
-| Runic: Rename Input in Resource Sources | F2 on the input (protocol 2), or a pick list and an input box (0.13) |
-| Runic: Rename Slot in Resource Sources | F2 on the slot reference (protocol 2), or a pick list and an input box (0.13) |
-| Runic: Rename Resource in Resource Sources | F2 on the resource (protocol 2); renames in resource sources only |
-| Runic: Extract Group to Directory | The Extract code action (protocol 2) |
-| Runic: Inline Resource into Ancestor | The Inline code action (protocol 2), or a file dialog (0.13) |
-| Runic: Export XLIFF | One XLIFF 2.1 document per translated locale |
-| Runic: Import XLIFF (dry run) | What an import would do, written to the output |
-| Runic: Override Library Message… | Adds a library message to the application's overrides |
-| Runic: Show Translation Status | Coverage per locale |
-| Runic: Import .resx or i18next Catalog | A dry run, then the import after you confirm |
-| Runic: Refresh Translation Status | The Translations view |
+| Runic Artifex: Restart Language Server | Stops and starts the language server; reopens unsaved buffers |
+| Runic Artifex: Show Output | The language server's log |
+| Runic Artifex: Preview Message | The message preview panel |
+| Runic Artifex: Change Preview Samples | Another `@example` sample set, or custom values |
+| Runic Artifex: Change Preview Locale | The open panel's language, pseudo-locales included |
+| Runic Artifex: Change Preview Regional Locale | The locale a user requests, such as `de-CH` for `de` text |
+| Runic Artifex: Change Preview Time Zone | The zone `timeZone=local` formats in |
+| Runic Artifex: Rename Input in Resource Sources | F2 on the input (protocol 2), or a pick list and an input box (0.13) |
+| Runic Artifex: Rename Slot in Resource Sources | F2 on the slot reference (protocol 2), or a pick list and an input box (0.13) |
+| Runic Artifex: Rename Resource in Resource Sources | F2 on the resource (protocol 2); renames in resource sources only |
+| Runic Artifex: Extract Group to Directory | The Extract code action (protocol 2) |
+| Runic Artifex: Inline Resource into Ancestor | The Inline code action (protocol 2), or a file dialog (0.13) |
+| Runic Artifex: Export XLIFF | One XLIFF 2.1 document per translated locale |
+| Runic Artifex: Import XLIFF (dry run) | What an import would do, written to the output |
+| Runic Artifex: Override Library Message… | Adds a library message to the application's overrides |
+| Runic Artifex: Show Translation Status | Coverage per locale |
+| Runic Artifex: Import .resx or i18next Catalog | A dry run, then the import after you confirm |
+| Runic Artifex: Refresh Translation Status | The Translations view |
 
 **Export XLIFF** writes one XLIFF 2.1 document per translated locale into a
 folder you choose, and **Import XLIFF (dry run)** reports what importing a
 translated document would do, unit by unit, without writing anything (the
-output goes to **Runic: Show Output**). Both use the project of the active file (the
+output goes to **Runic Artifex: Show Output**). Both use the project of the active file (the
 nearest `rax.json` above it), or ask which project when no file of one is
 active and the workspace has several. Both run the workspace's local
 `rax-translations xliff` tool, the same code as the Translations Editor; apply
@@ -534,10 +534,10 @@ follows saved changes.
 
 **Import .resx or i18next Catalog** migrates an existing catalog into the
 project's `.ramf2` sources with `rax-translations import`: it runs a dry run
-first, shows its outcome per message in **Runic: Show Output**, and imports
+first, shows its outcome per message in **Runic Artifex: Show Output**, and imports
 after you confirm, optionally replacing the text of messages that already exist.
 
-The Runic Translations commands in the Command Palette provide inert example previews,
+The Translations commands in the Command Palette provide inert example previews,
 group extraction/inlining for `.ramf2`, and explicitly source-only
 input/slot/resource renames. Preview asks the server to execute the selected
 semantic contract's verified .NET runtime plan and renders the returned inert runs. Links/actions are
@@ -590,7 +590,7 @@ edits. The host test runs them against `RunicArtifex.Translations.Tool` 0.14.0:
   ../en.ramf2**, one action per ancestor resource of the same locale (this
   replaces the file dialog). VS Code deletes the inlined file as part of the
   edit. Visual Studio cannot delete files through LSP, so there the server
-  empties the file and Runic DevKit for Visual Studio deletes it once it is
+  empties the file and DevKit for Visual Studio deletes it once it is
   saved (see its
   [README](../visualstudio/README.md#refactorings-f2-and-the-light-bulb)).
 - A resource rename in a workspace with application sources asks first, with
@@ -608,12 +608,12 @@ rename box; **Extract Group to Directory** and **Inline Resource into Ancestor**
 open the code action of that kind. With Translations 0.13 they keep their 0.21
 behaviour (a pick list and an input box, a file dialog for Inline), and F2
 renames resources and MF2 locals only. The extension asks the server for
-protocol 2 and falls back when it does not offer it; **Runic: Show Output**
+protocol 2 and falls back when it does not offer it; **Runic Artifex: Show Output**
 logs `Runic protocol 1` or `2` for each workspace folder.
 
 ## VS Code and Visual Studio
 
-Runic DevKit for Visual Studio has the same Runic SDK and Translations
+DevKit for Visual Studio has the same Runic Artifex SDK and Translations
 features, with Visual Studio's own menus, tool window and Error List. The
 [Visual Studio README](../visualstudio/README.md#visual-studio-and-vs-code)
 compares the two extensions feature by feature and lists what Visual Studio
@@ -621,7 +621,7 @@ does not have yet.
 
 ## Build and test
 
-Build and test in the rax-editors development shell (see the repository
+Build and test in the editors development shell (see the repository
 README), from the `vscode` directory:
 
 ```sh
@@ -635,7 +635,7 @@ bun run package
 
 The host check uses the installed `code`, or `VSCODE_EXECUTABLE_PATH`, with an
 isolated profile, extension directory and a multi-root workspace of a copy of
-`fixtures/ramf2` (Translations only), of `fixtures/sdk-app` (a Runic SDK
+`fixtures/ramf2` (Translations only), of `fixtures/sdk-app` (a Runic Artifex SDK
 project) and a second copy of `fixtures/ramf2`, whose own language server shows
 that the folders share the server's `runic.*` commands. Each Translations fixture gets the repository's
 `.config/dotnet-tools.json`, and `dotnet tool restore` installs that

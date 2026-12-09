@@ -7,7 +7,7 @@ using RunicArtifex.DevKit.VisualStudio.Core;
 namespace RunicArtifex.DevKit.VisualStudio.ToolWindow;
 
 /// <summary>
-/// The Runic tool window: VS Code's Runic activity-bar views as sections (Dev Session, ViewModels, Doctor,
+/// The Runic Artifex tool window: VS Code's Runic Artifex activity-bar views as sections (Dev Session, ViewModels, Doctor,
 /// Translations) under the toolbar of <c>Commands.vsct</c> (PARITY §2.2).
 /// </summary>
 [Guid(WindowGuid)]

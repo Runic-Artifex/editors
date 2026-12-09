@@ -14,7 +14,7 @@ namespace RunicArtifex.DevKit.VisualStudio.DevSession;
 /// <summary>
 /// <c>dotnet rax dev</c>'s diagnostics in the Error List, as VS Code's <c>$rax-dev</c> problem matcher puts them in
 /// the Problems panel (<see cref="DevProblems"/>): <c>dev</c>'s faults on the project file and the build's errors on
-/// their source lines, the code first in the description. Help (F1) on a Runic code opens its entry in the diagnostics
+/// their source lines, the code first in the description. Help (F1) on a Runic Artifex code opens its entry in the diagnostics
 /// catalog; activating an entry opens the file at its line. Each project's entries are replaced as a whole, at each new
 /// build cycle and when <c>dev</c> starts again.
 /// </summary>

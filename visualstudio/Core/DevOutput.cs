@@ -14,7 +14,7 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// </summary>
 public static class DevOutput
 {
-    /// <summary>The <c>$rax-dev</c> pattern (rax-sdk <c>tools/RunicArtifex.Tool/README.md</c>, "Diagnostics").</summary>
+    /// <summary>The <c>$rax-dev</c> pattern (sdk <c>tools/RunicArtifex.Tool/README.md</c>, "Diagnostics").</summary>
     public static readonly Regex Diagnostic = new(
         @"^\s*(?:\d+>)?(?<file>\S.*?)(?:\((?<line>\d+)(?:,(?<column>\d+))?(?:,\d+,\d+)?\))?\s*:\s+(?:\S+\s+)?(?<severity>error|warning)\s+(?<code>[A-Za-z]+\d+)\s*:\s*(?<message>.*?)(?:\s+\[[^\]]+\])?$",
         RegexOptions.CultureInvariant);
@@ -31,7 +31,7 @@ public static class DevOutput
 
     /// <summary>
     /// The code of a frontend (Vite) error that <c>dev</c> prints as an MSBuild-form line after its <c>[vite] </c> label
-    /// (rax-sdk 0.23, sdk#1212): <c>[vite] /…/Frontend/src/App.tsx(29,50): error RAXVITE008: [vite:oxc] …</c>, the
+    /// (SDK 0.23, sdk#1212): <c>[vite] /…/Frontend/src/App.tsx(29,50): error RAXVITE008: [vite:oxc] …</c>, the
     /// former code; <see cref="FrontendErrorCode"/> is the renamed one.
     /// </summary>
     public const string FormerFrontendErrorCode = "RUNICP008";  // rax-rename: keep
@@ -41,7 +41,7 @@ public static class DevOutput
     private static readonly Regex Escape = new(@"\x1B\[[0-9;?]*[ -/]*[@-~]|\x1B\][^\x07\x1B]*(?:\x07|\x1B\\)", RegexOptions.CultureInvariant);
     /// <summary>
     /// The label <c>dev</c> puts before each line of a process it runs (<c>[host] </c>, <c>[app] </c>, <c>[vite] </c>;
-    /// rax-sdk <c>RunningProcess</c>). Without it, a build line's file would read <c>[host] C:\…\App.cs</c>.
+    /// sdk <c>RunningProcess</c>). Without it, a build line's file would read <c>[host] C:\…\App.cs</c>.
     /// </summary>
     private static readonly Regex ProcessLabel = new(@"^\[[A-Za-z][\w-]*\] ", RegexOptions.CultureInvariant);
 
@@ -63,7 +63,7 @@ public static class DevOutput
 
     /// <summary>
     /// The Error List entry of one output line, or null. A relative file resolves against <paramref name="directory"/>
-    /// (<c>dev</c>'s working directory, the project's), as the matcher's <c>autoDetect</c> does. Runic codes link to their
+    /// (<c>dev</c>'s working directory, the project's), as the matcher's <c>autoDetect</c> does. Runic Artifex codes link to their
     /// entry in the diagnostics catalog at the project's tool version.
     /// </summary>
     public static RaxErrorEntry? Parse(string line, string directory, string? toolVersion = null)
@@ -90,7 +90,7 @@ public static class DevOutput
 
     /// <summary>
     /// <c>[vite] [rax] Frontend errors cleared</c>, or its 0.25 spelling: each module that failed compiles again, so the
-    /// frontend error rows (<see cref="IsFrontendError"/>) go (rax-sdk 0.23).
+    /// frontend error rows (<see cref="IsFrontendError"/>) go (SDK 0.23).
     /// </summary>
     public static bool IsFrontendErrorsCleared(string line) => FrontendCleared.IsMatch(Plain(line).TrimEnd());
 
@@ -156,7 +156,7 @@ public sealed class DevProblems
         private static string Key(RaxErrorEntry entry) => $"{entry.Severity}|{entry.File}|{entry.Line}|{entry.Column}|{entry.Text}";
 }
 
-/// <summary>What the pre-F5 guard does when F5 (or Ctrl+F5) starts a Runic startup project (D070.6).</summary>
+/// <summary>What the pre-F5 guard does when F5 (or Ctrl+F5) starts a Runic Artifex startup project (D070.6).</summary>
 public enum DevGuardDecision
 {
     /// <summary><c>dev --no-window</c> is ready with owner <c>ide</c>: launch.</summary>
@@ -171,7 +171,7 @@ public enum DevGuardDecision
 
 /// <summary>
 /// The pre-F5 guard (PARITY §2.2, D070.6): Visual Studio has no <c>preLaunchTask</c>, so when F5 or Ctrl+F5 starts a
-/// Runic startup project and no <c>dotnet rax dev --no-window</c> (owner <c>ide</c>) runs, the extension asks first.
+/// Runic Artifex startup project and no <c>dotnet rax dev --no-window</c> (owner <c>ide</c>) runs, the extension asks first.
 /// VS Code's <c>rax</c> debug type starts <c>dev --no-window</c> without asking and remembers nothing, so the guard
 /// asks each time (no per-solution choice).
 /// </summary>
