@@ -431,7 +431,9 @@ test("doctor reads a successful envelope, a failed envelope's fault data, and re
 test("Runic codes link to the diagnostics catalog at the tool's release tag", () => {
   for (const code of ["RAXBRIDGE013", "RAXDEV1007", "RAXTOOL1009", "RAXPKG1001", "RAXCLI8101", "RAXVITE008"]) expect(isRaxCode(code)).toBe(true);
   for (const code of ["CS1002", "RAXTR0090", "RAXBRIDGE", "MSB3073", "RAXPA001"]) expect(isRaxCode(code)).toBe(false);
-  expect(diagnosticHelpUri("RAXBRIDGE013", "0.20.0")).toBe("https://github.com/Runic-Artifex/runic-sdk/blob/v0.20.0/docs/diagnostics.md#runicbridge013");
+  for (const code of ["RUNICBRIDGE013", "RAPPDEV1007", "RAPPCLI1009", "RAPPPKG1001", "RCLI8101", "RUNICP008"]) expect(isRaxCode(code)).toBe(true);  // rax-rename: keep
+  expect(diagnosticHelpUri("RUNICBRIDGE013", "0.20.0")).toBe("https://github.com/Runic-Artifex/runic-sdk/blob/v0.20.0/docs/diagnostics.md#runicbridge013");  // rax-rename: keep
+  expect(diagnosticHelpUri("RAXBRIDGE013", "0.25.0")).toBe("https://github.com/Runic-Artifex/sdk/blob/v0.25.0/docs/diagnostics.md#raxbridge013");
   expect(diagnosticHelpUri("RAXDEV1007")).toBe("https://github.com/Runic-Artifex/sdk/blob/main/docs/diagnostics.md#raxdev1007");
   expect(diagnosticHelpUri("RAXDEV1007", "../../evil")).toContain("/blob/main/");
   expect(codeValue({ value: "RAXDEV1007" })).toBe("RAXDEV1007");

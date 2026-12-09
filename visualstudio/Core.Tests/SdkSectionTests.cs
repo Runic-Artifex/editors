@@ -257,7 +257,10 @@ public class SdkSectionTests
         finally { Directory.Delete(root, recursive: true); }
         foreach (string code in new[] { "RAXBRIDGE013", "RAXDEV1007", "RAXTOOL1009", "RAXPKG1001", "RAXCLI8101", "RAXVITE008" }) Check.True(RaxHelpLinks.IsRaxCode(code), code);
         foreach (string code in new[] { "CS1002", "RAXTR0090", "RAXBRIDGE", "MSB3073", "RAXPA001" }) Check.True(!RaxHelpLinks.IsRaxCode(code), code);
-        Check.Equal("https://github.com/Runic-Artifex/runic-sdk/blob/v0.20.0/docs/diagnostics.md#runicbridge013", RaxHelpLinks.Diagnostic("RAXBRIDGE013", "0.20.0"));
+        foreach (string code in new[] { "RUNICBRIDGE013", "RAPPDEV1007", "RAPPCLI1009", "RAPPPKG1001", "RCLI8101", "RUNICP008" }) Check.True(RaxHelpLinks.IsRaxCode(code), code);  // rax-rename: keep
+        Check.Equal("https://github.com/Runic-Artifex/runic-sdk/blob/v0.20.0/docs/diagnostics.md#runicbridge013", RaxHelpLinks.Diagnostic("RUNICBRIDGE013", "0.20.0"));  // rax-rename: keep
+        Check.Equal("https://github.com/Runic-Artifex/sdk/blob/v0.25.0/docs/diagnostics.md#raxbridge013", RaxHelpLinks.Diagnostic("RAXBRIDGE013", "0.25.0"));
+        Check.Equal("https://github.com/Runic-Artifex/sdk/blob/v0.25.0/tools/RunicArtifex.Tool/README.md#doctor-json-output", RaxHelpLinks.Doctor("0.25.0"));
         Check.Equal("https://github.com/Runic-Artifex/sdk/blob/main/docs/diagnostics.md#raxdev1007", RaxHelpLinks.Diagnostic("RAXDEV1007"));
         Check.True(RaxHelpLinks.Diagnostic("RAXDEV1007", "../../evil").Contains("/blob/main/"), "an unsafe version is not a tag");
     }

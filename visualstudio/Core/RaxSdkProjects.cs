@@ -121,7 +121,19 @@ public static class RaxSdkProjects
 /// <summary>Links to rax-sdk's documentation for Runic diagnostics and doctor checks (VS Code: <c>vscode/src/diagnostics.ts</c>).</summary>
 public static class RaxHelpLinks
 {
-    private static readonly Regex RaxCode = new(@"^(?:RAXBRIDGE|RAXTOOL|RAXDEV|RAXPKG|RAXCLI|RAXVITE)\d{3,4}$");
+    /// <summary>The former families, which a tool of 0.24 or earlier prints (D079.13, D093.5).</summary>
+    private const string FormerCodeFamilies = "RUNICBRIDGE|RAPPCLI|RAPPDEV|RAPPPKG|RCLI|RUNICP";  // rax-rename: keep
+    private static readonly Regex RaxCode = new(@"^(?:RAXBRIDGE|RAXTOOL|RAXDEV|RAXPKG|RAXCLI|RAXVITE|" + FormerCodeFamilies + @")\d{3,4}$");
+
+    // D080 Q14: a release before the rename (0.24 and earlier) keeps its names at its tag: the former repository name and
+    // tool README path (GitHub redirects the repository; the anchors are that release's).
+    private const string FormerRepository = "Runic-Artifex/runic-sdk";  // rax-rename: keep
+    private const string FormerToolReadme = "tools/dotnet-runic/README.md";  // rax-rename: keep
+
+    /// <summary>Whether the version is a release before the rename (0.25.0): its tag has the former names.</summary>
+    public static bool IsFormerRelease(string? toolVersion)
+        => RaxSdkProjects.HelpRef(toolVersion) is var reference && Regex.Match(reference, @"^v0\.(\d+)\.") is { Success: true } match && int.Parse(match.Groups[1].Value) < 25;
+    private static string Repository(string? toolVersion) => IsFormerRelease(toolVersion) ? FormerRepository : "Runic-Artifex/sdk";
 
     /// <summary>Runic diagnostic codes from <c>dotnet rax</c>, the Bridge generator, the build targets and the Vite plugin (<c>RAXVITE</c>).</summary>
     public static bool IsRaxCode(string code) => RaxCode.IsMatch(code);
@@ -131,9 +143,9 @@ public static class RaxHelpLinks
     /// (<c>v&lt;version&gt;</c>), or on <c>main</c> when the version is unknown.
     /// </summary>
     public static string Diagnostic(string code, string? toolVersion = null)
-        => $"https://github.com/Runic-Artifex/sdk/blob/{RaxSdkProjects.HelpRef(toolVersion)}/docs/diagnostics.md#{code.ToLowerInvariant()}";
+        => $"https://github.com/{Repository(toolVersion)}/blob/{RaxSdkProjects.HelpRef(toolVersion)}/docs/diagnostics.md#{code.ToLowerInvariant()}";
 
     /// <summary>The RunicArtifex.Tool README section that lists the doctor checks.</summary>
     public static string Doctor(string? toolVersion = null)
-        => $"https://github.com/Runic-Artifex/sdk/blob/{RaxSdkProjects.HelpRef(toolVersion)}/tools/RunicArtifex.Tool/README.md#doctor-json-output";
+        => $"https://github.com/{Repository(toolVersion)}/blob/{RaxSdkProjects.HelpRef(toolVersion)}/{(IsFormerRelease(toolVersion) ? FormerToolReadme : "tools/RunicArtifex.Tool/README.md")}#doctor-json-output";
 }
