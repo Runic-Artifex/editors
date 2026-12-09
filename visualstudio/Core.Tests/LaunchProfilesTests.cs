@@ -264,7 +264,7 @@ public class LaunchProfilesTests
         Check.Equal("Staging", plan.Environment["DOTNET_ENVIRONMENT"], "the profile's over the session's default");
         Check.Equal("5000", plan.Environment["ACME_PORT"]);
         Check.Equal("profile", plan.Environment["ACME_KEEP"], "the profile's over Visual Studio's");
-        Check.Equal("/a/assets.json", plan.Environment["RAX_APPLICATION_DEVELOPMENT_ASSETS"], "the session's Runic variables last");
+        Check.Equal("/a/assets.json", plan.Environment["RAX_APPLICATION_DEVELOPMENT_ASSETS"], "the session's Runic Artifex variables last");
         Check.Equal("--session --remote-debugging-port=41000", plan.Environment[WindowDebug.WebView2ArgumentsVariable]);
         Check.Equal(@"C:\bin", plan.Environment["PATH"]);
         Check.Same(new[] { "ACME_KEEP", "ACME_PORT", "DOTNET_ENVIRONMENT", "RAX_APPLICATION_DEVELOPMENT_ASSETS", WindowDebug.WebView2ArgumentsVariable }, plan.Added.Keys);

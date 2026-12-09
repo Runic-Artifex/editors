@@ -43,7 +43,7 @@ public static class DebugEngines
 public static class JsDebugAttach
 {
     /// <summary>The configuration's name, which Visual Studio shows for the debugged page.</summary>
-    public const string Name = "Runic page";
+    public const string Name = "Runic Artifex page";
 
     /// <summary>
     /// The js-debug configuration (<c>type: pwa-chrome</c>, <c>request: attach</c>) for the page <paramref name="pageUrl"/>
@@ -181,7 +181,7 @@ public sealed class HostEnvironment
         string value = Value == null ? $"{Variable} unset (Production)" : $"{Variable}={Value}";
         string from = profile != null ? $" from the launch profile {profile}" : "";
         string fix = profile != null ? $"Set {Variable} to Development in the launch profile {profile}" : $"Set {Variable} to Development";
-        return $"{windowName} runs with {value}{from}, not in Development, so its page's debugging endpoint {url} does not open: a Runic Window opens it, and uses dotnet rax dev's development server, only in Development (rax-sdk: specs/desktop/development-host-profile.md). {fix} to debug the page, or press F5 to debug the .NET code alone.";
+        return $"{windowName} runs with {value}{from}, not in Development, so its page's debugging endpoint {url} does not open: a Runic Artifex Window opens it, and uses dotnet rax dev's development server, only in Development (rax-sdk: specs/desktop/development-host-profile.md). {fix} to debug the page, or press F5 to debug the .NET code alone.";
     }
 }
 

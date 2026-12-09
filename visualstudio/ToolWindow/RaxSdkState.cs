@@ -190,7 +190,7 @@ internal sealed class RaxSdkState
     private void Rescan() => _ = RaxSdkState.Background.RunAsync(async () =>
     {
         try { await RescanAsync(CancellationToken.None); }
-        catch (Exception error) { SdkOutput.WriteLine("Could not find the Runic SDK projects: " + error.Message); }
+        catch (Exception error) { SdkOutput.WriteLine("Could not find the Runic Artifex SDK projects: " + error.Message); }
     });
 
     /// <summary>
@@ -218,7 +218,7 @@ internal sealed class RaxSdkState
             }
             catch (Exception error) when (error is ArgumentException or IOException)
             {
-                Trace.WriteLine("Runic: cannot watch " + directory + ": " + error.Message);
+                Trace.WriteLine("Runic Artifex: cannot watch " + directory + ": " + error.Message);
             }
         }
     }
@@ -269,6 +269,6 @@ internal static class SdkOutput
     public static void WriteLine(string line)
     {
         if (Target != null) Target.WriteLine(line);
-        else Trace.WriteLine("Runic: " + line);
+        else Trace.WriteLine("Runic Artifex: " + line);
     }
 }

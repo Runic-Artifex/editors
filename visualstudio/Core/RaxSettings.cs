@@ -17,7 +17,7 @@ public enum LspTraceLevel
 /// </summary>
 public static class RaxSettings
 {
-    public const string OptionsCategory = "Runic DevKit";
+    public const string OptionsCategory = "Runic Artifex DevKit";
     public const string OptionsPage = "General";
     public const string DotnetVariable = "RAX_DOTNET";
     public const string ServerAssemblyVariable = "RAX_TRANSLATIONS_SERVER";

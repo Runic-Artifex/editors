@@ -27,7 +27,7 @@ const session = (overrides: Partial<DevSession> = {}): DevSession => ({
 
 // ---- Workspace detection ---------------------------------------------------------------------------------------------
 
-test("a Window project or a Runic SDK reference is a Runic SDK project; Translations references alone are not", () => {
+test("a Window project or a Runic Artifex SDK reference is a Runic Artifex SDK project; Translations references alone are not", () => {
   expect(isRaxSdkProject(`<Project><PropertyGroup><RaxApplicationFrontendWindowProject>true</RaxApplicationFrontendWindowProject></PropertyGroup></Project>`)).toBe(true);
   expect(isRaxSdkProject(`<ItemGroup><PackageReference Include="RunicArtifex.Application.Views.Desktop" Version="0.20.0" /></ItemGroup>`)).toBe(true);
   expect(isRaxSdkProject(`<ProjectReference Include="../../packages/dotnet/RunicArtifex.Desktop/RunicArtifex.Desktop.csproj" />`)).toBe(true);
@@ -42,7 +42,7 @@ test("a Window project or a Runic SDK reference is a Runic SDK project; Translat
 const formerSdkFamily = { family: "Runic", prefix: "Runic", frontendCode: "RUNICP008", viteTag: "runic" };  // rax-rename: keep
 const renamedSdkFamily = { family: "RunicArtifex", prefix: "Rax", frontendCode: "RAXVITE008", viteTag: "rax" };
 
-test("D079.13: a Runic SDK project of either name family", () => {
+test("D079.13: a Runic Artifex SDK project of either name family", () => {
   for (const { family, prefix } of [formerSdkFamily, renamedSdkFamily]) {
     expect(isRaxSdkProject(`<Project><PropertyGroup><${prefix}ApplicationFrontendWindowProject>true</${prefix}ApplicationFrontendWindowProject></PropertyGroup></Project>`)).toBe(true);
     expect(isRaxSdkProject(`<ItemGroup><PackageReference Include="${family}.Application.Views.Desktop" Version="0.25.0" /></ItemGroup>`)).toBe(true);
@@ -438,7 +438,7 @@ test("doctor reads a successful envelope, a failed envelope's fault data, and re
   expect(() => parseDoctor("Could not execute because the specified command or file was not found.")).toThrow("did not write a JSON envelope");
 });
 
-test("Runic codes link to the diagnostics catalog at the tool's release tag", () => {
+test("Runic Artifex codes link to the diagnostics catalog at the tool's release tag", () => {
   for (const code of ["RAXBRIDGE013", "RAXDEV1007", "RAXTOOL1009", "RAXPKG1001", "RAXCLI8101", "RAXVITE008"]) expect(isRaxCode(code)).toBe(true);
   for (const code of ["CS1002", "RAXTR0090", "RAXBRIDGE", "MSB3073", "RAXPA001"]) expect(isRaxCode(code)).toBe(false);
   for (const code of ["RUNICBRIDGE013", "RAPPDEV1007", "RAPPCLI1009", "RAPPPKG1001", "RCLI8101", "RUNICP008"]) expect(isRaxCode(code)).toBe(true);  // rax-rename: keep
@@ -476,8 +476,8 @@ test("the Window launch configuration runs what dotnet run starts, with the sess
   const ide = session({ window: { owner: "ide", program: "App", processId: null, starts: 0, environment: { DOTNET_ENVIRONMENT: "Development", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/app/Frontend/dist" } } });
   // A configuration from before the new attributes (type, request, name, env) launches as it did, and the C# debugger
   // no longer applies a launch profile of its own (DevKit applies it).
-  expect(windowLaunchConfiguration("/app/App.csproj", properties, ide, { configuration: { type: "rax", request: "launch", name: "Runic: Window", env: { EXTRA: "1" } } })).toEqual({
-    type: "coreclr", request: "launch", name: "Runic: Window", program: "/app/bin/Debug/net10.0/App", args: [], cwd: "/app",
+  expect(windowLaunchConfiguration("/app/App.csproj", properties, ide, { configuration: { type: "rax", request: "launch", name: "Runic Artifex: Window", env: { EXTRA: "1" } } })).toEqual({
+    type: "coreclr", request: "launch", name: "Runic Artifex: Window", program: "/app/bin/Debug/net10.0/App", args: [], cwd: "/app",
     env: { DOTNET_ENVIRONMENT: "Development", RAX_APPLICATION_DEVELOPMENT_ASSETS: "/app/Frontend/dist", EXTRA: "1" }, console: "internalConsole", launchSettingsProfile: null });
   // Without an application host, dotnet runs the DLL: the C# debugger takes the DLL as the program.
   const viaDotnet = windowLaunchConfiguration("/app/App.csproj", { RunCommand: "dotnet", RunArguments: "exec \"/app/bin/Debug/net10.0/App.dll\" --flag", TargetPath: "/app/bin/Debug/net10.0/App.dll" }, undefined);
@@ -506,7 +506,7 @@ test("one notice offers to uninstall the former identities that are still instal
   expect(formerExtensionsNotice(id => id === extensionId)).toBeUndefined();
   const rax = formerExtensionsNotice(id => id === "runic-artifex.runic");  // rax-rename: keep
   expect(rax).toEqual({ ids: ["runic-artifex.runic"], action: "Uninstall Runic",  // rax-rename: keep
-    message: "Runic DevKit replaces Runic (runic-artifex.runic), which is still installed. Both register the same Runic commands and language server; uninstall it and reload the window." });  // rax-rename: keep
+    message: "DevKit replaces Runic (runic-artifex.runic), which is still installed. Both register the same Runic Artifex commands and language server; uninstall it and reload the window." });  // rax-rename: keep
   const both = formerExtensionsNotice(() => true)!;
   expect(both.ids).toEqual(["runic-artifex.runic", "runic-artifex.runic-translations"]);  // rax-rename: keep
   expect(both.action).toBe("Uninstall both");
@@ -1009,7 +1009,7 @@ test("a problem that DevKit's terminal and the session file's failure both name 
   expect(uniqueProblems([terminal, { ...terminal, severity: "warning" as const }, { ...terminal, line: 13 }]).length).toBe(3);
 });
 
-test("dev's lines lose their colour codes and hyperlinks before they reach the Runic channel or a message", () => {
+test("dev's lines lose their colour codes and hyperlinks before they reach the Runic Artifex channel or a message", () => {
   // Vite's colour codes showed raw in Visual Studio's Runic SDK pane (0.24.0 checklist P4); the channel is no terminal either.
   expect(plainLine("[vite] \x1B[2m01:23:14\x1B[22m \x1B[36m\x1B[1m[vite]\x1B[22m\x1B[39m page reload\r")).toBe("[vite] 01:23:14 [vite] page reload");
   expect(plainLine("see \x1B]8;;https://example.invalid/\x07docs\x1B]8;;\x1B\\")).toBe("see docs");

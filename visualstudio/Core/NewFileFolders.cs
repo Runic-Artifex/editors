@@ -150,7 +150,7 @@ public static class NewFileFolders
 
     /// <summary>The message when DevKit refuses an edit, for the InfoBar and the Runic Translations pane.</summary>
     public static string Refusal(string title, string reason) =>
-        $"Runic Translations did not apply \"{title}\": {reason} Nothing was changed.";
+        $"Runic Artifex Translations did not apply \"{title}\": {reason} Nothing was changed.";
 
     /// <summary>The message when the folders could not be created.</summary>
     public static string CreateFailed(NewFileFolderPlan plan, string folder, string error) =>

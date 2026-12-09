@@ -404,7 +404,7 @@ status bar coverage does.
 | Runic: Refresh ViewModels | Rereads the development source map |
 | Runic: Open C# Member | From the ViewModels view |
 | Runic: Refresh Translation Status | The Translations view |
-| Runic: Show Runic SDK Output | The **Runic** output (dev session changes, doctor) |
+| Runic Artifex: Show SDK Output | The **Runic Artifex SDK** output (dev session changes, doctor) |
 
 ## Install the tool
 

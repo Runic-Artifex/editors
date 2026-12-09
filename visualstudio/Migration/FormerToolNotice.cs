@@ -93,16 +93,16 @@ internal static class FormerToolNotice
         await package.JoinableTaskFactory.SwitchToMainThreadAsync();
         if (plan == null)
         {
-            VsShellUtilities.ShowMessageBox(package, "rax migrate --dry-run failed; the Runic SDK output pane has its output.", RaxPackage.Title,
+            VsShellUtilities.ShowMessageBox(package, "rax migrate --dry-run failed; the Runic Artifex SDK output pane has its output.", RaxPackage.Title,
                 OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
             return;
         }
-        if (VsShellUtilities.ShowMessageBox(package, "rax migrate --dry-run: " + MigrationOffer.Summary(plan) + ". The full report is in the Runic SDK output pane. Rewrite the project now?",
+        if (VsShellUtilities.ShowMessageBox(package, "rax migrate --dry-run: " + MigrationOffer.Summary(plan) + ". The full report is in the Runic Artifex SDK output pane. Rewrite the project now?",
                 RaxPackage.Title, OLEMSGICON.OLEMSGICON_QUERY, OLEMSGBUTTON.OLEMSGBUTTON_OKCANCEL, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_SECOND) != (int)VSConstants.MessageBoxResult.IDOK) return;
         await TaskScheduler.Default;
         string? done = await RunAsync(dryRun: false);
         await package.JoinableTaskFactory.SwitchToMainThreadAsync();
-        VsShellUtilities.ShowMessageBox(package, done != null ? "rax migrate: " + MigrationOffer.Summary(done) + ". Review the changes, then reload the solution." : "rax migrate failed; the Runic SDK output pane has its output.",
+        VsShellUtilities.ShowMessageBox(package, done != null ? "rax migrate: " + MigrationOffer.Summary(done) + ". Review the changes, then reload the solution." : "rax migrate failed; the Runic Artifex SDK output pane has its output.",
             RaxPackage.Title, done != null ? OLEMSGICON.OLEMSGICON_INFO : OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OK, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
     }
 

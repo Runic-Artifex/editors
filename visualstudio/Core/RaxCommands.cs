@@ -107,21 +107,21 @@ public static class RaxCommandCatalog
         new RaxCommand(RaxCommandIds.StopDev, nameof(RaxCommandIds.StopDev), "Stop dotnet rax dev", RaxSlice.Implemented, sdkOnly: true),
         new RaxCommand(RaxCommandIds.OpenDevServer, nameof(RaxCommandIds.OpenDevServer), "Open the Development Server", RaxSlice.Implemented, sdkOnly: true),
         new RaxCommand(RaxCommandIds.OpenSessionFile, nameof(RaxCommandIds.OpenSessionFile), "Open the dev Session File", RaxSlice.Implemented, sdkOnly: true),
-        new RaxCommand(RaxCommandIds.ShowSdkOutput, nameof(RaxCommandIds.ShowSdkOutput), "Show Runic SDK Output", RaxSlice.Implemented, sdkOnly: true),
+        new RaxCommand(RaxCommandIds.ShowSdkOutput, nameof(RaxCommandIds.ShowSdkOutput), "Show SDK Output", RaxSlice.Implemented, sdkOnly: true),
         new RaxCommand(RaxCommandIds.RunDoctor, nameof(RaxCommandIds.RunDoctor), "Run dotnet rax doctor", RaxSlice.Implemented, sdkOnly: true),
         new RaxCommand(RaxCommandIds.RefreshViewModels, nameof(RaxCommandIds.RefreshViewModels), "Refresh ViewModels", RaxSlice.Implemented, sdkOnly: true),
         new RaxCommand(RaxCommandIds.DebugWindow, nameof(RaxCommandIds.DebugWindow), "Debug the Window", RaxSlice.Implemented, sdkOnly: true),
         new RaxCommand(RaxCommandIds.AttachToPage, nameof(RaxCommandIds.AttachToPage), "Attach to the Page (JavaScript)", RaxSlice.Implemented, sdkOnly: true),
-        new RaxCommand(RaxCommandIds.ShowToolWindow, nameof(RaxCommandIds.ShowToolWindow), "Runic", RaxSlice.Implemented),
+        new RaxCommand(RaxCommandIds.ShowToolWindow, nameof(RaxCommandIds.ShowToolWindow), "Runic Artifex", RaxSlice.Implemented),
         new RaxCommand(RaxCommandIds.OpenOptions, nameof(RaxCommandIds.OpenOptions), "Options...", RaxSlice.Implemented),
     };
 
     public static RaxCommand Get(int id) => All.FirstOrDefault(command => command.Id == id)
-        ?? throw new ArgumentOutOfRangeException(nameof(id), $"0x{id:X4} is not a Runic command.");
+        ?? throw new ArgumentOutOfRangeException(nameof(id), $"0x{id:X4} is not a Runic Artifex command.");
 
     /// <summary>Whether the command shows: Translations and general commands always, Runic SDK commands by <see cref="RaxActivation.ShowsSdkFeatures"/>.</summary>
     public static bool IsVisible(int id, bool scanned, int sdkProjects) => !Get(id).SdkOnly || RaxActivation.ShowsSdkFeatures(scanned, sdkProjects);
 
     /// <summary>What a stub says when it runs before its slice lands. Stubs normally stay hidden.</summary>
-    public static string NotAvailableYet(int id) => $"{Get(id).Title} is not available yet in this build of Runic DevKit.";
+    public static string NotAvailableYet(int id) => $"{Get(id).Title} is not available yet in this build of DevKit.";
 }

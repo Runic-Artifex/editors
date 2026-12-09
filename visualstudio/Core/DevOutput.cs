@@ -220,7 +220,7 @@ public static class DevGuard
     public static string CheckFailed(string reason) =>
         $"The F5 check for dotnet rax dev failed: {reason}\n\n"
         + "OK: start without dotnet rax dev --no-window (the Window then shows the production frontend).\n"
-        + "Cancel: do not start. Start dotnet rax dev --no-window from Tools > Runic, then press F5 again.";
+        + "Cancel: do not start. Start dotnet rax dev --no-window from Tools > Runic Artifex, then press F5 again.";
 
     public static DevGuardDecision Decide(DevSnapshot snapshot)
     {

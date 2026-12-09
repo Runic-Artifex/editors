@@ -24,19 +24,19 @@ public sealed class RaxOptionsPage : DialogPage
 
     [Category("General")]
     [DisplayName(".NET executable")]
-    [Description("The dotnet executable that runs the project-local Runic tools (dotnet rax, rax-translations). Empty uses the RAX_DOTNET environment variable, else dotnet on the PATH. Applies when the language server next starts.")]
+    [Description("The dotnet executable that runs the project-local Runic Artifex tools (dotnet rax, rax-translations). Empty uses the RAX_DOTNET environment variable, else dotnet on the PATH. Applies when the language server next starts.")]
     [DefaultValue("")]
     public string DotnetPath { get; set; } = "";
 
     [Category("Translations language server")]
     [DisplayName("Language server assembly")]
-    [Description("Optional compiled Runic Translations tool DLL (RunicArtifex.Translations.Tool.dll), absolute or relative to the solution directory, for Translations SDK development. Empty uses the RAX_TRANSLATIONS_SERVER environment variable, else dotnet tool run rax-translations. Applies when the language server next starts.")]
+    [Description("Optional compiled Runic Artifex Translations tool DLL (RunicArtifex.Translations.Tool.dll), absolute or relative to the solution directory, for Translations SDK development. Empty uses the RAX_TRANSLATIONS_SERVER environment variable, else dotnet tool run rax-translations. Applies when the language server next starts.")]
     [DefaultValue("")]
     public string ServerAssembly { get; set; } = "";
 
     [Category("Translations language server")]
     [DisplayName("Trace")]
-    [Description("Traces the communication with the Runic language server in the Runic Translations Output pane: Off, Messages (one line per message) or Verbose (with each message's JSON). Applies at once.")]
+    [Description("Traces the communication with the Runic Artifex language server in the Runic Artifex Translations Output pane: Off, Messages (one line per message) or Verbose (with each message's JSON). Applies at once.")]
     [DefaultValue(LspTraceLevel.Off)]
     public LspTraceLevel Trace { get; set; } = LspTraceLevel.Off;
 

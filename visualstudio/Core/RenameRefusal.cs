@@ -32,15 +32,15 @@ public static class RenameRefusal
     {
         if (!Follows(method) || cancelled || code == RequestCancelled) return null;
         if (code == ContentModified)
-            return "Runic Translations: the rename was not carried out because the files changed while the language server prepared it. Press F2 again.";
-        return "Runic Translations refused the rename: " + Reason(reason);
+            return "Runic Artifex Translations: the rename was not carried out because the files changed while the language server prepared it. Press F2 again.";
+        return "Runic Artifex Translations refused the rename: " + Reason(reason);
     }
 
     /// <summary>The server's reason on one line, shortened for the InfoBar; the Output pane gets the same text.</summary>
     public static string Reason(string? reason)
     {
         string text = string.Join(" ", (reason ?? "").Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)).Trim();
-        if (text.Length == 0) return "the language server gave no reason. See the Runic Translations Output pane with the trace on.";
+        if (text.Length == 0) return "the language server gave no reason. See the Runic Artifex Translations Output pane with the trace on.";
         if (text.Length > MaximumReasonLength) text = text.Substring(0, MaximumReasonLength - 1).TrimEnd() + "…";
         return text.EndsWith(".", StringComparison.Ordinal) || text.EndsWith("…", StringComparison.Ordinal) || text.EndsWith("?", StringComparison.Ordinal) || text.EndsWith("!", StringComparison.Ordinal) ? text : text + ".";
     }

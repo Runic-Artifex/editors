@@ -51,7 +51,7 @@ public class CommandTableTests
             .Where(field => field.FieldType == typeof(int) && field.Name != nameof(RaxCommandIds.ToolWindowToolbar))
             .ToDictionary(field => field.Name, field => (int)field.GetValue(null)!);
         Check.Same(constants.OrderBy(pair => pair.Key), RaxCommandCatalog.All.ToDictionary(command => command.Symbol, command => command.Id).OrderBy(pair => pair.Key));
-        Check.Equal("Start dotnet rax dev is not available yet in this build of Runic DevKit.", RaxCommandCatalog.NotAvailableYet(RaxCommandIds.StartDev));
+        Check.Equal("Start dotnet rax dev is not available yet in this build of DevKit.", RaxCommandCatalog.NotAvailableYet(RaxCommandIds.StartDev));
     }
 
     [Test]
@@ -116,7 +116,7 @@ public class CommandTableTests
         Check.True(placements.Any(placement => placement.Element(Vsct + "Parent") is { } parent
             && (string?)parent.Attribute("guid") == "guidSHLMainMenu" && (string?)parent.Attribute("id") == "IDG_VS_WNDO_OTRWNDWS1"), "ShowToolWindow is not in View > Other Windows");
         Check.True(!Buttons().Single(element => (string)element.Attribute("id")! == nameof(RaxCommandIds.ShowToolWindow)).Elements(Vsct + "CommandFlag").Any(flag => flag.Value == "DefaultInvisible"),
-            "View > Other Windows > Runic shows before the package loads");
+            "View > Other Windows > Runic Artifex shows before the package loads");
     }
 
     [Test]
@@ -169,6 +169,6 @@ public class CommandTableTests
             .Select(match => (Section: match.Groups[1].Value, source.File))).ToList();
         foreach (var info in ToolWindowSections.All)
             Check.Same(new[] { info.Section + "Section.cs" }, sections.Where(section => section.Section == info.Section.ToString()).Select(section => Path.GetFileName(section.File)));
-        Check.Equal("ViewModels is not available yet in this build of Runic DevKit.", ToolWindowSections.Placeholder(ToolWindowSections.All[1]));
+        Check.Equal("ViewModels is not available yet in this build of DevKit.", ToolWindowSections.Placeholder(ToolWindowSections.All[1]));
     }
 }

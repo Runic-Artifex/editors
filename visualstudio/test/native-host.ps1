@@ -49,7 +49,7 @@ function Wait-Pane([string]$name, [scriptblock]$match, [string]$failure, [int]$s
     catch { if ($_.Exception.Message -ne $failure) { throw }; throw "$failure`nPanes: $([VisualStudioAutomation]::PaneNames($dte))`n$name pane:`n$(Pane-Text $name)" }
 }
 function Preview([string]$key) {
-    $handle = Wait-For { $h = [VisualStudioAutomation]::FindTitle("Runic $([char]0xb7) $key"); if ($h -ne [IntPtr]::Zero) { $h } } "Preview $key did not open."
+    $handle = Wait-For { $h = [VisualStudioAutomation]::FindTitle("Runic Artifex $([char]0xb7) $key"); if ($h -ne [IntPtr]::Zero) { $h } } "Preview $key did not open."
     return [Windows.Automation.AutomationElement]::FromHandle($handle)
 }
 function Named($window, [string]$name, $type) {
@@ -77,7 +77,7 @@ function Guard-Question {
         if ($window.Current.NativeWindowHandle -eq [int]$main) { continue }
         # Visual Studio shows the title and the message as one text.
         if (@($window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::Text)) |
-            Where-Object { $_.Current.Name -like '*Runic DevKit*' }).Count) { return $window }
+            Where-Object { $_.Current.Name -like '*DevKit*' }).Count) { return $window }
     }
 }
 function Render($window) { (Named $window 'Render preview' ([Windows.Automation.ControlType]::Button)).GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
@@ -201,8 +201,8 @@ try {
         if ($identity) { $installed[$identity.Id] = $identity.Version }
     }
     $version = $installed['RunicArtifex.DevKit.VisualStudio']
-    if (!$version) { throw "Runic DevKit is not installed in the $RootSuffix hive; install it with VSIXInstaller /rootSuffix:$RootSuffix." }
-    if ($ExpectedVersion -and $version -ne $ExpectedVersion) { throw "Runic DevKit $version is installed, not $ExpectedVersion." }
+    if (!$version) { throw "DevKit is not installed in the $RootSuffix hive; install it with VSIXInstaller /rootSuffix:$RootSuffix." }
+    if ($ExpectedVersion -and $version -ne $ExpectedVersion) { throw "DevKit $version is installed, not $ExpectedVersion." }
     if ($installed['Runic.Artifex.Translations.Rmf2']) { throw "Uninstall Runic MF2 Translations (Runic.Artifex.Translations.Rmf2) from the $RootSuffix hive first." }  # rax-rename: keep
     Passed "VSIX $version installed in /RootSuffix $RootSuffix"
 
@@ -216,8 +216,8 @@ try {
     Wait-For { $dte.Solution.IsOpen -and $dte.Solution.Projects.Count -ge 2 } 'The fixture solution did not open.' 180 | Out-Null
     # The solution lists ramf2\Translations.csproj first; F5 (5b) starts the Runic SDK project.
     # (dotnet sln puts each project in a solution folder, so the startup project is named by its relative path.)
-    Wait-For { $dte.Solution.SolutionBuild.StartupProjects = 'sdk-app\App.csproj'; @($dte.Solution.SolutionBuild.StartupProjects) -contains 'sdk-app\App.csproj' } 'The Runic SDK project could not be made the startup project.' 60 | Out-Null
-    Passed 'solution with a Runic SDK project opened'
+    Wait-For { $dte.Solution.SolutionBuild.StartupProjects = 'sdk-app\App.csproj'; @($dte.Solution.SolutionBuild.StartupProjects) -contains 'sdk-app\App.csproj' } 'The Runic Artifex SDK project could not be made the startup project.' 60 | Out-Null
+    Passed 'solution with a Runic Artifex SDK project opened'
 
     # 3. Every button of Commands.vsct is registered (by command set and ID). Visual Studio 18.12 gives the commands
     #    placed only on the tool window's toolbar no DTE name; the receipt lists the commands without their canonical name.
@@ -241,9 +241,9 @@ try {
     Run-Command 'RunicArtifex.ShowToolWindow'
     $main = [Windows.Automation.AutomationElement]::FromHandle((Get-Process -Id $ide.Id).MainWindowHandle)
     foreach ($section in 'Dev Session', 'ViewModels', 'Doctor', 'Translations') {
-        Wait-For { Named $main $section ([Windows.Automation.ControlType]::Group) } "The Runic tool window has no $section section." | Out-Null
+        Wait-For { Named $main $section ([Windows.Automation.ControlType]::Group) } "The Runic Artifex tool window has no $section section." | Out-Null
     }
-    Passed 'package loaded, Runic tool window open'
+    Passed 'package loaded, Runic Artifex tool window open'
 
     # 5. The dev session follower: a session file of a running stand-in for dotnet rax dev reads as ready, in the
     #    Runic SDK Output pane and the tool window's Dev Session section; once the process ends, as stopped.
@@ -259,7 +259,7 @@ try {
     }
     Write-Session $sessionFile $session
     $ready = "App.csproj: dotnet rax dev ready (Window in the IDE) (process $($standIn.Id))"
-    Wait-Pane 'Runic SDK' { param($text) $text.Contains($ready) } "The Runic SDK pane did not report: $ready" | Out-Null
+    Wait-Pane 'Runic Artifex SDK' { param($text) $text.Contains($ready) } "The Runic Artifex SDK pane did not report: $ready" | Out-Null
     Wait-For { Like $main 'dotnet rax dev: ready (Window in the IDE)*' ([Windows.Automation.ControlType]::TreeItem) } 'The Dev Session section does not show the ready state.' 30 | Out-Null
     Passed 'dev session file followed: ready (Output pane and Dev Session section)'
     Run-Command 'RunicArtifex.OpenSessionFile'
@@ -268,7 +268,7 @@ try {
     Passed 'Open the dev Session File'
     Stop-Process -Id $standIn.Id; $standIn = $null
     $stopped = "App.csproj: dotnet rax dev stopped (process $($session.processId) exited)"
-    Wait-Pane 'Runic SDK' { param($text) $text.Contains($stopped) } "The Runic SDK pane did not report: $stopped" 30 | Out-Null
+    Wait-Pane 'Runic Artifex SDK' { param($text) $text.Contains($stopped) } "The Runic Artifex SDK pane did not report: $stopped" 30 | Out-Null
     Passed 'dev session liveness: an ended dev reads as stopped'
 
     # 5b. The pre-F5 guard (D070.6): F5 with no dev --no-window running asks first; Cancel starts nothing. The key press
@@ -291,7 +291,7 @@ try {
 
     # 6. Run dotnet rax doctor (the pinned tool) on the project; its summary reaches the Runic SDK pane.
     Run-Command 'RunicArtifex.RunDoctor'
-    $summary = Wait-Pane 'Runic SDK' {
+    $summary = Wait-Pane 'Runic Artifex SDK' {
         param($text)
         if ($text -match 'doctor failed: [^\r\n]*') { throw "Run Doctor failed: $($Matches[0])" }
         if ($text -match 'doctor: \d+ failed, \d+ warnings?, \d+ passed') { $Matches[0] }
@@ -307,7 +307,7 @@ try {
         $candidate = $dte.ActiveDocument
         if ($candidate -and $candidate.FullName -eq "$fixture\en.ramf2" -and $candidate.Selection) { $candidate }
     } 'The temporary RAMF2 editor did not activate.'
-    Wait-Pane 'Runic Translations' { param($text) $text -match 'Starting [^\r\n]*lsp' } 'The language server did not start (Runic Translations pane).' | Out-Null
+    Wait-Pane 'Runic Artifex Translations' { param($text) $text -match 'Starting [^\r\n]*lsp' } 'The language server did not start (Runic Artifex Translations pane).' | Out-Null
     Passed 'language server started'
     $document.Selection.GotoLine(5)
     [VisualStudioAutomation]::SetForegroundWindow((Get-Process -Id $ide.Id).MainWindowHandle) | Out-Null
@@ -359,7 +359,7 @@ try {
     if ($title -ne 'Inline into ../en.ramf2 (leaves en.ramf2 empty)') { throw "Unexpected Inline Resource title: $title" }
     Wait-For { (Text $childDocument) -eq '' -and (Text $document) -match 'heading = Your account' } 'Inline Resource did not move account/en.ramf2 into en.ramf2.' | Out-Null
     if ((Get-Item $child).Length -eq 0) { throw 'Inline Resource emptied account/en.ramf2 on disk before a save.' }
-    Wait-Pane 'Runic Translations' { param($text) $text.Contains('Inline Resource applied') } 'DevKit did not follow the applied Inline Resource.' | Out-Null
+    Wait-Pane 'Runic Artifex Translations' { param($text) $text.Contains('Inline Resource applied') } 'DevKit did not follow the applied Inline Resource.' | Out-Null
     $childDocument.Save() | Out-Null
     Start-Sleep -Seconds 3
     if (!(Test-Path $child)) { throw 'The emptied account/en.ramf2 was deleted while en.ramf2 still held its resources unsaved.' }
@@ -386,7 +386,7 @@ try {
     Wait-For { (Text $childDocument) -eq '' } 'Inline Resource did not empty account/en.ramf2.' | Out-Null
     $childDocument.Activate(); $childDocument.Selection.Insert("# Kept by the user`n")
     $dte.Documents.SaveAll()
-    Wait-Pane 'Runic Translations' { param($text) $text.Contains('is not empty any more; it is kept') } 'DevKit did not keep the edited child.' | Out-Null
+    Wait-Pane 'Runic Artifex Translations' { param($text) $text.Contains('is not empty any more; it is kept') } 'DevKit did not keep the edited child.' | Out-Null
     Start-Sleep -Seconds 2
     if (!(Test-Path $child) -or [IO.File]::ReadAllText($child) -notmatch 'Kept by the user') { throw 'An emptied child the user wrote into was deleted.' }
     Passed 'Inline Resource: a child the user writes into before saving is kept'
@@ -409,7 +409,7 @@ try {
     $dte.Documents.SaveAll()
     Wait-For { (Test-Path $profile) -and [IO.File]::ReadAllText($profile) -match 'title = Your profile' -and [IO.File]::ReadAllText("$fixture\en.ramf2") -notmatch '(?m)^profile\b' } `
         "Extract Group into a new folder lost the group (profile/en.ramf2: $(if (Test-Path $profile) { [IO.File]::ReadAllText($profile) } else { 'missing' }))." | Out-Null
-    Wait-Pane 'Runic Translations' { param($text) $text.Contains("Extract group 'profile' to profile/en.ramf2: created ") } 'DevKit did not create the folder of profile/en.ramf2.' | Out-Null
+    Wait-Pane 'Runic Artifex Translations' { param($text) $text.Contains("Extract group 'profile' to profile/en.ramf2: created ") } 'DevKit did not create the folder of profile/en.ramf2.' | Out-Null
     Passed "Extract Group into a new folder ('$title'): DevKit creates profile/, and after Save All the new file has the messages and en.ramf2 no longer does"
 
     Rename-At $document '\.input \{\$count' 9 'count' 'attempts'
@@ -438,14 +438,14 @@ try {
     Passed 'F2 on a resource in a mixed workspace asks through window/showMessageRequest; Cancel keeps it, the confirmation renames it'
     # A rename the server refuses (editors#32): Visual Studio closes the rename box, and DevKit shows the server's
     # reason in an InfoBar and the Runic Translations pane.
-    $refusal = 'Runic Translations refused the rename: Input names must be identifiers.'
+    $refusal = 'Runic Artifex Translations refused the rename: Input names must be identifiers.'
     Rename-At $document '\.input \{\$attempts' 9 'attempts' '9bad'
     Wait-For { InfoBar $refusal } "A refused F2 showed no InfoBar: $refusal" 30 | Out-Null
-    Wait-Pane 'Runic Translations' { param($text) $text.Contains($refusal) } 'A refused F2 did not reach the Runic Translations pane.' | Out-Null
+    Wait-Pane 'Runic Artifex Translations' { param($text) $text.Contains($refusal) } 'A refused F2 did not reach the Runic Artifex Translations pane.' | Out-Null
     if ((Text $document) -notmatch '\{\$attempts :integer\}') { throw 'A refused F2 changed the document.' }
-    Passed 'F2 the server refuses shows its reason (InfoBar and Runic Translations pane)'
+    Passed 'F2 the server refuses shows its reason (InfoBar and Runic Artifex Translations pane)'
 
-    $receipt = [ordered]@{ sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId; windowName = 'Visual Studio Runic DevKit'
+    $receipt = [ordered]@{ sessionId = [Diagnostics.Process]::GetCurrentProcess().SessionId; windowName = 'Visual Studio DevKit'
         snapshotName = 'install, package, commands, dev session, doctor, language server, preview, refactorings'; vsixVersion = $version
         ideProcessId = $ide.Id; serverBefore = $before; serverAfter = @($after.ProcessId); commandsWithoutCanonicalName = $unnamed; checks = $checks }
 }

@@ -39,7 +39,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
 {
     private Process? process;
     private JsonRpc? rpc;
-    public string Name => "Runic MF2";
+    public string Name => "Runic Artifex MF2";
     public IEnumerable<string> ConfigurationSections => Array.Empty<string>();
     // rax.json buffers are synchronized by ConfigurationBuffers, so the server accepts
     // configuration-changing refactors from this client. raxProtocol 2 opts in to the language server protocol of
@@ -95,7 +95,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
         DisposeProcess();
         try
         {
-            if (string.IsNullOrEmpty(file)) throw new InvalidOperationException("Open an MF2 document in the solution or folder containing the local Runic tool manifest.");
+            if (string.IsNullOrEmpty(file)) throw new InvalidOperationException("Open an MF2 document in the solution or folder containing the local Runic Artifex tool manifest.");
             var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, RaxSettings.Variable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
             var launch = ServerLaunch.Find(Path.GetDirectoryName(file)!, assembly);
             attempt.Directory = launch.Directory;
@@ -112,7 +112,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
                 lock (stderrTail) { stderrTail.Enqueue(args.Data); while (stderrTail.Count > StderrTailLines) stderrTail.Dequeue(); }
                 pane.OutputStringThreadSafe(args.Data + Environment.NewLine);
             };
-            try { if (!started.Start()) throw new InvalidOperationException("Could not start the project-local Runic language server."); }
+            try { if (!started.Start()) throw new InvalidOperationException("Could not start the project-local Runic Artifex language server."); }
             catch (Win32Exception error) when (error.NativeErrorCode is 2 or 3) { attempt.ExecutableMissing = true; throw; }
             started.BeginErrorReadLine();
             var tracer = new LspTracer(() => options.Trace, line => pane.OutputStringThreadSafe(line + Environment.NewLine), names: Names);
@@ -160,7 +160,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
     /// <summary>True while the server is connected for custom requests.</summary>
     internal bool IsRunning => rpc != null;
     internal Task<JObject> RequestAsync(string method, object parameters, CancellationToken cancellationToken)
-        => (rpc ?? throw new InvalidOperationException("The Runic language server is not ready.")).InvokeWithParameterObjectAsync<JObject>(method, parameters, cancellationToken);
+        => (rpc ?? throw new InvalidOperationException("The Runic Artifex language server is not ready.")).InvokeWithParameterObjectAsync<JObject>(method, parameters, cancellationToken);
     internal async Task RestartAsync()
     {
         ServerTrustGate.ForgetDeclined(); // Restart Language Server asks again
@@ -255,7 +255,7 @@ internal static class ServerTrustGate
         lock (declined) decision = ServerTrust.Decide(manifestFolder, solutionFolder, IsTrusted, declined);
         if (decision == ServerTrustDecision.Ask)
         {
-            int answer = VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, ServerTrust.Question(key, solutionFolder, solutionFolder == null ? OpenProject() : null), "Runic DevKit",
+            int answer = VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, ServerTrust.Question(key, solutionFolder, solutionFolder == null ? OpenProject() : null), "Runic Artifex DevKit",
                 OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_YESNO, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_SECOND);
             if (answer == 6 /* IDYES */) { Trust(key); return; }
             lock (declined) declined.Add(key);

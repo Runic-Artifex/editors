@@ -78,7 +78,7 @@ function runLocalTool(folder: vscode.WorkspaceFolder, toolArguments: string[], q
     execFile(launch.command, launch.args, { cwd: launch.cwd, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (!quiet && stdout) output.appendLine(stdout.trimEnd());
       if (!quiet && stderr) output.appendLine(stderr.trimEnd());
-      if (error) rejectRun(Object.assign(new Error(`rax-translations ${toolArguments.slice(0, 2).join(" ")} failed (${(stderr || stdout).trim().split("\n").at(-1) ?? error.message}). See Runic: Show Output.`), { stdout }));
+      if (error) rejectRun(Object.assign(new Error(`rax-translations ${toolArguments.slice(0, 2).join(" ")} failed (${(stderr || stdout).trim().split("\n").at(-1) ?? error.message}). See Runic Artifex: Show Output.`), { stdout }));
       else resolveRun(stdout);
     });
   });
@@ -157,7 +157,7 @@ function scheduleStatusRefresh() {
 }
 function reportStartFailure(key: string, error: unknown) {
   if (!startupNotice.claim(key)) return;
-  void vscode.window.showErrorMessage(`Runic Translations could not start its language server. ${errorSummary(error)}`, "Show output", "How to install the tool").then(choice => {
+  void vscode.window.showErrorMessage(`Runic Artifex Translations could not start its language server. ${errorSummary(error)}`, "Show output", "How to install the tool").then(choice => {
     if (choice === "Show output") output.show(true);
     // The extension page shows the README of the installed version, including "Install the tool".
     else if (choice === "How to install the tool") void vscode.commands.executeCommand("extension.open", extensionId);
@@ -201,7 +201,7 @@ async function chooseSamples(preview: Preview, remembered?: Samples): Promise<Sa
 async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
   if (!vscode.workspace.isTrusted) throw new Error("Trust this workspace before running its local language server.");
   const folder = vscode.workspace.getWorkspaceFolder(uri);
-  if (!folder) throw new Error("Open the containing workspace folder to use Runic language support.");
+  if (!folder) throw new Error("Open the containing workspace folder to use Runic Artifex language support.");
   const key = folder.uri.toString();
   let pending = clients.get(key);
   if (!pending) {
@@ -271,7 +271,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
             },
           },
         };
-        const rax = client = new RaxLanguageClient("rax.translations", `Runic: ${folder.name}`, { command: launch.command, args: launch.args, options: { cwd: launch.cwd } }, options);
+        const rax = client = new RaxLanguageClient("rax.translations", `Runic Artifex: ${folder.name}`, { command: launch.command, args: launch.args, options: { cwd: launch.cwd } }, options);
         rax.onDidChangeState(event => {
           // A restart clears the map before stopping the old client; only the current client reports.
           if (clients.get(key) !== pending) return;
@@ -283,8 +283,8 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
         protocols.set(rax, protocol);
         const names = serverNames(serverNamespace(rax.initializeResult));
         spellings.set(rax, names);
-        for (const failure of serverCommands?.add(advertisedCommands(rax.initializeResult)) ?? []) output.warn(`Runic server command not registered: ${failure}`);
-        output.info(`${folder.name}: Runic protocol ${protocol}${protocol < 2 ? " (refactorings ask for their arguments and apply the returned edit)" : ""}${names.namespace === formerNamespace ? ", in the former spelling of a Translations 0.16 server" : ""}.`);
+        for (const failure of serverCommands?.add(advertisedCommands(rax.initializeResult)) ?? []) output.warn(`Runic Artifex server command not registered: ${failure}`);
+        output.info(`${folder.name}: Runic Artifex protocol ${protocol}${protocol < 2 ? " (refactorings ask for their arguments and apply the returned edit)" : ""}${names.namespace === formerNamespace ? ", in the former spelling of a Translations 0.16 server" : ""}.`);
         // The client reads rax.translations.trace.server itself; the former runicTranslations.trace.server still applies when only it is set.
         const trace = setting<string>("rax.translations.trace.server", "off", uri);
         if (trace !== "off") await rax.setTrace(Trace.fromString(trace));
@@ -309,7 +309,7 @@ async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
 }
 async function active() {
   const editor = vscode.window.activeTextEditor;
-  if (!editor || editor.document.languageId !== "ramf2") throw new Error("Place the cursor in a Runic MF2 resource.");
+  if (!editor || editor.document.languageId !== "ramf2") throw new Error("Place the cursor in a Runic Artifex MF2 resource.");
   const client = await clientFor(editor.document.uri);
   // Asked again while a save's watched-file event makes the server answer ContentModified (#40).
   const info = await retryContentModified(() => client.sendRequest<MessageInfo>(namesOf(client).request("message"), { textDocument: { uri: editor.document.uri.toString() }, position: client.code2ProtocolConverter.asPosition(editor.selection.active) }));
@@ -422,9 +422,9 @@ async function refactor(refactoring: Refactoring, options?: RefactoringOptions):
 export function activate(context: vscode.ExtensionContext) {
   // First: with a former identity active, registering the shared rax.* commands below throws.
   noticeFormerExtensions();
-  output = vscode.window.createOutputChannel("Runic Translations", { log: true }); context.subscriptions.push(output);
+  output = vscode.window.createOutputChannel("Runic Artifex Translations", { log: true }); context.subscriptions.push(output);
   const item = statusItem = vscode.window.createStatusBarItem("rax.translations.status", vscode.StatusBarAlignment.Left, 100);
-  item.name = "Runic Translations"; item.command = commandId("showOutput");
+  item.name = "Runic Artifex Translations"; item.command = commandId("showOutput");
   // The Runic SDK features; their views stay hidden in a workspace without a Runic SDK project.
   const raxSdk = sdk = new RaxSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project) });
   context.subscriptions.push(raxSdk, { dispose: () => { if (sdk === raxSdk) sdk = undefined; } });
@@ -467,7 +467,7 @@ export function activate(context: vscode.ExtensionContext) {
     }),
     publish: state => {
       if (!previewPanel) {
-        const panel = previewPanel = vscode.window.createWebviewPanel("rax.preview", "Runic Preview", vscode.ViewColumn.Beside, { enableScripts: false, localResourceRoots: [] });
+        const panel = previewPanel = vscode.window.createWebviewPanel("rax.preview", "Runic Artifex Preview", vscode.ViewColumn.Beside, { enableScripts: false, localResourceRoots: [] });
         panel.onDidDispose(() => { if (previewPanel === panel) { previewPanel = undefined; session.close(); } }, undefined, context.subscriptions);
       }
       previewPanel.title = `${state.target.key} · ${state.target.requestedLocale && state.target.requestedLocale !== state.target.locale ? `${state.target.locale} (${state.target.requestedLocale})` : state.target.locale}`;
@@ -555,7 +555,7 @@ export function activate(context: vscode.ExtensionContext) {
   // The project of the active file (the nearest rax.json above it, as the language server resolves it); without one,
   // the workspace's only project, or the one the user picks among them.
   const interchangeFolder = async (): Promise<{ folder: vscode.WorkspaceFolder; project: string } | undefined> => {
-    if (!vscode.workspace.isTrusted) throw new Error("Trust this workspace before running its local Runic tool.");
+    if (!vscode.workspace.isTrusted) throw new Error("Trust this workspace before running its local Runic Artifex tool.");
     const active = vscode.window.activeTextEditor?.document.uri;
     const activeFolder = active?.scheme === "file" ? vscode.workspace.getWorkspaceFolder(active) : undefined;
     if (active && activeFolder) {
@@ -573,7 +573,7 @@ export function activate(context: vscode.ExtensionContext) {
     let project = projects[0];
     if (projects.length > 1) {
       const picked = await vscode.window.showQuickPick(projects.map(path => ({ label: vscode.workspace.asRelativePath(path), path })),
-        { placeHolder: "Choose the Runic translation project" });
+        { placeHolder: "Choose the Runic Artifex translation project" });
       if (!picked) return undefined;
       project = picked.path;
     }
@@ -698,7 +698,7 @@ export function activate(context: vscode.ExtensionContext) {
     const result = await runTool(folder, importArguments(project, format.from, source, { dryRun: false, overwrite: choice === "Import and overwrite existing" }));
     const written = result.split("\n").filter(line => line.startsWith("wrote ")).length;
     invalidateProjectStatus();
-    void vscode.window.showInformationMessage(`Imported ${format.label}: wrote ${written} file(s). See Runic: Show Output for each message.`);
+    void vscode.window.showInformationMessage(`Imported ${format.label}: wrote ${written} file(s). See Runic Artifex: Show Output for each message.`);
   });
   register("preview", openPreview);
   register("previewSamples", options => openPreview(options, true));
@@ -766,7 +766,7 @@ async function offerMigration(context: vscode.ExtensionContext) {
     // Exit code 2: something is only reported, not rewritten (D079.10); the report is still on standard output.
     execFile(command, args, { cwd: directory, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, DOTNET_NOLOGO: "1" } }, (error, stdout, stderr) => {
       output.appendLine(stdout.trim()); if (stderr.trim()) output.appendLine(stderr.trim());
-      if (error && !(error.code === 2 && stdout.trim())) rejectRun(new Error(`rax migrate failed: ${(stderr || stdout || error.message).trim().split("\n").at(-1)}. See Runic Translations output.`));
+      if (error && !(error.code === 2 && stdout.trim())) rejectRun(new Error(`rax migrate failed: ${(stderr || stdout || error.message).trim().split("\n").at(-1)}. See Runic Artifex Translations output.`));
       else resolveRun(stdout);
     });
   });

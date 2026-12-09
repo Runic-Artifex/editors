@@ -35,7 +35,7 @@ namespace RunicArtifex.DevKit.VisualStudio;
 public sealed class RaxPackage : AsyncPackage
 {
     public const string PackageGuid = "be2a06be-886d-4e5b-ac97-5853699532bb";
-    public const string Title = "Runic DevKit";
+    public const string Title = "Runic Artifex DevKit";
 
     /// <summary>Tools → Options → Runic DevKit → General.</summary>
     internal RaxOptionsPage Options => (RaxOptionsPage)GetDialogPage(typeof(RaxOptionsPage));

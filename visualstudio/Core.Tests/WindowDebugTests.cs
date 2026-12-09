@@ -171,7 +171,7 @@ public class WindowDebugTests
         Check.Equal(null, CdpEndpoints.Normalize("https://127.0.0.1:9222/"));
         Check.Equal(null, CdpEndpoints.Normalize("http://127.0.0.1/"));
         Check.True(CdpEndpoints.IsPageTarget("http://127.0.0.1:50604/surface-102c/index.html"), "the Window's page");
-        Check.True(CdpEndpoints.IsPageTarget("Runic Views starter"), "a title");
+        Check.True(CdpEndpoints.IsPageTarget("Runic Artifex Views starter"), "a title");
         foreach (string skipped in new[] { "", "about:blank", "devtools://devtools/bundled/inspector.html", "chrome-extension://cddbfcinbkaindmfgcfdgapddkjeadgh/panel.html", "edge://settings" })
             Check.True(!CdpEndpoints.IsPageTarget(skipped), skipped);
         Check.True(CdpEndpoints.IsVersionResponse("""{ "Browser": "Edg/157.0.4341.46", "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/browser/x" }"""), "WebView2");

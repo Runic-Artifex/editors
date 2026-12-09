@@ -64,7 +64,7 @@ public static class TranslationStatus
     public const string PayloadType = "rax.translations.status/1";
     /// <summary>The payload type of Translations 0.16 (a 0.24 project), through 1.0.x (D079.13).</summary>
     public const string FormerPayloadType = "runic.translations.status/1";  // rax-rename: keep
-    public const string NoProject = "This solution has no Runic Translations project (rax.json).";
+    public const string NoProject = "This solution has no Runic Artifex Translations project (rax.json).";
     public const string Welcome = "No translation status yet. Restore the project's rax-translations tool (dotnet tool restore).";
     public const string Unavailable = "Status unavailable until the catalog compiles and the rax-translations tool is restored";
 

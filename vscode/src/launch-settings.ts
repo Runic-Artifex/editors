@@ -58,7 +58,7 @@ function checkString(profile: string, key: string, value: unknown, variable: boo
   const kind = typeof value === "number" ? "a number" : typeof value === "boolean" ? "a Boolean" : Array.isArray(value) ? "an array" : "an object";
   const what = variable ? `sets the variable ${key} to ${written ? `${written}, ` : ""}${kind}` : `has ${kind} as ${key}`;
   const fix = written ? ` Write it as a string: "${key}": "${written}".` : "";
-  throw new Error(`the launch profile ${profile} ${what}, and Visual Studio reads only strings there (its F5 refuses the file: "Expected string"), so Runic DevKit does not use the file either.${fix}`);
+  throw new Error(`the launch profile ${profile} ${what}, and Visual Studio reads only strings there (its F5 refuses the file: "Expected string"), so DevKit does not use the file either.${fix}`);
 }
 
 function raxSettings(value: unknown): RaxProfileSettings | undefined {
