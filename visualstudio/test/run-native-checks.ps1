@@ -8,7 +8,9 @@ param(
     [string]$Executable = "$env:ProgramFiles\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe",
     [string]$RootSuffix = 'RaxRamf2',
     [string]$ReceiptPath = (Join-Path (Split-Path $PSScriptRoot -Parent) "artifacts\native-host-$([DateTime]::UtcNow.ToString('yyyyMMddHHmmss')).json"),
-    [string]$RaxToolVersion = '0.21.0',
+    # The RunicArtifex.Tool release of the temporary workspace (native-host.ps1, the same default); a version before 0.25.0
+    # pins the former tool, which DevKit 0.25 still runs.
+    [string]$RaxToolVersion = '0.25.0',
     # A NuGet.config for the temporary workspace, such as the sdk release candidate's (README.md, "On the sdk
     # release candidate"); without it the workspace restores from the machine's NuGet configuration.
     [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })][string]$NuGetConfig = '',
