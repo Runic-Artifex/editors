@@ -13,11 +13,13 @@ namespace RunicArtifex.DevKit.VisualStudio.Debugging;
 /// Keeps Visual Studio's "Break all processes when one process breaks" off while DevKit debugs a WebView2 page with its
 /// .NET Window, and turns it on again when debugging stops (<see cref="BreakAllProcessesGuard"/> says why). The option is
 /// DTE's <c>Debugging.General.BreakAllProcesses</c>; the marker that recovers it after a Visual Studio that ended
-/// meanwhile is in the instance's user settings (<c>RaxDevKit\Debugging</c>).
+/// meanwhile is in the instance's user settings (<c>RaxDevKit\Debugging</c>; DevKit 0.24's marker, under its former
+/// collection, is read and cleared too, never set: D101.7, D090.1).
 /// </summary>
 internal sealed class BreakAllProcesses : IVsDebuggerEvents
 {
     private const string Collection = @"RaxDevKit\Debugging";
+    private const string FormerCollection = @"RunicDevKit\Debugging";  // rax-rename: keep
     private const string PendingProperty = "RestoreBreakAllProcesses";
 
     private static BreakAllProcesses? instance;
@@ -133,9 +135,15 @@ internal sealed class BreakAllProcesses : IVsDebuggerEvents
     {
         ThreadHelper.ThrowIfNotOnUIThread();
         var store = Store();
-        ErrorHandler.ThrowOnFailure(store.CollectionExists(Collection, out int exists));
+        return ReadPending(store, Collection) || ReadPending(store, FormerCollection);
+    }
+
+    private static bool ReadPending(IVsWritableSettingsStore store, string collection)
+    {
+        ThreadHelper.ThrowIfNotOnUIThread();
+        ErrorHandler.ThrowOnFailure(store.CollectionExists(collection, out int exists));
         if (exists == 0) return false;
-        ErrorHandler.ThrowOnFailure(store.GetBoolOrDefault(Collection, PendingProperty, 0, out int value));
+        ErrorHandler.ThrowOnFailure(store.GetBoolOrDefault(collection, PendingProperty, 0, out int value));
         return value != 0;
     }
 
@@ -146,5 +154,7 @@ internal sealed class BreakAllProcesses : IVsDebuggerEvents
         ErrorHandler.ThrowOnFailure(store.CollectionExists(Collection, out int exists));
         if (exists == 0) ErrorHandler.ThrowOnFailure(store.CreateCollection(Collection));
         ErrorHandler.ThrowOnFailure(store.SetBool(Collection, PendingProperty, value ? 1 : 0));
+        // A marker DevKit 0.24 left is done with once the option is on again.
+        if (!value && ReadPending(store, FormerCollection)) ErrorHandler.ThrowOnFailure(store.SetBool(FormerCollection, PendingProperty, 0));
     }
 }
