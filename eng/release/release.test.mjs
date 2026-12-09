@@ -763,11 +763,14 @@ test("the listing files agree with the store identities and the store limits", (
   const vscode = JSON.parse(read("vscode/package.json"));
   expect(vscode).toMatchObject({ icon: "media/icon.png", qna: false, bugs: { url: `${listed}/issues` }, preview: false });
   expect(vscode.keywords.length).toBeLessThanOrEqual(MAX_KEYWORDS);
+  // D101.6: the store keywords and the VSIX tags lead with rax and the brand name.
+  expect(vscode.keywords.slice(0, 2)).toEqual(["rax", "runic artifex"]);  // rax-rename: keep
   expect(vscode.devDependencies["@vscode/vsce"]).toBe("4.1.1");
   expect(vscode.devDependencies.ovsx).toBeUndefined();
   const manifest = read("visualstudio/source.extension.vsixmanifest").toString();
   for (const element of ["<Icon>media\\icon.png</Icon>", "<PreviewImage>media\\preview.png</PreviewImage>"]) expect(manifest).toContain(element);
   expect(manifest).not.toContain("<Preview>true</Preview>");
+  expect(manifest).toContain("<Tags>rax;runic artifex;");  // rax-rename: keep
   expect([pngSize(read("vscode/media/icon.png")), pngSize(read("visualstudio/media/icon.png")), pngSize(read("visualstudio/media/preview.png"))])
     .toEqual([{ width: 256, height: 256 }, { width: 32, height: 32 }, { width: 200, height: 200 }]);
   const tool = read("eng/release/vsixpublisher/VsixPublisher.csproj").toString();

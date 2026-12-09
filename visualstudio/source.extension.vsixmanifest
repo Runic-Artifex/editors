@@ -9,7 +9,7 @@
     <ReleaseNotes>https://github.com/Runic-Artifex/editors/releases</ReleaseNotes>
     <Icon>media\icon.png</Icon>
     <PreviewImage>media\preview.png</PreviewImage>
-    <Tags>rax;mf2;messageformat;ramf2;i18n;l10n;translations;localization;xliff;csharp;lsp</Tags>
+    <Tags>rax;runic artifex;mf2;messageformat;ramf2;i18n;l10n;translations;localization;xliff;csharp;lsp</Tags>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[18.0,19.0)">
