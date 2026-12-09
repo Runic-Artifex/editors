@@ -51,6 +51,6 @@ internal sealed class PreviewMessageCommand : RaxCommandHandler
     private static bool IsMessageDocument(EnvDTE.Document? document)
     {
         ThreadHelper.ThrowIfNotOnUIThread();
-        return document != null && (document.FullName.EndsWith(".ramf2", StringComparison.OrdinalIgnoreCase) || document.FullName.EndsWith(".mf2", StringComparison.OrdinalIgnoreCase));
+        return document != null && RaxFiles.IsMessageFile(document.FullName);
     }
 }

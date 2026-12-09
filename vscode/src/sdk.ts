@@ -123,7 +123,7 @@ export class RaxSdk implements vscode.Disposable {
     this.statusItem.name = "Runic dev"; this.statusItem.command = "rax.dev.actions";
     const sessionWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/dev-session.json");  // rax-rename: keep
     const sourceMapWatcher = vscode.workspace.createFileSystemWatcher("**/obj/**/rax-bridge/sources.json");
-    const projectWatcher = vscode.workspace.createFileSystemWatcher("**/{*.csproj,rax.json}");
+    const projectWatcher = vscode.workspace.createFileSystemWatcher("**/{*.csproj,rax.json,runic.json}");  // rax-rename: keep
     const graphWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/frontend-graph.json");  // rax-rename: keep
     const reloadDependencies = () => this.loadDependencies();
     const refreshSessions = () => { void this.refreshSessions(); };

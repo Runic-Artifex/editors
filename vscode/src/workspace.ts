@@ -13,6 +13,21 @@ export interface WorkspaceKind {
   translationsProjects: string[];
 }
 
+/**
+ * The Translations project file and message files of either name family through 1.0.x (D079.13, D079.26, D079.29):
+ * `rax.json` and `.ramf2` (Translations 0.17), and the former project file and extension of 0.16, current first.
+ */
+export const formerTranslationsProjectFile = "runic.json";  // rax-rename: keep
+export const translationsProjectFiles: readonly string[] = ["rax.json", formerTranslationsProjectFile];
+export const isTranslationsProjectFile = (name: string) => translationsProjectFiles.includes(name);
+export const formerMessageExtension = "rmf2";  // rax-rename: keep
+/** The message file extensions without the dot: `mf2`, `ramf2` and the former one. */
+export const messageExtensions: readonly string[] = ["mf2", "ramf2", formerMessageExtension];
+export const isMessageFile = (path: string) => messageExtensions.some(extension => path.toLowerCase().endsWith(`.${extension}`));
+/** Globs of the project files and of the message files, for a pattern below a folder. */
+export const translationsProjectGlob = `{${translationsProjectFiles.join(",")}}`;
+export const messageGlob = `*.{${messageExtensions.join(",")}}`;
+
 /** Directories never searched: build output, package installs and version control. */
 const skipped = new Set(["bin", "obj", "node_modules", "artifacts", "dist", "www"]);
 /** How deep below the folder projects are searched; a solution's projects sit one or two levels down. */
@@ -185,7 +200,7 @@ export function detectWorkspace(root: string, depth = searchDepth): WorkspaceKin
           try { text = readFileSync(path, "utf8"); } catch { /* An unreadable project is not one. */ }
           if (isRaxSdkProject(text)) sdkProjects.push(path);
           if (isWindowProject(text)) windowProjects.push(path);
-        } else if (entry.name === "rax.json") translationsProjects.push(path);
+        } else if (isTranslationsProjectFile(entry.name)) translationsProjects.push(path);
       } else if (entry.isDirectory() && level < depth && !entry.name.startsWith(".") && !skipped.has(entry.name)) {
         visit(path, level + 1);
       }

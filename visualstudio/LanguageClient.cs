@@ -29,6 +29,9 @@ internal static class ContentTypes
     internal static FileExtensionToContentTypeDefinition GroupedExtension = null!;
     [Export, FileExtension(".mf2"), ContentType("ramf2")]
     internal static FileExtensionToContentTypeDefinition DirectExtension = null!;
+    // The former extension of Translations 0.16 projects, through 1.0.x (D079.29, D093.5): the same content type.
+    [Export, FileExtension(".rmf2"), ContentType("ramf2")]  // rax-rename: keep
+    internal static FileExtensionToContentTypeDefinition FormerExtension = null!;
 }
 
 [Export(typeof(ILanguageClient)), Export(typeof(RaxLanguageClient)), ContentType("ramf2")]
@@ -44,7 +47,7 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
     // confirmation through window/showMessageRequest, the server's own file watcher); Translations 0.13 ignores it.
     public object? InitializationOptions => new { raxConfigurationSync = true, raxProtocol = 2 };
     internal ConfigurationBuffers Configuration { get; } = new();
-    public IEnumerable<string> FilesToWatch => new[] { "**/*.mf2", "**/*.ramf2", "**/rax.json" };
+    public IEnumerable<string> FilesToWatch => new[] { "**/*.mf2", "**/*.ramf2", "**/rax.json", "**/*.rmf2", "**/runic.json" };  // rax-rename: keep
     // The extension shows its own start-failure InfoBar, once per solution, with install help (ServerStartInfoBar).
     public bool ShowNotificationOnInitializeFailed => false;
     // Go to Definition into a library catalog opens a read-only copy of its rax-library: source (Translations/LibraryDocuments.cs),

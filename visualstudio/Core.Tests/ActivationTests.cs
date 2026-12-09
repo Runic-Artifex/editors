@@ -133,6 +133,12 @@ public class ActivationTests
         }
         using (var root = new TempDirectory())
         {
+            root.Write("src/runic.json", "{}");  // rax-rename: keep
+            Check.True(RaxWorkspace.Detect(root.Path).IsTranslationsWorkspace, "the former project file of Translations 0.16");
+        }
+        Check.True(RaxFiles.IsMessageFile("de.rmf2") && RaxFiles.IsMessageFile("de.ramf2") && RaxFiles.IsMessageFile("de.mf2") && !RaxFiles.IsMessageFile("de.json"), "message files of both families");  // rax-rename: keep
+        using (var root = new TempDirectory())
+        {
             root.Write("web/.config/dotnet-tools.json", TranslationsManifest);
             Check.True(RaxWorkspace.Detect(root.Path).IsTranslationsWorkspace, "a nested tool manifest");
         }

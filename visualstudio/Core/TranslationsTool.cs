@@ -104,7 +104,7 @@ public static class TranslationsTool
 
     /// <summary>The project manifest of a folder: <c>rax.json</c>, else <c>translations/rax.json</c>.</summary>
     public static string? ProjectManifest(string root)
-        => new[] { Path.Combine(root, "rax.json"), Path.Combine(root, "translations", "rax.json") }.FirstOrDefault(File.Exists);
+        => RaxFiles.ProjectFiles.SelectMany(name => new[] { Path.Combine(root, name), Path.Combine(root, "translations", name) }).FirstOrDefault(File.Exists);
 
     /// <summary>
     /// The rax.json of the project a file belongs to: the nearest one in its directory or above, up to and including
@@ -118,8 +118,8 @@ public static class TranslationsTool
         if (boundary != null && directory != null && !IsWithin(boundary, directory)) return null;
         for (; !string.IsNullOrEmpty(directory); directory = Path.GetDirectoryName(directory))
         {
-            string candidate = Path.Combine(directory!, "rax.json");
-            if (File.Exists(candidate)) return candidate;
+            string? candidate = RaxFiles.ProjectFiles.Select(name => Path.Combine(directory!, name)).FirstOrDefault(File.Exists);
+            if (candidate != null) return candidate;
             if (boundary != null && string.Equals(directory!.TrimEnd(Path.DirectorySeparatorChar), boundary, PathComparison)) return null;
         }
         return null;

@@ -26,7 +26,7 @@ internal sealed class ConfigurationViewListener : IWpfTextViewCreationListener
     public void TextViewCreated(IWpfTextView textView)
     {
         if (!Documents.TryGetTextDocument(textView.TextDataModel.DocumentBuffer, out ITextDocument document)) return;
-        if (!string.Equals(Path.GetFileName(document.FilePath), "rax.json", StringComparison.OrdinalIgnoreCase)) return;
+        if (!Core.RaxFiles.IsProjectFile(Path.GetFileName(document.FilePath))) return;
         Client.Configuration.Track(document, textView);
     }
 }

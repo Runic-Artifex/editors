@@ -134,7 +134,7 @@ public static class NewFileFolders
     {
         for (string? current = Parent(path); !string.IsNullOrEmpty(current); current = Parent(current!))
         {
-            if (state.FileExists(Child(current!, "rax.json"))) return Usable(current) ? current : null;
+            if (RaxFiles.ProjectFiles.Any(file => state.FileExists(Child(current!, file)))) return Usable(current) ? current : null;
         }
         return null;
     }
