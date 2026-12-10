@@ -58,7 +58,7 @@ internal sealed class OverrideLibraryMessageCommand : RaxCommandHandler
             if (unsaved.Count > 0)
             {
                 string names = string.Join(", ", unsaved.Select(document => Path.GetFileName(document.Path)));
-                if (!await TranslationsWorkspace.ConfirmAsync($"{names} has unsaved changes that rax-translations overrides add would overwrite. Save and continue?", cancellationToken)) return;
+                if (!await TranslationsWorkspace.ConfirmAsync($"{names} has unsaved changes that {RaxTools.TranslationsCommandFor(Path.GetDirectoryName(project))} overrides add would overwrite. Save and continue?", cancellationToken)) return;
                 await package.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
                 foreach (var entry in open.Where(entry => unsaved.Contains(entry.Document)))
                 {

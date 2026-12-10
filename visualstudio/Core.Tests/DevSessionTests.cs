@@ -711,13 +711,13 @@ public class DevSessionTests
         Check.Equal(DevStartStep.WaitForStop, DevStartGate.Decide(ownedRunning: true, stopping: true));
         Check.Equal(DevStartStep.AlreadyRunning, DevStartGate.Decide(ownedRunning: true, stopping: false));
         Check.True(DevStartGate.StopWait >= DevProcess.DefaultInputStopTimeout + DevProcess.OutputDrainTimeout, "the wait covers the input stop");
-        string still = DevStartGate.StillStopping("App.csproj", 9416);
+        string still = DevStartGate.StillStopping("App.csproj", 9416, "rax");
         Check.True(still.Contains("process 9416") && still.Contains("App.csproj") && still.Contains("Stop dotnet rax dev"), still);
-        string running = DevStartGate.AlreadyRunning("App.csproj", 9416, "starting");
+        string running = DevStartGate.AlreadyRunning("App.csproj", 9416, "starting", "rax");
         Check.True(running.Contains("process 9416") && running.Contains("starting"), running);
-        Check.True(DevStartGate.Waiting("App.csproj", 9416).Contains("process 9416"), "waiting line");
-        Check.True(DevStartGate.AlreadyActive("App.csproj", null, "ready").Contains("already runs for App.csproj (ready)"), "already active");
-        Check.True(DevStartGate.EndedLeftovers(2).StartsWith("Ended 2 processes", StringComparison.Ordinal), "leftovers");
+        Check.True(DevStartGate.Waiting("App.csproj", 9416, "rax").Contains("process 9416"), "waiting line");
+        Check.True(DevStartGate.AlreadyActive("App.csproj", null, "ready", "rax").Contains("already runs for App.csproj (ready)"), "already active");
+        Check.True(DevStartGate.EndedLeftovers(2, "rax").StartsWith("Ended 2 processes", StringComparison.Ordinal), "leftovers");
     }
 
     [Test]

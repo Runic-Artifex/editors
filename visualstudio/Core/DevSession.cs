@@ -483,11 +483,11 @@ public sealed class DevSessionFollower
         try
         {
             stamp.Touch(target);
-            output?.WriteLine($"{name}: dotnet rax dev (process {session.ProcessId}) exited without stopping; touched {target} so that the next build restores www/.");
+            output?.WriteLine($"{name}: dotnet {RaxTools.VerbFor(Project)} dev (process {session.ProcessId}) exited without stopping; touched {target} so that the next build restores www/.");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            output?.WriteLine($"{name}: dotnet rax dev (process {session.ProcessId}) exited without stopping, and {target} could not be touched ({error.Message}); rebuild before the next F5 if www/ still has the development pages.");
+            output?.WriteLine($"{name}: dotnet {RaxTools.VerbFor(Project)} dev (process {session.ProcessId}) exited without stopping, and {target} could not be touched ({error.Message}); rebuild before the next F5 if www/ still has the development pages.");
         }
     }
 }

@@ -10,7 +10,7 @@ import { detectToolVersion, devArguments, devExitMessage, forceStop, probeToolsM
 import { DevSessionFollower, devSessionPath, devSessionSchema, raxDevSessionSchema, devStateLabel, devStoppedStampPath, isDevCommandLine, isRunningDevProcess, needsStoppedStamp, maxFailureDiagnostics, parseDevSession, sessionFailure, sessionTime, type DevSession, type DevSnapshot } from "../src/dev-session.js";
 import { DevProblems, LineSplitter, beginsNoWindowPattern, beginsPattern, diagnosticPattern, parseDevProblem, plainLine, readyPattern, uniqueProblems } from "../src/dev-problems.js";
 import { newestSourceMap, parseSourceMap, sourceMapTree, type SourceMap } from "../src/source-map.js";
-import { coreTool, detectWorkspace, formerCoreTool, formerToolIds, isRaxSdkProject, manifestTool, projectCoreTool, projectRaxToolVersion, raxToolVersion } from "../src/workspace.js";
+import { coreTool, detectWorkspace, formerCoreTool, formerToolIds, isRaxSdkProject, manifestTool, projectCoreTool, projectRaxToolVersion, projectVerb, projectsVerb, raxToolVersion } from "../src/workspace.js";
 import { migrateArguments, migrationOffer, migrationOfferShown, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments } from "../src/migration.js";
 import { doctorArguments, doctorSummary, orderedChecks, parseDoctor } from "../src/doctor.js";
 import { codeValue, diagnosticHelpUri, isRaxCode } from "../src/diagnostics.js";
@@ -954,6 +954,32 @@ test("an early dev exit names its exit code and last output lines, and offers th
     "dotnet rax dev exited with code 1 before its session was ready: two | Cannot find a tool in the manifest file that has a command named 'rax'. | Run \"dotnet tool restore\" to make the \"rax\" command available. The project's local tools are not restored: choose Restore tools (dotnet tool restore), then press F5 again.");
   expect(devExitMessage(2, ["  error RAXTOOL1001: no project  "], false)).toBe("dotnet rax dev exited with code 2 before its session was ready: error RAXTOOL1001: no project.");
   expect(devExitMessage(undefined, [], false)).toBe("dotnet rax dev exited before its session was ready; see its task terminal.");
+});
+
+// editors#95: the texts name the dev DevKit runs, the former tool's for a 0.24 project. The former names are on marked lines.
+test("the texts name the project's tool: dotnet runic for a 0.24 project, dotnet rax for a 0.25 one and without a project", () => {  // rax-rename: keep
+  const root = temporary("wording");
+  try {
+    mkdirSync(join(root, "Former", ".config"), { recursive: true });
+    mkdirSync(join(root, "Current", ".config"), { recursive: true });
+    writeFileSync(join(root, "Former", ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { [formerCoreTool.id]: { version: "0.24.0", commands: [formerCoreTool.command] } } }));
+    writeFileSync(join(root, "Current", ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "RunicArtifex.Tool": { version: "0.25.0", commands: ["rax"] } } }));
+    const former = join(root, "Former", "App.csproj"), current = join(root, "Current", "App.csproj");
+    expect(projectVerb(former)).toBe("runic");  // rax-rename: keep
+    expect(projectVerb(current)).toBe("rax");
+    expect(projectVerb()).toBe("rax");
+    expect(projectsVerb([former])).toBe("runic");  // rax-rename: keep
+    expect(projectsVerb([former, current])).toBe("rax");
+    expect(projectsVerb([])).toBe("rax");
+    const verb = projectVerb(former);
+    expect(devExitMessage(3, [], false, verb)).toBe("dotnet runic dev exited with code 3 before its session was ready; see its task terminal.");  // rax-rename: keep
+    // The terminal's own exit line in either family is not repeated.
+    expect(devExitMessage(1, ["build failed", "dotnet runic dev exited with 1."], false, verb)).toBe("dotnet runic dev exited with code 1 before its session was ready: build failed.");  // rax-rename: keep
+    expect(() => parseDoctor("not json", verb)).toThrow("dotnet runic doctor did not write a JSON envelope: not json");  // rax-rename: keep
+    expect(() => parseDoctor("{}", verb)).toThrow("dotnet runic doctor returned no report.");  // rax-rename: keep
+    expect(() => parseDoctor("{}")).toThrow("dotnet rax doctor returned no report.");
+    expect(doctorArguments(former, verb)[0]).toBe(formerCoreTool.verb);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test("the tool probe reports missing tools only from dotnet's restore message", async () => {

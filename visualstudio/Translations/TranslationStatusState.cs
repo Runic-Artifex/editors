@@ -99,8 +99,8 @@ internal sealed class TranslationStatusState : IVsRunningDocTableEvents
         Raise();
         try
         {
-            string stdout = await TranslationsWorkspace.RunToolAsync(state.Manifest, TranslationsTool.StatusArguments(state.Manifest), cancellationToken, quiet: true);
-            state.Result = TranslationStatus.Parse(stdout); state.Error = null;
+            var run = await TranslationsWorkspace.RunToolResultAsync(state.Manifest, TranslationsTool.StatusArguments(state.Manifest), cancellationToken, quiet: true);
+            state.Result = TranslationStatus.Parse(run.Stdout, run.Command); state.Error = null;
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {

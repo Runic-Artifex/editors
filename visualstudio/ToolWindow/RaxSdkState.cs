@@ -150,7 +150,7 @@ internal sealed class RaxSdkState
         try
         {
             SdkOutput.WriteLine("> " + dotnet + " " + string.Join(" ", Doctor.Arguments(state.Project).Select(CommandLine.Quote)));
-            var report = Doctor.Parse(await Doctor.RunAsync(dotnet, state.Project, cancellationToken));
+            var report = Doctor.Parse(await Doctor.RunAsync(dotnet, state.Project, cancellationToken), RaxTools.VerbFor(state.Project));
             state.Doctor = report; state.DoctorError = null;
             SdkOutput.WriteLine("doctor: " + Doctor.Summary(report));
             foreach (var check in Doctor.OrderedChecks(report).Where(check => check.Status != DoctorStatus.Pass))

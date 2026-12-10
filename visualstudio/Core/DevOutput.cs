@@ -215,12 +215,16 @@ public static class DevGuard
 
     /// <summary>
     /// The guard could not decide (an error while reading the startup project or the dev session): it says so instead
-    /// of skipping the question. OK continues without <c>dev</c>, Cancel cancels the launch.
+    /// of skipping the question. OK continues without <c>dev</c>, Cancel cancels the launch. <paramref name="verb"/> is the
+    /// project's core tool when the check found the project (<see cref="RaxTools.VerbFor(string)"/>), else <c>rax</c>.
     /// </summary>
-    public static string CheckFailed(string reason) =>
-        $"The F5 check for dotnet rax dev failed: {reason}\n\n"
-        + "OK: start without dotnet rax dev --no-window (the Window then shows the production frontend).\n"
-        + "Cancel: do not start. Start dotnet rax dev --no-window from Tools > Runic Artifex, then press F5 again.";
+    public static string CheckFailed(string reason, string? verb = null)
+    {
+        string dev = $"dotnet {verb ?? RaxTools.DefaultCore.Verb} dev";
+        return $"The F5 check for {dev} failed: {reason}\n\n"
+            + $"OK: start without {dev} --no-window (the Window then shows the production frontend).\n"
+            + $"Cancel: do not start. Start {dev} --no-window from Tools > Runic Artifex, then press F5 again.";
+    }
 
     public static DevGuardDecision Decide(DevSnapshot snapshot)
     {
@@ -229,22 +233,26 @@ public static class DevGuard
         return snapshot.IsActive ? DevGuardDecision.AskToRestart : DevGuardDecision.AskToStart;
     }
 
-    /// <summary>The question; Yes starts (or restarts with) <c>--no-window</c>, No continues without, Cancel cancels the launch.</summary>
-    public static string Question(string project, DevGuardDecision decision, bool startedHere)
+    /// <summary>
+    /// The question; Yes starts (or restarts with) <c>--no-window</c>, No continues without, Cancel cancels the launch.
+    /// It names the <c>dev</c> DevKit runs: <paramref name="verb"/>, by default the project's core tool (<see cref="RaxTools.VerbFor(string)"/>; editors#95).
+    /// </summary>
+    public static string Question(string project, DevGuardDecision decision, bool startedHere, string? verb = null)
     {
         string name = Path.GetFileName(project);
+        string dev = $"dotnet {verb ?? RaxTools.VerbFor(project)} dev";
         return decision switch
         {
             DevGuardDecision.AskToStart =>
-                $"dotnet rax dev --no-window does not run for {name}. It serves the frontend that the Window you are starting loads in Development.\n\n"
-                + "Yes: start dotnet rax dev --no-window, wait until it is ready, then start the Window.\n"
+                $"{dev} --no-window does not run for {name}. It serves the frontend that the Window you are starting loads in Development.\n\n"
+                + $"Yes: start {dev} --no-window, wait until it is ready, then start the Window.\n"
                 + "No: continue without it.\nCancel: do not start.",
             DevGuardDecision.AskToRestart when startedHere =>
-                $"dotnet rax dev runs {name}'s Window itself. Restart it with --no-window so that Visual Studio starts the Window?\n\n"
+                $"{dev} runs {name}'s Window itself. Restart it with --no-window so that Visual Studio starts the Window?\n\n"
                 + "Yes: restart it with --no-window, wait until it is ready, then start the Window.\n"
                 + "No: continue without it (two Windows may run).\nCancel: do not start.",
             DevGuardDecision.AskToRestart =>
-                $"dotnet rax dev runs {name}'s Window itself and was started outside Visual Studio. Stop it with Ctrl+C in its terminal and start the Window again to use --no-window.\n\n"
+                $"{dev} runs {name}'s Window itself and was started outside Visual Studio. Stop it with Ctrl+C in its terminal and start the Window again to use --no-window.\n\n"
                 + "Yes or No: continue anyway (two Windows may run).\nCancel: do not start.",
             _ => "",
         };

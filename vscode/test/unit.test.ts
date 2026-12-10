@@ -9,6 +9,7 @@ import { PreviewSession, sampleChoices, type PreviewHost, type PreviewState, typ
 import { ForwardedWatchers, type DisposableLike, type WatcherLike } from "../src/watchers.js";
 import { OneTimeNotice, coverageLine, errorSummary, localeStatus, parseStatus, statusHtml, statusPresentation, type DocumentInfo } from "../src/status.js";
 import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "../src/libraries.js";
+import { formerTranslationsTool } from "../src/workspace.js";
 
 class MockWatcher implements WatcherLike<string> {
   readonly created: ((uri: string) => void)[] = [];
@@ -32,7 +33,7 @@ test("local tool resolution respects a root manifest and preserves argument boun
     writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: {} }));
     expect(() => serverLaunch(root, "dotnet", "")).toThrow("No project-local");
     writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));  // rax-rename: keep
-    expect(serverLaunch(root, "dotnet custom", "")).toEqual({ command: "dotnet custom", args: ["tool", "run", "runic-translations", "--", "lsp"], cwd: root });  // rax-rename: keep
+    expect(serverLaunch(root, "dotnet custom", "")).toEqual({ command: "dotnet custom", args: ["tool", "run", "runic-translations", "--", "lsp"], cwd: root, tool: "runic-translations" });  // rax-rename: keep
     writeFileSync(join(root, "server with spaces.dll"), "fixture");
     expect(serverLaunch(root, "dotnet", "server with spaces.dll").args).toEqual([join(root, "server with spaces.dll"), "lsp"]);
   } finally { rmSync(root, { recursive: true }); }
@@ -47,7 +48,7 @@ test("the Translations tool runs as rax-translations or rax-translations, from e
     // The root dotnet-tools.json of .NET 10.
     writeFileSync(join(root, "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "runicartifex.translations.tool": { version: "0.17.0", commands: ["rax-translations"] } } }));
     mkdirSync(join(root, "src"));
-    expect(serverLaunch(join(root, "src"), "dotnet", "")).toEqual({ command: "dotnet", args: ["tool", "run", "rax-translations", "--", "lsp"], cwd: root });
+    expect(serverLaunch(join(root, "src"), "dotnet", "")).toEqual({ command: "dotnet", args: ["tool", "run", "rax-translations", "--", "lsp"], cwd: root, tool: "rax-translations" });
     // .config/dotnet-tools.json of the same directory is read first.
     mkdirSync(join(root, ".config"));
     writeFileSync(join(root, ".config", "dotnet-tools.json"), JSON.stringify({ tools: { "dotnet-runic-translations": { commands: ["runic-translations"] } } }));  // rax-rename: keep
@@ -352,6 +353,29 @@ test("coverage for the file's locale comes from rax-translations status, with it
   expect(html).toContain("<th scope=\"col\">Stale</th>"); expect(html).toContain('class="below"'); expect(html).toContain("warning"); expect(html).not.toContain("<script");
   expect(() => parseStatus(JSON.stringify({ success: false, payloadType: null, payload: null, fault: { message: "The catalog does not compile." } }))).toThrow("The catalog does not compile.");
   expect(statusArguments("/w/rax.json")).toEqual(["status", "--project", "/w/rax.json", "--format", "json"]);
+});
+
+// editors#95: the Translations commands name the tool that runs, a 0.24 project's former one. The former names are on marked lines.
+test("the Translations texts name the tool of the manifest: runic-translations for a 0.24 project", () => {  // rax-rename: keep
+  const root = mkdtempSync(join(tmpdir(), "rax-vscode-wording-"));
+  try {
+    mkdirSync(join(root, "Former", ".config"), { recursive: true });
+    mkdirSync(join(root, "Current", ".config"), { recursive: true });
+    writeFileSync(join(root, "Former", ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { [formerTranslationsTool.id]: { version: "0.16.0", commands: [formerTranslationsTool.command] } } }));
+    writeFileSync(join(root, "Current", ".config", "dotnet-tools.json"), JSON.stringify({ isRoot: true, tools: { "RunicArtifex.Translations.Tool": { version: "0.17.0", commands: ["rax-translations"] } } }));
+    const former = toolLaunch(join(root, "Former"), "dotnet", "", ["status"]);
+    expect(former.tool).toBe("runic-translations");  // rax-rename: keep
+    expect(former.args.slice(0, 3)).toEqual(["tool", "run", "runic-translations"]);  // rax-rename: keep
+    expect(toolLaunch(join(root, "Current"), "dotnet", "", ["status"]).tool).toBe("rax-translations");
+    const assembly = join(root, "Server.dll");
+    writeFileSync(assembly, "");
+    expect(toolLaunch(join(root, "Former"), "dotnet", assembly, ["status"]).tool).toBe("rax-translations");
+    expect(() => parseStatus("{}", former.tool)).toThrow("runic-translations status returned no status report.");  // rax-rename: keep
+    expect(() => parseStatus("{}")).toThrow("rax-translations status returned no status report.");
+    const report = JSON.stringify({ payloadType: "rax.translations.status/1", payload: { belowThreshold: false, projects: [] } });
+    expect(statusHtml(parseStatus(report, former.tool), former.tool)).toContain("<p>From runic-translations status, the same report");  // rax-rename: keep
+    expect(statusHtml(parseStatus(report))).toContain("<p>From rax-translations status, the same report");
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test("catalog import runs the tool's importer: a dry run first, then the import, optionally overwriting", () => {

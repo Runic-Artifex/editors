@@ -22,8 +22,8 @@ internal sealed class ImportXliffDryRunCommand : RaxCommandHandler
         await package.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         string? source = FilePickers.File("Check import", Path.GetDirectoryName(project), "XLIFF 2.1 (*.xliff;*.xlf)|*.xliff;*.xlf");
         if (source == null) return;
-        string stdout = await TranslationsWorkspace.RunToolAsync(project, TranslationsTool.XliffImportDryRunArguments(project, source), cancellationToken);
+        var run = await TranslationsWorkspace.RunToolResultAsync(project, TranslationsTool.XliffImportDryRunArguments(project, source), cancellationToken);
         await TranslationsWorkspace.ShowOutputAsync(cancellationToken);
-        await TranslationsWorkspace.InformAsync(TranslationsTool.XliffDryRunMessage(stdout), cancellationToken);
+        await TranslationsWorkspace.InformAsync(TranslationsTool.XliffDryRunMessage(run.Stdout, run.Command), cancellationToken);
     }
 }

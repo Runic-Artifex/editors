@@ -38,6 +38,11 @@ public sealed class ServerStartAttempt
     public string Dotnet { get; set; } = RaxSettings.DefaultDotnet;
     /// <summary>The tool-manifest directory the server ran in, if one was found.</summary>
     public string? Directory { get; set; }
+    /// <summary>
+    /// The Translations command that tool manifest declares (a 0.24 project's is the former command), if one was found;
+    /// the messages name it (editors#95).
+    /// </summary>
+    public string? Command { get; set; }
     /// <summary>The server's last standard-error lines.</summary>
     public IReadOnlyList<string> Stderr { get; set; } = Array.Empty<string>();
 }
@@ -73,12 +78,13 @@ public static class ServerStartFailure
     {
         const string prefix = "Runic Artifex Translations could not start its language server. ";
         string where = string.IsNullOrEmpty(attempt.Directory) ? "the solution directory" : attempt.Directory!;
+        string tool = attempt.Command ?? RaxTools.Translations.Command;
         return prefix + Classify(attempt) switch
         {
             ServerStartProblem.ToolMissing => "No .config/dotnet-tools.json declares the rax-translations tool. Install RunicArtifex.Translations.Tool as a local tool, then restart the language server.",
-            ServerStartProblem.RestoreNeeded => $"The local rax-translations tool is not restored. Run dotnet tool restore in {where}, then restart the language server.",
-            ServerStartProblem.RuntimeMissing => "The rax-translations tool needs a .NET runtime that is not installed; the Output pane names it. Install it, then restart the language server.",
-            ServerStartProblem.WrongToolVersion => "The restored rax-translations tool has no language server (lsp). Use the version of the project's Runic Artifex Translations packages in .config/dotnet-tools.json, run dotnet tool restore, then restart the language server.",
+            ServerStartProblem.RestoreNeeded => $"The local {tool} tool is not restored. Run dotnet tool restore in {where}, then restart the language server.",
+            ServerStartProblem.RuntimeMissing => $"The {tool} tool needs a .NET runtime that is not installed; the Output pane names it. Install it, then restart the language server.",
+            ServerStartProblem.WrongToolVersion => $"The restored {tool} tool has no language server (lsp). Use the version of the project's Runic Artifex Translations packages in .config/dotnet-tools.json, run dotnet tool restore, then restart the language server.",
             ServerStartProblem.DotnetMissing => $"The dotnet executable '{attempt.Dotnet}' was not found. Install .NET, or set .NET executable in Tools > Options > {RaxSettings.OptionsCategory}.",
             ServerStartProblem.AssemblyMissing => Summary(attempt.Error) + " Fix the setting, then restart the language server.",
             ServerStartProblem.NotTrusted => Summary(attempt.Error),

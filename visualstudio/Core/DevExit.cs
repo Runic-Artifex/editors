@@ -11,9 +11,14 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// </summary>
 public sealed class DevExit
 {
-    public DevExit(int code, IReadOnlyList<string> lines, int problems) { Code = code; Lines = lines; Problems = problems; }
+    public DevExit(int code, IReadOnlyList<string> lines, int problems, string? verb = null)
+    {
+        Code = code; Lines = lines; Problems = problems; Verb = verb ?? RaxTools.DefaultCore.Verb;
+    }
 
     public int Code { get; }
+    /// <summary>The core tool verb of the <c>dev</c> that ran (<see cref="RaxTools.VerbFor(string)"/>), which the message names (editors#95).</summary>
+    public string Verb { get; }
     /// <summary>The last non-empty output lines, oldest first (at most <see cref="DevExits.KeptLines"/>).</summary>
     public IReadOnlyList<string> Lines { get; }
     /// <summary>The Error List rows that <c>dev</c>'s output gave; 0 means the Error List has nothing of it.</summary>
@@ -55,7 +60,7 @@ public static class DevExits
     {
         var kept = exit.Lines.Select(line => line.Trim()).Where(line => line.Length > 0 && !OwnExitLine.IsMatch(line)).ToList();
         var last = kept.Skip(Math.Max(0, kept.Count - MessageLines)).ToList();
-        string sentence = $"dotnet rax dev exited with code {exit.Code} before its session was ready{(last.Count > 0 ? ": " + string.Join(" | ", last) : "")}";
+        string sentence = $"dotnet {exit.Verb} dev exited with code {exit.Code} before its session was ready{(last.Count > 0 ? ": " + string.Join(" | ", last) : "")}";
         if (!sentence.EndsWith(".", StringComparison.Ordinal) && !sentence.EndsWith("!", StringComparison.Ordinal) && !sentence.EndsWith("?", StringComparison.Ordinal)) sentence += ".";
         string where = exit.Problems > 0 ? " See the Error List and the Runic Artifex SDK Output pane." : " Its full output is in the Runic Artifex SDK Output pane.";
         string fix = !exit.ToolsMissing ? ""
@@ -64,8 +69,11 @@ public static class DevExits
         return sentence + where + fix;
     }
 
-    /// <summary>The message when <c>dev</c> stopped and DevKit has no exit of its own to report (one started elsewhere).</summary>
-    public const string StoppedElsewhere = "dotnet rax dev stopped before its session was ready; see the Runic Artifex SDK Output pane.";
+    /// <summary>
+    /// The message when <c>dev</c> stopped and DevKit has no exit of its own to report (one started elsewhere);
+    /// <paramref name="verb"/> is the project's core tool (<see cref="RaxTools.VerbFor(string)"/>).
+    /// </summary>
+    public static string StoppedElsewhere(string verb) => $"dotnet {verb} dev stopped before its session was ready; see the Runic Artifex SDK Output pane.";
 
     /// <summary>Keeps the last <see cref="KeptLines"/> non-empty lines of a running <c>dev</c>; thread-safe.</summary>
     public sealed class LastLines

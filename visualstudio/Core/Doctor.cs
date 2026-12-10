@@ -83,17 +83,19 @@ public static class Doctor
     /// <summary>
     /// The doctor report of a <c>rax.commandline/1</c> envelope: its payload, or the payload of a failed envelope's
     /// <c>fault.data</c> (<c>--fail-on fail|warn</c>). A fault without a report (a missing project, an unrestored tool)
-    /// throws its code and message.
+    /// throws its code and message, naming <c>dotnet <paramref name="verb"/> doctor</c> (default <c>rax</c>; the project's
+    /// core tool, <see cref="RaxTools.VerbFor(string)"/>; editors#95).
     /// </summary>
-    public static DoctorReport Parse(string stdout)
+    public static DoctorReport Parse(string stdout, string? verb = null)
     {
+        string doctor = $"dotnet {verb ?? RaxTools.DefaultCore.Verb} doctor";
         Dictionary<string, object?>? envelope;
         try { envelope = Json.Object(Json.Parse(stdout)); }
         catch (FormatException) { envelope = null; }
         if (envelope == null)
         {
             string last = stdout.Trim().Split('\n').LastOrDefault()?.Trim() ?? "";
-            throw new InvalidOperationException("dotnet rax doctor did not write a JSON envelope: " + last);
+            throw new InvalidOperationException(doctor + " did not write a JSON envelope: " + last);
         }
         var fault = Json.Object(Json.Get(envelope, "fault"));
         var data = Json.Object(Json.Get(fault, "data"));
@@ -111,9 +113,9 @@ public static class Doctor
         if (fault != null)
         {
             string? code = Json.String(fault, "code");
-            throw new InvalidOperationException((code != null ? code + ": " : "") + (Json.String(fault, "message") ?? "dotnet rax doctor failed."));
+            throw new InvalidOperationException((code != null ? code + ": " : "") + (Json.String(fault, "message") ?? doctor + " failed."));
         }
-        throw new InvalidOperationException("dotnet rax doctor returned no report.");
+        throw new InvalidOperationException(doctor + " returned no report.");
     }
 
     private static DoctorStatus ParseStatus(string? status) => status switch

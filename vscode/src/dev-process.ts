@@ -195,16 +195,17 @@ export const exitMessageLines = 3;
 
 /**
  * The message of a `dev` that exited before its session was ready: its exit code, its last output lines (the full
- * output is in its task terminal), and with `missingTools` the restore it needs.
+ * output is in its task terminal), and with `missingTools` the restore it needs. `verb` is the project's core tool
+ * (workspace.ts `projectVerb`), so the message names the `dev` that ran (editors#95).
  */
 /** The service's own line after the exit, which the message states already (either spelling of the tool). */
 const ownExitLine = new RegExp("^dotnet (runic|rax) dev exited with ");  // rax-rename: keep
 
-export function devExitMessage(code: number | undefined, lines: readonly string[], missingTools: boolean): string {
+export function devExitMessage(code: number | undefined, lines: readonly string[], missingTools: boolean, verb = "rax"): string {
   const exit = code === undefined ? "exited" : `exited with code ${code}`;
   const last = lines.filter(line => !ownExitLine.test(line.trim())).slice(-exitMessageLines).map(line => line.trim());
   const output = last.length ? `: ${last.join(" | ")}` : "; see its task terminal";
   const fix = missingTools ? " The project's local tools are not restored: choose Restore tools (dotnet tool restore), then press F5 again." : "";
-  const sentence = `dotnet rax dev ${exit} before its session was ready${output}`;
+  const sentence = `dotnet ${verb} dev ${exit} before its session was ready${output}`;
   return `${/[.!?]$/.test(sentence) ? sentence : `${sentence}.`}${fix}`;
 }
