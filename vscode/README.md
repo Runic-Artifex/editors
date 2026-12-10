@@ -121,6 +121,23 @@ Translations packages is not a Runic Artifex SDK project. The **Translations** v
 in any workspace with a `rax.json`. Adding or removing a project file updates
 the views.
 
+DevKit runs this scan itself: it starts once VS Code has finished starting, in
+any folder, and finds the projects of either name family (`runic.json` and <!-- rax-rename: keep -->
+`.rmf2` files of 0.24 too). It starts earlier, with a single file lookup and no <!-- rax-rename: keep -->
+search of the folder, when the folder has `.config/dotnet-tools.json`,
+`dotnet-tools.json`, `rax.json`, `translations/rax.json` or
+`Frontend/translations/rax.json`, when a message file opens and when a `rax`
+debug session starts. VS Code's own search for `**/*.csproj` could time out in a
+folder with a large `node_modules`, so DevKit no longer depends on it.
+
+In a folder without a Runic Artifex project DevKit shows nothing and leaves
+nothing running: no output channel, status bar item, watcher or polling. A
+project counts when the scan finds one, when a tool manifest at the folder's
+root lists a Runic Artifex tool (either family), or when the folder has message
+files. DevKit starts them once one of these is found, also in a workspace folder
+added later, and when a message file opens or one of its commands, tasks or
+debug configurations runs.
+
 Only Window projects are targets of `dev`, F5, the `runic` tasks and doctor: a
 project that sets `RaxApplicationFrontendWindowProject`, or an executable
 (`OutputType` `Exe` or `WinExe`, or the Web or Worker SDK) that is neither a

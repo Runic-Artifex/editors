@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test";
 import { spawn } from "node:child_process";
 import { writeFile } from "node:fs/promises";
-import { existsSync, mkdtempSync, mkdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { EventEmitter } from "node:events";
@@ -10,7 +10,7 @@ import { detectToolVersion, devArguments, devExitMessage, forceStop, probeToolsM
 import { DevSessionFollower, devSessionPath, devSessionSchema, raxDevSessionSchema, devStateLabel, devStoppedStampPath, isDevCommandLine, isRunningDevProcess, needsStoppedStamp, maxFailureDiagnostics, parseDevSession, sessionFailure, sessionTime, type DevSession, type DevSnapshot } from "../src/dev-session.js";
 import { DevProblems, LineSplitter, beginsNoWindowPattern, beginsPattern, diagnosticPattern, parseDevProblem, plainLine, readyPattern, uniqueProblems } from "../src/dev-problems.js";
 import { newestSourceMap, parseSourceMap, sourceMapTree, type SourceMap } from "../src/source-map.js";
-import { coreTool, detectWorkspace, formerCoreTool, formerToolIds, isRaxSdkProject, manifestTool, projectCoreTool, projectRaxToolVersion, projectVerb, projectsVerb, raxToolVersion } from "../src/workspace.js";
+import { coreTool, detectWorkspace, formerCoreTool, formerToolIds, formerTranslationsProjectFile, formerTranslationsTool, isRaxSdkProject, manifestTool, projectCoreTool, projectRaxToolVersion, projectVerb, projectsVerb, raxToolVersion, toolManifestNames } from "../src/workspace.js";
 import { migrateArguments, migrationOffer, migrationOfferShown, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments } from "../src/migration.js";
 import { doctorArguments, doctorSummary, orderedChecks, parseDoctor } from "../src/doctor.js";
 import { codeValue, diagnosticHelpUri, isRaxCode } from "../src/diagnostics.js";
@@ -77,6 +77,58 @@ test("workspace detection tells an SDK workspace from a Translations-only one an
     mkdirSync(join(root, "a", "b", "c", "d", "e"), { recursive: true });
     writeFileSync(join(root, "a", "b", "c", "d", "e", "Deep.csproj"), window);
     expect(detectWorkspace(root).sdkProjects).toEqual([join(app, "App.csproj")]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// editors#97: VS Code answers a workspaceContains pattern with * or ? by a search of the whole folder, which has a time
+// limit; in the rax-app template after a build (6,672 of its 6,885 files in Frontend/node_modules) it timed out and DevKit
+// never activated. DevKit now activates at startup and scans the folders itself, and earlier at fixed paths.
+test("editors#97: DevKit activates without VS Code's search of the folder: at startup, and earlier at the template's fixed paths", () => {
+  const manifest = JSON.parse(readFileSync(join(import.meta.dir, "..", "package.json"), "utf8")) as { activationEvents: string[] };
+  const contains = manifest.activationEvents.filter(event => event.startsWith("workspaceContains:")).map(event => event.slice("workspaceContains:".length));
+  // A path without * or ? is one file lookup per folder; no pattern makes VS Code search.
+  expect(contains.filter(path => /[*?]/.test(path))).toEqual([]);
+  // The tool manifest every SDK and Translations project has, in both locations, and the rax.json of the layouts DevKit knows.
+  expect(contains).toEqual([...toolManifestNames.map(name => name.replaceAll("\\", "/")), "rax.json", "translations/rax.json", "Frontend/translations/rax.json"]);
+  // Any other layout, a 0.24 project's former files included: DevKit starts once VS Code has started and scans the folders
+  // itself (detectWorkspace); a message file and F5 start it too.
+  for (const event of ["onStartupFinished", "onLanguage:ramf2", "onDebugResolve:rax", "onDebugDynamicConfigurations:rax"]) expect(manifest.activationEvents).toContain(event);
+  expect(manifest.activationEvents).not.toContain("*");
+});
+
+test("editors#97: DevKit's own scan finds the template's projects in a folder with a large node_modules, and none of node_modules' files", () => {
+  const root = temporary("node-modules");
+  const write = (path: string, text: string) => { mkdirSync(join(root, path, ".."), { recursive: true }); writeFileSync(join(root, path), text); };
+  const window = (family: typeof renamedSdkFamily) => `<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><${family.prefix}ApplicationFrontendWindowProject>true</${family.prefix}ApplicationFrontendWindowProject></PropertyGroup><ItemGroup><PackageReference Include="${family.family}.Application.Views.Desktop" Version="0.25.0" /></ItemGroup></Project>`;
+  try {
+    // The rax-app template after dotnet build, as on the Windows checklist of 0.25.0 (editors#94).
+    write(".config/dotnet-tools.json", JSON.stringify({ isRoot: true, tools: { "RunicArtifex.Tool": { version: "0.25.0", commands: ["rax"] }, "RunicArtifex.Translations.Tool": { version: "0.17.0", commands: ["rax-translations"] } } }));
+    write("RaxWindowApp.csproj", window(renamedSdkFamily));
+    write("RaxWindowApp.Tests/RaxWindowApp.Tests.csproj", `<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="RunicArtifex.Application.Testing" Version="0.25.0" /><ProjectReference Include="../RaxWindowApp.csproj" /></ItemGroup></Project>`);
+    write("Frontend/translations/rax.json", "{}");
+    write("Frontend/translations/en.ramf2", "hello = Hello\n");
+    // 6,672 files in Frontend/node_modules, at every depth; some look like projects, which must not be found.
+    for (let index = 0; index < 6672; index++) write(`Frontend/node_modules/package-${index % 400}/${index % 3 ? "dist/esm/" : ""}file-${index}.js`, "");
+    write("Frontend/node_modules/decoy/Decoy.csproj", window(renamedSdkFamily));
+    write("Frontend/node_modules/decoy/rax.json", "{}");
+    write(`Frontend/node_modules/decoy/translations/${formerTranslationsProjectFile}`, "{}");
+    for (const directory of ["bin/Debug/net10.0", "obj/Debug/net10.0", ".git/refs", "artifacts", "Frontend/dist", "bin/Debug/net10.0/www"]) write(`${directory}/Copy.csproj`, window(renamedSdkFamily));
+    expect(detectWorkspace(root)).toEqual({
+      sdkProjects: [join(root, "RaxWindowApp.Tests", "RaxWindowApp.Tests.csproj"), join(root, "RaxWindowApp.csproj")].sort(),
+      windowProjects: [join(root, "RaxWindowApp.csproj")],
+      translationsProjects: [join(root, "Frontend", "translations", "rax.json")],
+    });
+
+    // A 0.24 project (D101.2): the former tool IDs, project property, packages and project file, also nested.
+    write("former/.config/dotnet-tools.json", JSON.stringify({ isRoot: true, tools: { [formerCoreTool.id]: { version: "0.24.0", commands: [formerCoreTool.command] }, [formerTranslationsTool.id]: { version: "0.16.0", commands: [formerTranslationsTool.command] } } }));
+    write("former/src/App/App.csproj", window(formerSdkFamily));
+    write(`former/src/App/Frontend/translations/${formerTranslationsProjectFile}`, "{}");
+    write("former/src/App/Frontend/node_modules/decoy/Decoy.csproj", window(formerSdkFamily));
+    expect(detectWorkspace(join(root, "former"))).toEqual({
+      sdkProjects: [join(root, "former", "src", "App", "App.csproj")],
+      windowProjects: [join(root, "former", "src", "App", "App.csproj")],
+      translationsProjects: [join(root, "former", "src", "App", "Frontend", "translations", formerTranslationsProjectFile)],
+    });
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -514,7 +566,6 @@ test("one notice offers to uninstall the former identities that are still instal
 });
 
 test("the manifest keeps the Translations commands and settings under the new identity, and gates the SDK views", async () => {
-  const { readFileSync } = await import("node:fs");
   const { currentSetting, formerSettings, translationsCommands, commandId, formerCommandId } = await import("../src/identity.js");
   const manifest = JSON.parse(readFileSync(join(import.meta.dir, "..", "package.json"), "utf8"));
   expect(`${manifest.publisher}.${manifest.name}`).toBe("runic-artifex.runic-devkit");

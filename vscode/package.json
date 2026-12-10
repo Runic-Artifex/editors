@@ -51,9 +51,12 @@
   "main": "./dist/extension.cjs",
   "activationEvents": [
     "onLanguage:ramf2",
-    "workspaceContains:**/*.csproj",
-    "workspaceContains:**/rax.json",
-    "workspaceContains:**/runic.json",
+    "workspaceContains:.config/dotnet-tools.json",
+    "workspaceContains:dotnet-tools.json",
+    "workspaceContains:rax.json",
+    "workspaceContains:translations/rax.json",
+    "workspaceContains:Frontend/translations/rax.json",
+    "onStartupFinished",
     "onDebugResolve:rax",
     "onDebugDynamicConfigurations:rax",
     "onDebugResolve:runic",
@@ -978,7 +981,7 @@
   "scripts": {
     "build": "bun build src/extension.ts --target=node --format=cjs --external=vscode --outfile=dist/extension.cjs && node package-assets.mjs",
     "check": "tsc --noEmit",
-    "test": "bun test test/unit.test.ts test/sdk.test.ts test/launch.test.ts test/protocol.test.ts test/dependencies.test.ts",
+    "test": "bun test test/unit.test.ts test/sdk.test.ts test/launch.test.ts test/protocol.test.ts test/dependencies.test.ts test/startup.test.ts",
     "test:host": "node test/run-host.mjs",
     "test:host:protocol2": "RAX_TRANSLATIONS_PROTOCOL=2 node test/run-host.mjs",
     "package": "bun run build && node package.mjs"

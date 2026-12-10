@@ -203,30 +203,54 @@ function commonName(names: readonly string[], fallback: string): string {
   return distinct.length === 1 ? distinct[0] : fallback;
 }
 
+/**
+ * Visits the files below `root` as DevKit's scan does: at most `depth` levels, not in build output, package installs
+ * (`node_modules`) or dot directories (`.git`). Stops, and returns true, as soon as `visit` returns true.
+ */
+function scan(root: string, depth: number, visit: (path: string, name: string) => boolean): boolean {
+  const walk = (directory: string, level: number): boolean => {
+    let entries;
+    try { entries = readdirSync(directory, { withFileTypes: true }); } catch { return false; }
+    for (const entry of entries) {
+      const path = join(directory, entry.name);
+      if (entry.isFile()) { if (visit(path, entry.name)) return true; }
+      else if (entry.isDirectory() && level < depth && !entry.name.startsWith(".") && !skipped.has(entry.name) && walk(path, level + 1)) return true;
+    }
+    return false;
+  };
+  return walk(root, 0);
+}
+
+function readText(path: string): string {
+  try { return readFileSync(path, "utf8"); } catch { return ""; /* An unreadable file is not a project. */ }
+}
+
 /** Finds the Runic Artifex SDK and Translations projects below `root` (at most `searchDepth` levels), sorted. */
 export function detectWorkspace(root: string, depth = searchDepth): WorkspaceKind {
   const sdkProjects: string[] = [];
   const windowProjects: string[] = [];
   const translationsProjects: string[] = [];
-  const visit = (directory: string, level: number) => {
-    let entries;
-    try { entries = readdirSync(directory, { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
-      const path = join(directory, entry.name);
-      if (entry.isFile()) {
-        if (entry.name.endsWith(".csproj")) {
-          let text = "";
-          try { text = readFileSync(path, "utf8"); } catch { /* An unreadable project is not one. */ }
-          if (isRaxSdkProject(text)) sdkProjects.push(path);
-          if (isWindowProject(text)) windowProjects.push(path);
-        } else if (isTranslationsProjectFile(entry.name)) translationsProjects.push(path);
-      } else if (entry.isDirectory() && level < depth && !entry.name.startsWith(".") && !skipped.has(entry.name)) {
-        visit(path, level + 1);
-      }
-    }
-  };
-  visit(root, 0);
+  scan(root, depth, (path, name) => {
+    if (name.endsWith(".csproj")) {
+      const text = readText(path);
+      if (isRaxSdkProject(text)) sdkProjects.push(path);
+      if (isWindowProject(text)) windowProjects.push(path);
+    } else if (isTranslationsProjectFile(name)) translationsProjects.push(path);
+    return false;
+  });
   return { sdkProjects: sdkProjects.sort(), windowProjects: windowProjects.sort(), translationsProjects: translationsProjects.sort() };
+}
+
+/**
+ * Whether a workspace folder has anything of Runic Artifex, either name family, so that DevKit starts its features
+ * there (editors#97): a tool manifest at its root that lists a Runic Artifex tool, or, as {@link detectWorkspace} scans,
+ * a Runic Artifex SDK project, a Translations project file or a message file. It stops at the first it finds.
+ */
+export function hasRaxProject(root: string, depth = searchDepth): boolean {
+  const tools = [...coreTools, ...translationsTools];
+  if (toolManifestNames.some(name => manifestTool(readText(join(root, name)), tools))) return true;
+  return scan(root, depth, (path, name) =>
+    name.endsWith(".csproj") ? isRaxSdkProject(readText(path)) : isTranslationsProjectFile(name) || isMessageFile(name));
 }
 
 /** The core tool version of the nearest tool manifest at or above the project's directory, if any. */
