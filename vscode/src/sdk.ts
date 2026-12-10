@@ -24,6 +24,8 @@ export interface SdkHost {
   translationsStatus(folder: vscode.WorkspaceFolder, project: string): Promise<StatusResult | undefined>;
   /** The Translations command of the folder's local tool, which texts name: a 0.24 project's is the former one (editors#95). */
   translationsTool(folder: vscode.WorkspaceFolder): string;
+  /** Starts DevKit's features, once (startup.ts): a command, task or debug configuration of DevKit runs. */
+  start(): void;
 }
 
 interface ProjectState {
@@ -104,15 +106,18 @@ class Provider implements vscode.TreeDataProvider<Node> {
  * SDK project (`rax.sdkProject`); the Translations view with a rax.json project (`rax.translationsProject`).
  */
 export class RaxSdk implements vscode.Disposable {
-  readonly log: vscode.LogOutputChannel;
+  // Created by start(), which runs once a workspace folder has a project or a DevKit command runs (editors#97); every use
+  // of them comes after it.
+  log!: vscode.LogOutputChannel;
   readonly projects = new Map<string, ProjectState>();
   readonly kinds = new Map<string, WorkspaceKind>();
   private readonly disposables: vscode.Disposable[] = [];
-  private readonly doctorDiagnostics = vscode.languages.createDiagnosticCollection("rax-doctor");
-  private readonly devDiagnostics = vscode.languages.createDiagnosticCollection("rax-dev");
-  private readonly statusItem = vscode.window.createStatusBarItem("rax.dev", vscode.StatusBarAlignment.Left, 99);
+  private started = false;
+  private doctorDiagnostics!: vscode.DiagnosticCollection;
+  private devDiagnostics!: vscode.DiagnosticCollection;
+  private statusItem!: vscode.StatusBarItem;
   /** The fresh-clone offer: install the frontend packages, or build the dependency packages; it runs only on a click (D081.4). */
-  private readonly dependencyItem = vscode.window.createStatusBarItem("rax.dependencies", vscode.StatusBarAlignment.Left, 98);
+  private dependencyItem!: vscode.StatusBarItem;
   /** What the dependency status item offers while it shows (the host test reads it). */
   private dependencyOffer?: { text: string; command: string; project: string };
   /** The last "Restore tools" offer (the host test reads it): the project and the message it was shown with. */
@@ -130,9 +135,71 @@ export class RaxSdk implements vscode.Disposable {
   private sourceMapTimer?: ReturnType<typeof setTimeout>;
   private scanned: Promise<void> = Promise.resolve();
 
+  /**
+   * Registers DevKit's commands, views, tasks and debug type, none of which shows or runs anything by itself; the rest
+   * comes with {@link start}. A command, a task or a debug configuration of DevKit starts it first.
+   */
   constructor(private readonly host: SdkHost) {
+    this.disposables.push(
+      vscode.window.registerTreeDataProvider("rax.devSession", this.devView),
+      vscode.window.registerTreeDataProvider("rax.viewModels", this.viewModelsView),
+      vscode.window.registerTreeDataProvider("rax.doctor", this.doctorView),
+      vscode.window.registerTreeDataProvider("rax.translationsStatus", this.translationsView),
+      // Before DevKit starts there are no projects, so the list is empty; a task of a tasks.json starts DevKit.
+      vscode.tasks.registerTaskProvider(taskType, {
+        provideTasks: () => [...this.projects.values()].flatMap(state => [this.task(state, "dev"), this.task(state, "dev", true), this.task(state, "build"), this.task(state, "doctor")]),
+        resolveTask: task => { this.host.start(); return this.resolveTask(task); },
+      }),
+      // DevKit 0.24's task type in a tasks.json runs the same task; it lists none of its own (D101.2).
+      vscode.tasks.registerTaskProvider(formerType, { provideTasks: () => [], resolveTask: task => { this.host.start(); return this.resolveTask(task); } }),
+      vscode.debug.registerDebugConfigurationProvider(taskType, {
+        provideDebugConfigurations: folder => { this.host.start(); return this.debugConfigurations(folder); },
+        resolveDebugConfiguration: (folder, configuration, token) => { this.host.start(); return this.resolveWindowDebug(folder, configuration, token); },
+      }),
+      // DevKit 0.24's debug type in a launch.json debugs the same Window (D101.2).
+      vscode.debug.registerDebugConfigurationProvider(formerType, {
+        resolveDebugConfiguration: (folder, configuration, token) => { this.host.start(); return this.resolveWindowDebug(folder, { ...configuration, type: taskType }, token); },
+      }),
+      // Run and Debug's list: one entry per Window project and launch profile (design/ide-run-debug E2).
+      vscode.debug.registerDebugConfigurationProvider("rax", {
+        provideDebugConfigurations: folder => this.dynamicDebugConfigurations(folder),
+      }, vscode.DebugConfigurationProviderTriggerKind.Dynamic),
+      // Each command starts DevKit first (guard).
+      vscode.commands.registerCommand("rax.showOutput", () => { this.host.start(); this.log.show(true); }),
+      vscode.commands.registerCommand("rax.dev.start", (target?: unknown) => this.guard(() => this.startDev(target, false))),
+      vscode.commands.registerCommand("rax.dev.startNoWindow", (target?: unknown) => this.guard(() => this.startDev(target, true))),
+      vscode.commands.registerCommand("rax.dev.stop", (target?: unknown) => this.guard(() => this.stopDev(target))),
+      vscode.commands.registerCommand("rax.dev.debugWindow", (target?: unknown) => this.guard(() => this.debugWindow(target))),
+      vscode.commands.registerCommand("rax.dev.openBrowser", (target?: unknown) => this.guard(() => this.openBrowser(target))),
+      vscode.commands.registerCommand("rax.dev.openSessionFile", (target?: unknown) => this.guard(async () => { const state = await this.pick(target); if (state) await vscode.window.showTextDocument(vscode.Uri.file(state.follower.path)); })),
+      vscode.commands.registerCommand("rax.dev.actions", () => this.guard(() => this.actions())),
+      vscode.commands.registerCommand("rax.doctor.run", (target?: unknown) => this.guard(() => this.runDoctor(target))),
+      vscode.commands.registerCommand("rax.dependencies.build", (target?: unknown) => this.guard(() => this.buildDependencies(target))),
+      vscode.commands.registerCommand("rax.dependencies.install", (target?: unknown) => this.guard(() => this.installDependencies(target))),
+      vscode.commands.registerCommand("rax.dependencies.openPackage", (target?: unknown, property?: string) => this.guard(() => this.openPackage(target, property))),
+      vscode.commands.registerCommand("rax.dependencies.show", (label?: string) => this.guard(() => this.showDependency(label))),
+      vscode.commands.registerCommand("rax.tools.restore", (target?: unknown) => this.guard(() => this.restoreTools(target))),
+      vscode.commands.registerCommand("rax.dependencies.run", (cwd: string, args: string[]) => this.guard(() => this.runPackageManager(cwd, args))),
+      vscode.commands.registerCommand("rax.viewModels.refresh", () => { this.host.start(); this.loadSourceMaps(); }),
+      vscode.commands.registerCommand("rax.openSourceLocation", (location: SourceLocation) => this.guard(() => openLocation(location))),
+      vscode.commands.registerCommand("rax.translations.refreshStatusView", () => this.translationsView.refresh()),
+    );
+  }
+
+  /**
+   * Starts the features (startup.ts, editors#97): the output channel, the status bar items, the watchers, the session
+   * polling, the code actions and the first scan of the workspace folders. Runs once.
+   */
+  start() {
+    if (this.started) return;
+    this.started = true;
     this.log = vscode.window.createOutputChannel("Runic Artifex SDK", { log: true });
+    this.doctorDiagnostics = vscode.languages.createDiagnosticCollection("rax-doctor");
+    this.devDiagnostics = vscode.languages.createDiagnosticCollection("rax-dev");
+    this.statusItem = vscode.window.createStatusBarItem("rax.dev", vscode.StatusBarAlignment.Left, 99);
+    this.dependencyItem = vscode.window.createStatusBarItem("rax.dependencies", vscode.StatusBarAlignment.Left, 98);
     this.statusItem.name = "Runic Artifex dev"; this.statusItem.command = "rax.dev.actions";
+    this.dependencyItem.name = "Runic Artifex frontend dependencies";
     const sessionWatcher = vscode.workspace.createFileSystemWatcher("**/obj/{runic,rax}/dev-session.json");  // rax-rename: keep
     const sourceMapWatcher = vscode.workspace.createFileSystemWatcher("**/obj/**/{rax,runic}-bridge/sources.json");  // rax-rename: keep
     const projectWatcher = vscode.workspace.createFileSystemWatcher("**/{*.csproj,rax.json,runic.json}");  // rax-rename: keep
@@ -141,35 +208,12 @@ export class RaxSdk implements vscode.Disposable {
     const refreshSessions = () => { void this.refreshSessions(); };
     const reloadSourceMaps = () => { if (this.sourceMapTimer) clearTimeout(this.sourceMapTimer); this.sourceMapTimer = setTimeout(() => { this.sourceMapTimer = undefined; this.loadSourceMaps(); }, 200); };
     const rescan = () => this.scheduleRescan();
-    this.dependencyItem.name = "Runic Artifex frontend dependencies";
     this.disposables.push(this.log, this.doctorDiagnostics, this.devDiagnostics, this.statusItem, this.dependencyItem, sessionWatcher, sourceMapWatcher, projectWatcher, graphWatcher,
       graphWatcher.onDidCreate(reloadDependencies), graphWatcher.onDidChange(reloadDependencies), graphWatcher.onDidDelete(reloadDependencies),
       sessionWatcher.onDidCreate(refreshSessions), sessionWatcher.onDidChange(refreshSessions), sessionWatcher.onDidDelete(refreshSessions),
       sourceMapWatcher.onDidCreate(reloadSourceMaps), sourceMapWatcher.onDidChange(reloadSourceMaps), sourceMapWatcher.onDidDelete(reloadSourceMaps),
       projectWatcher.onDidCreate(rescan), projectWatcher.onDidDelete(rescan), projectWatcher.onDidChange(uri => { if (uri.path.endsWith(".csproj")) rescan(); }),
       vscode.workspace.onDidChangeWorkspaceFolders(rescan),
-      vscode.window.registerTreeDataProvider("rax.devSession", this.devView),
-      vscode.window.registerTreeDataProvider("rax.viewModels", this.viewModelsView),
-      vscode.window.registerTreeDataProvider("rax.doctor", this.doctorView),
-      vscode.window.registerTreeDataProvider("rax.translationsStatus", this.translationsView),
-      vscode.tasks.registerTaskProvider(taskType, {
-        provideTasks: () => [...this.projects.values()].flatMap(state => [this.task(state, "dev"), this.task(state, "dev", true), this.task(state, "build"), this.task(state, "doctor")]),
-        resolveTask: task => this.resolveTask(task),
-      }),
-      // DevKit 0.24's task type in a tasks.json runs the same task; it lists none of its own (D101.2).
-      vscode.tasks.registerTaskProvider(formerType, { provideTasks: () => [], resolveTask: task => this.resolveTask(task) }),
-      vscode.debug.registerDebugConfigurationProvider(taskType, {
-        provideDebugConfigurations: folder => this.debugConfigurations(folder),
-        resolveDebugConfiguration: (folder, configuration, token) => this.resolveWindowDebug(folder, configuration, token),
-      }),
-      // DevKit 0.24's debug type in a launch.json debugs the same Window (D101.2).
-      vscode.debug.registerDebugConfigurationProvider(formerType, {
-        resolveDebugConfiguration: (folder, configuration, token) => this.resolveWindowDebug(folder, { ...configuration, type: taskType }, token),
-      }),
-      // Run and Debug's list: one entry per Window project and launch profile (design/ide-run-debug E2).
-      vscode.debug.registerDebugConfigurationProvider("rax", {
-        provideDebugConfigurations: folder => this.dynamicDebugConfigurations(folder),
-      }, vscode.DebugConfigurationProviderTriggerKind.Dynamic),
       // A new dev, whoever starts it (F5's preLaunchTask, Terminal > Run Task, DevKit): the last one's failure goes.
       vscode.tasks.onDidStartTask(event => {
         for (const state of this.projects.values()) {
@@ -188,24 +232,6 @@ export class RaxSdk implements vscode.Disposable {
       }),
       vscode.languages.registerCodeActionsProvider({ scheme: "file" }, { provideCodeActions: (document, _range, context) => this.codeActions(document, context) },
         { providedCodeActionKinds: [vscode.CodeActionKind.QuickFix] }),
-      vscode.commands.registerCommand("rax.showOutput", () => this.log.show(true)),
-      vscode.commands.registerCommand("rax.dev.start", (target?: unknown) => this.guard(() => this.startDev(target, false))),
-      vscode.commands.registerCommand("rax.dev.startNoWindow", (target?: unknown) => this.guard(() => this.startDev(target, true))),
-      vscode.commands.registerCommand("rax.dev.stop", (target?: unknown) => this.guard(() => this.stopDev(target))),
-      vscode.commands.registerCommand("rax.dev.debugWindow", (target?: unknown) => this.guard(() => this.debugWindow(target))),
-      vscode.commands.registerCommand("rax.dev.openBrowser", (target?: unknown) => this.guard(() => this.openBrowser(target))),
-      vscode.commands.registerCommand("rax.dev.openSessionFile", (target?: unknown) => this.guard(async () => { const state = await this.pick(target); if (state) await vscode.window.showTextDocument(vscode.Uri.file(state.follower.path)); })),
-      vscode.commands.registerCommand("rax.dev.actions", () => this.guard(() => this.actions())),
-      vscode.commands.registerCommand("rax.doctor.run", (target?: unknown) => this.guard(() => this.runDoctor(target))),
-      vscode.commands.registerCommand("rax.dependencies.build", (target?: unknown) => this.guard(() => this.buildDependencies(target))),
-      vscode.commands.registerCommand("rax.dependencies.install", (target?: unknown) => this.guard(() => this.installDependencies(target))),
-      vscode.commands.registerCommand("rax.dependencies.openPackage", (target?: unknown, property?: string) => this.guard(() => this.openPackage(target, property))),
-      vscode.commands.registerCommand("rax.dependencies.show", (label?: string) => this.guard(() => this.showDependency(label))),
-      vscode.commands.registerCommand("rax.tools.restore", (target?: unknown) => this.guard(() => this.restoreTools(target))),
-      vscode.commands.registerCommand("rax.dependencies.run", (cwd: string, args: string[]) => this.guard(() => this.runPackageManager(cwd, args))),
-      vscode.commands.registerCommand("rax.viewModels.refresh", () => { this.loadSourceMaps(); }),
-      vscode.commands.registerCommand("rax.openSourceLocation", (location: SourceLocation) => this.guard(() => openLocation(location))),
-      vscode.commands.registerCommand("rax.translations.refreshStatusView", () => this.translationsView.refresh()),
     );
     this.poll = setInterval(() => { if (this.projects.size) void this.refreshSessions(); }, pollInterval);
     this.rescan();
@@ -378,6 +404,7 @@ export class RaxSdk implements vscode.Disposable {
   }
 
   private async guard(action: () => Promise<unknown>) {
+    this.host.start();
     try { return await action(); }
     catch (error) { this.log.error(String(error)); void vscode.window.showErrorMessage(errorSummary(error)); }
   }

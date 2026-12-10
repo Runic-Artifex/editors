@@ -130,6 +130,14 @@ search of the folder, when the folder has `.config/dotnet-tools.json`,
 debug session starts. VS Code's own search for `**/*.csproj` could time out in a
 folder with a large `node_modules`, so DevKit no longer depends on it.
 
+In a folder without a Runic Artifex project DevKit shows nothing and leaves
+nothing running: no output channel, status bar item, watcher or polling. A
+project counts when the scan finds one, when a tool manifest at the folder's
+root lists a Runic Artifex tool (either family), or when the folder has message
+files. DevKit starts them once one of these is found, also in a workspace folder
+added later, and when a message file opens or one of its commands, tasks or
+debug configurations runs.
+
 Only Window projects are targets of `dev`, F5, the `runic` tasks and doctor: a
 project that sets `RaxApplicationFrontendWindowProject`, or an executable
 (`OutputType` `Exe` or `WinExe`, or the Web or Worker SDK) that is neither a

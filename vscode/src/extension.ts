@@ -12,7 +12,8 @@ import { ServerCommands, advertisedCommands, commandSource, formerNamespace, ini
 import { isContentModified, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "./refactor-retry.js";
 import { commandId, currentSetting, extensionId, formerCommandAliases, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
 import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShown, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
-import { isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob, translationsTool } from "./workspace.js";
+import { hasRaxProject, isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob, translationsTool } from "./workspace.js";
+import { DevKitStartup } from "./startup.js";
 import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, librarySchemes, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "./libraries.js";
 
 /**
@@ -45,6 +46,8 @@ let serverCommands: ServerCommands | undefined;
 const watchers = new Map<string, ForwardedWatchers<vscode.Uri>>();
 const reviewWatchers = new Map<string, vscode.Disposable>();
 let output: vscode.LogOutputChannel;
+/** When DevKit starts what shows and runs (startup.ts, editors#97); the output channel comes with it. */
+let startup: DevKitStartup | undefined;
 let previewPanel: vscode.WebviewPanel | undefined;
 let previewSession: PreviewSession | undefined;
 let previewTimer: ReturnType<typeof setTimeout> | undefined;
@@ -209,6 +212,7 @@ async function chooseSamples(preview: Preview, remembered?: Samples): Promise<Sa
 }
 
 async function clientFor(uri: vscode.Uri): Promise<LanguageClient> {
+  startup?.ensure();
   if (!vscode.workspace.isTrusted) throw new Error("Trust this workspace before running its local language server.");
   const folder = vscode.workspace.getWorkspaceFolder(uri);
   if (!folder) throw new Error("Open the containing workspace folder to use Runic Artifex language support.");
@@ -430,36 +434,33 @@ async function refactor(refactoring: Refactoring, options?: RefactoringOptions):
   return renameAt(editor, editor.document.positionAt(editor.document.offsetAt(message.start) + offset));
 }
 export function activate(context: vscode.ExtensionContext) {
-  // First: with a former identity active, registering the shared rax.* commands below throws.
-  noticeFormerExtensions();
-  output = vscode.window.createOutputChannel("Runic Artifex Translations", { log: true }); context.subscriptions.push(output);
-  const item = statusItem = vscode.window.createStatusBarItem("rax.translations.status", vscode.StatusBarAlignment.Left, 100);
-  item.name = "Runic Artifex Translations"; item.command = commandId("showOutput");
+  // First: with a former identity active, registering the shared rax.* commands below throws, so that is said at once.
+  // One that is only installed is reported once DevKit starts (startAll).
+  const formerActive = noticeFormerExtensions(id => vscode.extensions.getExtension(id)?.isActive === true);
+  // DevKit activates in every folder once VS Code has started (editors#97), so this function only registers commands
+  // and providers. The output channel, the status bar item, the document listeners, the notices and the Runic Artifex
+  // SDK features start with startAll below: once a workspace folder has a project, a message file opens, or a DevKit
+  // command, task or debug configuration runs (startup.ts).
+  const pendingWarnings: string[] = [];
   // The Runic Artifex SDK features; their views stay hidden in a workspace without a Runic Artifex SDK project.
-  const raxSdk = sdk = new RaxSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project), translationsTool: localToolName });
+  const raxSdk = sdk = new RaxSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project), translationsTool: localToolName,
+    start: () => startup?.ensure() });
   context.subscriptions.push(raxSdk, { dispose: () => { if (sdk === raxSdk) sdk = undefined; } });
-  noticeMovedSettings();
-  void offerMigration(context);
   // The server's rax.* commands (code actions such as "Mark reviewed" run them), routed to the source's folder.
   const commands = serverCommands = new ServerCommands((command, run) => vscode.commands.registerCommand(command, run), async (command, args) =>
     (await clientFor(vscode.Uri.parse(commandSource(args)))).sendRequest("workspace/executeCommand", { command, arguments: args }));
   context.subscriptions.push(commands, { dispose: () => { if (serverCommands === commands) serverCommands = undefined; } });
-  context.subscriptions.push(item, { dispose: () => { if (statusTimer) clearTimeout(statusTimer); statusItem = undefined; } },
-    vscode.commands.registerCommand(commandId("showOutput"), () => output.show(true)),
-    vscode.commands.registerCommand(formerCommandId("showOutput"), () => output.show(true)),
-    vscode.window.onDidChangeActiveTextEditor(() => refreshStatus()),
-    vscode.workspace.onDidChangeTextDocument(event => { if (isRaxDocument(event.document)) scheduleStatusRefresh(); }),
-    // status reads the files on disk, so coverage follows saves (watched changes from other tools also invalidate it).
-    vscode.workspace.onDidSaveTextDocument(document => { if (isRaxDocument(document) || document.uri.path.endsWith(".review.json")) invalidateProjectStatus(); }));
+  const showOutput = () => { startup?.ensure(); output.show(true); };
+  context.subscriptions.push(vscode.commands.registerCommand(commandId("showOutput"), showOutput), vscode.commands.registerCommand(formerCommandId("showOutput"), showOutput));
   // DevKit 0.24's own command IDs run the same commands, for keybindings and tasks that name them (D101.2). A former
   // identity that is still installed (noticeFormerExtensions) registers some of them itself; those are skipped.
   for (const [former, current] of formerCommandAliases(context.extension.packageJSON)) {
     try { context.subscriptions.push(vscode.commands.registerCommand(former, (...args: unknown[]) => vscode.commands.executeCommand(current, ...args))); }
-    catch (error) { output.warn(`${former} is not an alias of ${current}: ${errorSummary(error)}`); }
+    catch (error) { pendingWarnings.push(`${former} is not an alias of ${current}: ${errorSummary(error)}`); }
   }
   // Each command runs under its rax.translations.* ID and, for keybindings of the Translations extension, its former runicTranslations.* ID.
   const register = <Options = PreviewOptions>(name: string, action: (options?: Options) => Promise<unknown>) => {
-    const run = async (options?: Options) => { try { return await action(options); } catch (error) { output.appendLine(String(error)); commandErrors.push(`${name}: ${String(error)}`); void vscode.window.showErrorMessage(String(error)); } };
+    const run = async (options?: Options) => { startup?.ensure(); try { return await action(options); } catch (error) { output.appendLine(String(error)); commandErrors.push(`${name}: ${String(error)}`); void vscode.window.showErrorMessage(String(error)); } };
     // The error message is not awaited: it settles only when the user closes it, and the command would not finish (#40).
     context.subscriptions.push(vscode.commands.registerCommand(commandId(name), run), vscode.commands.registerCommand(formerCommandId(name), run));
   };
@@ -499,10 +500,9 @@ export function activate(context: vscode.ExtensionContext) {
     }, 150);
   };
   refreshPreviewSource = changed;
-  context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(event => changed(event.document.uri)), vscode.workspace.onDidCloseTextDocument(document => changed(document.uri)), { dispose: () => { if (previewTimer) clearTimeout(previewTimer); session.close(); previewPanel?.dispose(); } });
+  context.subscriptions.push({ dispose: () => { if (previewTimer) clearTimeout(previewTimer); session.close(); previewPanel?.dispose(); } });
+  // A message file of either name family starts DevKit and its folder's language server (clientFor).
   const start = (document: vscode.TextDocument) => { if (document.languageId === "ramf2" && document.uri.scheme === "file") void clientFor(document.uri).catch(error => output.appendLine(String(error))); };
-  context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(start), vscode.workspace.onDidGrantWorkspaceTrust(() => vscode.workspace.textDocuments.forEach(start)));
-  vscode.workspace.textDocuments.forEach(start);
   register("restart", async () => { await deactivate(); startupNotice.reset(); vscode.workspace.textDocuments.forEach(start); });
   // Under protocol 2 the refactorings are F2 and the light bulb; these palette commands invoke the same paths.
   for (const refactoring of ["renameResource", "renameInput", "renameSlot", "extractGroup", "inlineResource"] as const)
@@ -716,7 +716,33 @@ export function activate(context: vscode.ExtensionContext) {
   register("previewLocale", options => openPreview(options, false, true));
   register("previewRequestedLocale", options => openPreview(options, false, false, "requestedLocale"));
   register("previewTimeZone", options => openPreview(options, false, false, "timeZone"));
-  refreshStatus();
+  // What shows and runs, once (startup.ts).
+  const startAll = () => {
+    output = vscode.window.createOutputChannel("Runic Artifex Translations", { log: true }); context.subscriptions.push(output);
+    for (const warning of pendingWarnings.splice(0)) output.warn(warning);
+    const item = statusItem = vscode.window.createStatusBarItem("rax.translations.status", vscode.StatusBarAlignment.Left, 100);
+    item.name = "Runic Artifex Translations"; item.command = commandId("showOutput");
+    context.subscriptions.push(item, { dispose: () => { if (statusTimer) clearTimeout(statusTimer); statusItem = undefined; } },
+      vscode.window.onDidChangeActiveTextEditor(() => refreshStatus()),
+      vscode.workspace.onDidChangeTextDocument(event => { if (isRaxDocument(event.document)) scheduleStatusRefresh(); }),
+      // status reads the files on disk, so coverage follows saves (watched changes from other tools also invalidate it).
+      vscode.workspace.onDidSaveTextDocument(document => { if (isRaxDocument(document) || document.uri.path.endsWith(".review.json")) invalidateProjectStatus(); }),
+      vscode.workspace.onDidChangeTextDocument(event => changed(event.document.uri)), vscode.workspace.onDidCloseTextDocument(document => changed(document.uri)));
+    raxSdk.start();
+    if (!formerActive) noticeFormerExtensions(id => vscode.extensions.getExtension(id) !== undefined);
+    noticeMovedSettings();
+    void offerMigration(context);
+    refreshStatus();
+  };
+  const gate = startup = new DevKitStartup({
+    folders: () => (vscode.workspace.workspaceFolders ?? []).filter(folder => folder.uri.scheme === "file").map(folder => folder.uri.fsPath),
+    hasProject: hasRaxProject,
+    onDidChangeFolders: listener => vscode.workspace.onDidChangeWorkspaceFolders(listener),
+  }, startAll);
+  context.subscriptions.push(gate, { dispose: () => { if (startup === gate) startup = undefined; } },
+    vscode.workspace.onDidOpenTextDocument(start), vscode.workspace.onDidGrantWorkspaceTrust(() => vscode.workspace.textDocuments.forEach(start)));
+  gate.activate();
+  vscode.workspace.textDocuments.forEach(start);
   return { sdk: raxSdk.api(), ready: (uri: vscode.Uri) => clientFor(uri), previewState: () => session.state, statusHtml: () => statusPanel?.webview.html,
     status: () => statusItem?.text, protocol: async (uri: vscode.Uri) => protocolOf(await clientFor(uri)), serverNamespace: async (uri: vscode.Uri) => namesOf(await clientFor(uri)).namespace, serverCommands: () => serverCommands?.commands ?? [], outdatedActions: () => [...outdatedActions], refusedActions: () => [...refusedActions], resolveLog: () => resolveLog.map(entry => ({ ...entry })), commandErrors: () => [...commandErrors], serverState: (uri: vscode.Uri) => { const folder = vscode.workspace.getWorkspaceFolder(uri); return folder && serverStates.get(folder.uri.toString())?.state; } };
 }
@@ -725,15 +751,16 @@ export function activate(context: vscode.ExtensionContext) {
  * this extension's former identities. Installed side by side, both register the same rax.* commands and start a
  * language server for the same files. Say so once per window and offer to uninstall them.
  */
-function noticeFormerExtensions() {
-  const notice = formerExtensionsNotice(id => vscode.extensions.getExtension(id) !== undefined);
-  if (!notice) return;
+function noticeFormerExtensions(found: (id: string) => boolean): boolean {
+  const notice = formerExtensionsNotice(found);
+  if (!notice) return false;
   void vscode.window.showWarningMessage(notice.message, notice.action).then(async choice => {
     if (choice !== notice.action) return;
     for (const id of notice.ids) await vscode.commands.executeCommand("workbench.extensions.uninstallExtension", id);
     const reload = "Reload Window";
     if (await vscode.window.showInformationMessage("Uninstalled. Reload the window to finish.", reload) === reload) void vscode.commands.executeCommand("workbench.action.reloadWindow");
   });
+  return true;
 }
 /**
  * The rename (D079.13, D080.7): a tool manifest of the workspace that still lists RunicArtifex.Tool or
