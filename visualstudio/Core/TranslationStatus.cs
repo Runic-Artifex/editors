@@ -37,6 +37,8 @@ public sealed class StatusResult
 {
     public IReadOnlyList<StatusProject> Projects { get; internal set; } = Array.Empty<StatusProject>();
     public bool BelowThreshold { get; internal set; }
+    /// <summary>The Translations command that wrote the report (<see cref="TranslationsToolResult.Command"/>).</summary>
+    public string Command { get; internal set; } = RaxTools.Translations.Command;
 }
 
 /// <summary>What the Translations section knows about one rax.json project of the solution.</summary>
@@ -65,21 +67,32 @@ public static class TranslationStatus
     /// <summary>The payload type of Translations 0.16 (a 0.24 project), through 1.0.x (D079.13).</summary>
     public const string FormerPayloadType = "runic.translations.status/1";  // rax-rename: keep
     public const string NoProject = "This solution has no Runic Artifex Translations project (rax.json).";
-    public const string Welcome = "No translation status yet. Restore the project's rax-translations tool (dotnet tool restore).";
-    public const string Unavailable = "Status unavailable until the catalog compiles and the rax-translations tool is restored";
+    /// <summary>
+    /// The section's text before any status is read; <paramref name="command"/> is the projects' Translations command
+    /// (<see cref="RaxTools.TranslationsCommandFor(IEnumerable{string})"/>; editors#95).
+    /// </summary>
+    public static string Welcome(string command) => $"No translation status yet. Restore the project's {command} tool (dotnet tool restore).";
 
-    /// <summary>The payload of the status envelope. A failing envelope throws with its fault message.</summary>
-    public static StatusResult Parse(string stdout)
+    /// <summary>A project's row without a report; <paramref name="command"/> is its Translations command.</summary>
+    public static string Unavailable(string command) => $"Status unavailable until the catalog compiles and the {command} tool is restored";
+
+    /// <summary>
+    /// The payload of the status envelope. A failing envelope throws with its fault message. <paramref name="command"/>
+    /// is the Translations command that ran (default <c>rax-translations</c>).
+    /// </summary>
+    public static StatusResult Parse(string stdout, string? command = null)
     {
+        command ??= RaxTools.Translations.Command;
         Dictionary<string, object?>? envelope;
         try { envelope = Json.Object(Json.Parse(stdout)); }
         catch (FormatException) { envelope = null; }
         var payload = Json.Object(Json.Get(envelope, "payload"));
         if (envelope == null || Json.String(envelope, "payloadType") is not (PayloadType or FormerPayloadType) || payload == null)
-            throw new InvalidOperationException(Json.String(Json.Object(Json.Get(envelope, "fault")), "message") ?? "rax-translations status returned no status report.");
-        if (Json.Array(Json.Get(payload, "projects")) is not { } projects) throw new InvalidOperationException("rax-translations status returned an invalid status report.");
+            throw new InvalidOperationException(Json.String(Json.Object(Json.Get(envelope, "fault")), "message") ?? $"{command} status returned no status report.");
+        if (Json.Array(Json.Get(payload, "projects")) is not { } projects) throw new InvalidOperationException($"{command} status returned an invalid status report.");
         return new StatusResult
         {
+            Command = command,
             BelowThreshold = Json.Boolean(payload, "belowThreshold") ?? false,
             Projects = projects.Select(Json.Object).Where(project => project != null).Select(project => new StatusProject
             {
@@ -154,8 +167,8 @@ public static class TranslationStatus
     private static IReadOnlyList<TreeRow> ProjectRows(TranslationsProjectState project)
     {
         if (project.Running && project.Result == null) return new[] { new TreeRow("Reading translation status…", RowIcon.Running, project.Manifest) };
-        if (project.Error != null) return new[] { new TreeRow("Status unavailable: " + project.Error, RowIcon.Warning, project.Manifest) { Tooltip = Unavailable + "." } };
-        if (project.Result == null) return new[] { new TreeRow(Unavailable, RowIcon.Warning, project.Manifest) };
+        if (project.Error != null) return new[] { new TreeRow("Status unavailable: " + project.Error, RowIcon.Warning, project.Manifest) { Tooltip = Unavailable(CommandOf(project)) + "." } };
+        if (project.Result == null) return new[] { new TreeRow(Unavailable(CommandOf(project)), RowIcon.Warning, project.Manifest) };
         return project.Result.Projects.SelectMany(entry => entry.Locales.Select(locale => new TreeRow(locale.Locale,
             locale.BelowThreshold ? RowIcon.Warning : locale.Missing != 0 ? RowIcon.NotRun : RowIcon.Pass, project.Manifest)
         {
@@ -164,6 +177,9 @@ public static class TranslationStatus
             Tooltip = CoverageLine(locale),
         })).ToList();
     }
+
+    /// <summary>The Translations command of a project (rax.json): its tool manifest's, else <c>rax-translations</c>.</summary>
+    public static string CommandOf(TranslationsProjectState project) => RaxTools.TranslationsCommandFor(Path.GetDirectoryName(project.Manifest));
 
     /// <summary>The project's directory relative to the solution directory, or its directory name.</summary>
     public static string ProjectLabel(string manifest, string? solutionDirectory)
@@ -206,7 +222,7 @@ public static class TranslationStatus
                 text.Append(' ').Append(Cell(coverage)).Append(" | ").Append(Cell(locale.Completeness ?? (locale.Locale == project.BaseLocale ? "–" : ""))).Append(" |\n");
             }
         }
-        return text.Append("\nFrom rax-translations status, the same report as the command line and the Translations Editor.\n").ToString();
+        return text.Append($"\nFrom {result.Command} status, the same report as the command line and the Translations Editor.\n").ToString();
     }
 
     private static string Cell(string value) => value.Replace("\\", "\\\\").Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ").Replace("<", "&lt;");

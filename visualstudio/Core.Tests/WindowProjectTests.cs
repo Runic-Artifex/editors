@@ -113,7 +113,7 @@ public class WindowProjectTests
         Check.Same(new[] { "No Window project — SharedUi.csproj, App.Tests.csproj" }, rows.Select(row => row.ToString()).ToArray());
         Check.Equal(RowIcon.Info, rows[0].Icon);
         Check.Equal<string?>(null, rows[0].Project, "no project: the row offers no Start dotnet rax dev");
-        Check.Equal(SdkSections.NoWindowProjectTooltip, rows[0].Tooltip);
+        Check.Equal(SdkSections.NoWindowProjectTooltip(RaxTools.Core.Verb), rows[0].Tooltip);
         // Doctor and ViewModels keep the libraries.
         Check.Equal(2, SdkSections.ViewModels(states).Count);
         Check.Equal(2, SdkSections.DoctorTargets(states, null).Count);

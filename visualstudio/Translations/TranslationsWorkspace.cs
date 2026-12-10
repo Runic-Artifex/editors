@@ -89,15 +89,19 @@ internal static class TranslationsWorkspace
     /// to the Runic Artifex Translations Output pane. Returns its standard output.
     /// </summary>
     public static async Task<string> RunToolAsync(string project, IReadOnlyList<string> toolArguments, CancellationToken cancellationToken, bool quiet = false)
+        => (await RunToolResultAsync(project, toolArguments, cancellationToken, quiet)).Stdout;
+
+    /// <summary><see cref="RunToolAsync"/> with the whole result, which names the command that ran (<see cref="TranslationsToolResult.Command"/>).</summary>
+    public static async Task<TranslationsToolResult> RunToolResultAsync(string project, IReadOnlyList<string> toolArguments, CancellationToken cancellationToken, bool quiet = false)
     {
         var launch = await LaunchAsync(project, toolArguments, cancellationToken);
         var pane = await RaxOutput.TranslationsAsync(cancellationToken);
         await TaskScheduler.Default;
         Action<string>? write = quiet ? null : line => WriteLine(pane, line);
-        try { return (await TranslationsTool.RunAsync(launch, toolArguments, write, cancellationToken)).Stdout; }
+        try { return await TranslationsTool.RunAsync(launch, toolArguments, write, cancellationToken); }
         catch (InvalidOperationException error) when (quiet)
         {
-            WriteLine(pane, "rax-translations " + string.Join(" ", toolArguments.Take(2)) + ": " + error.Message);
+            WriteLine(pane, launch.Command + " " + string.Join(" ", toolArguments.Take(2)) + ": " + error.Message);
             throw;
         }
     }

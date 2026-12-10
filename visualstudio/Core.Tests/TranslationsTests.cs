@@ -111,16 +111,16 @@ public class TranslationsTests
         const string export = "wrote out/de.xliff\nwrote out/fr.xliff\n";
         Check.Equal("Exported 2 XLIFF document(s) to C:/out.", TranslationsTool.ExportedMessage(export, "C:/out"));
         const string dryRun = "unit payment: updated\r\ndry run: 3 updated, 1 unchanged\r\n2 existing messages were kept; --overwrite replaces them\r\n";
-        Check.Equal("dry run: 3 updated, 1 unchanged Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.", TranslationsTool.XliffDryRunMessage(dryRun));
+        Check.Equal("dry run: 3 updated, 1 unchanged Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.", TranslationsTool.XliffDryRunMessage(dryRun, RaxTools.Translations.Command));
         Check.True(TranslationsTool.KeptExisting(dryRun), "kept");
         Check.True(!TranslationsTool.KeptExisting("dry run: 3 new"), "nothing kept");
         Check.Equal("Dry run finished.", TranslationsTool.DryRunSummary(""));
         Check.Equal("Imported .resx: wrote 1 file(s). See the Runic Artifex Translations output for each message.", TranslationsTool.ImportedMessage(CatalogFormat.Resx, "wrote de.ramf2\n"));
         var failed = new TranslationsToolResult(1, "", "error: something\nRAXTR0001: The catalog does not compile.\n");
         Check.Equal("rax-translations xliff export failed (RAXTR0001: The catalog does not compile.). See the Runic Artifex Translations output.",
-            TranslationsTool.FailureMessage(TranslationsTool.XliffExportArguments("rax.json", "out"), failed));
+            TranslationsTool.FailureMessage(TranslationsTool.XliffExportArguments("rax.json", "out"), failed, RaxTools.Translations.Command));
         Check.Equal("rax-translations status --project failed (exit code 3). See the Runic Artifex Translations output.",
-            TranslationsTool.FailureMessage(TranslationsTool.StatusArguments("rax.json"), new TranslationsToolResult(3, " ", "")));
+            TranslationsTool.FailureMessage(TranslationsTool.StatusArguments("rax.json"), new TranslationsToolResult(3, " ", ""), RaxTools.Translations.Command));
     }
 
     // ---- Translation status -------------------------------------------------------------------------------------------
@@ -174,7 +174,7 @@ public class TranslationsTests
         var projects = TranslationStatus.Rows(new[] { state, other }, Repository);
         Check.Same(new[] { "fixtures/ramf2 — app", "apps/admin" }, projects.Select(row => row.ToString()));
         Check.Same(new[] { "en", "de-CH" }, projects[0].Children.Select(row => row.Label));
-        Check.Same(new[] { TranslationStatus.Unavailable }, projects[1].Children.Select(row => row.Label));
+        Check.Same(new[] { TranslationStatus.Unavailable(RaxTools.Translations.Command) }, projects[1].Children.Select(row => row.Label));
     }
 
     // ---- Library catalogs ---------------------------------------------------------------------------------------------

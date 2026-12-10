@@ -12,7 +12,7 @@ import { ServerCommands, advertisedCommands, commandSource, formerNamespace, ini
 import { isContentModified, resolveOutdatedOnce, retryContentModified, unlistedActionMessage, untilFound, untilListed } from "./refactor-retry.js";
 import { commandId, currentSetting, extensionId, formerCommandAliases, formerCommandId, formerExtensionsNotice, formerSettingsInUse, settingValue } from "./identity.js";
 import { migrateArguments, migrationGuideUri, migrationOffer, migrationOfferShown, migrationOfferShownKey, migrationProbeDirectory, migrationSummary, raxVersionArguments, type MigrateRunner } from "./migration.js";
-import { isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob } from "./workspace.js";
+import { isMessageFile, isTranslationsProjectFile, messageGlob, toolManifestsAbove, translationsProjectGlob, translationsTool } from "./workspace.js";
 import { canonicalLocale, isOverriddenIn, libraryCatalogChoices, libraryInstallPattern, libraryDocumentProject, libraryLocaleChoices, libraryMessageChoices, librarySchemes, messageLine, overrideSourcePath, overridesAddArguments, unsavedDocuments, type LibraryCatalogs } from "./libraries.js";
 
 /**
@@ -70,18 +70,28 @@ const commandErrors: string[] = [];
 const projectStatus = new Map<string, { result?: StatusResult; pending?: Promise<void>; stale: boolean }>();
 let statusPanel: vscode.WebviewPanel | undefined;
 
-/** Runs the workspace's local rax-translations tool (the language server's) with other arguments. */
+/**
+ * Runs the workspace's local rax-translations tool (the language server's) with other arguments. The output channel and
+ * errors name the command that runs: a 0.24 project's is the former one (editors#95).
+ */
 function runLocalTool(folder: vscode.WorkspaceFolder, toolArguments: string[], quiet = false): Promise<string> {
   return new Promise<string>((resolveRun, rejectRun) => {
     const launch = toolLaunch(folder.uri.fsPath, dotnetPath(folder.uri), serverAssembly(folder.uri), toolArguments);
-    if (!quiet) output.appendLine(`> rax-translations ${toolArguments.join(" ")}`);
+    const tool = launch.tool ?? translationsTool.command;
+    if (!quiet) output.appendLine(`> ${tool} ${toolArguments.join(" ")}`);
     execFile(launch.command, launch.args, { cwd: launch.cwd, maxBuffer: 16 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (!quiet && stdout) output.appendLine(stdout.trimEnd());
       if (!quiet && stderr) output.appendLine(stderr.trimEnd());
-      if (error) rejectRun(Object.assign(new Error(`rax-translations ${toolArguments.slice(0, 2).join(" ")} failed (${(stderr || stdout).trim().split("\n").at(-1) ?? error.message}). See Runic Artifex: Show Output.`), { stdout }));
+      if (error) rejectRun(Object.assign(new Error(`${tool} ${toolArguments.slice(0, 2).join(" ")} failed (${(stderr || stdout).trim().split("\n").at(-1) ?? error.message}). See Runic Artifex: Show Output.`), { stdout }));
       else resolveRun(stdout);
     });
   });
+}
+
+/** The Translations command a folder's local tool runs, as texts name it (editors#95); `rax-translations` when none is found. */
+function localToolName(folder: vscode.WorkspaceFolder): string {
+  try { return toolLaunch(folder.uri.fsPath, dotnetPath(folder.uri), serverAssembly(folder.uri), []).tool ?? translationsTool.command; }
+  catch { return translationsTool.command; }
 }
 
 /** A setting of the resource, or the Translations extension's former setting when only that is set (identity.ts). */
@@ -108,7 +118,7 @@ function projectStatusFor(folder: vscode.WorkspaceFolder, project: string): Prom
   if (current.stale && !current.pending) {
     current.stale = false;
     current.pending = runLocalTool(folder, statusArguments(project), true)
-      .then(stdout => { current.result = parseStatus(stdout); }, () => { current.result = undefined; })
+      .then(stdout => { current.result = parseStatus(stdout, localToolName(folder)); }, () => { current.result = undefined; })
       .finally(() => { current.pending = undefined; });
   }
   return (current.pending ?? Promise.resolve()).then(() => current.result);
@@ -426,7 +436,7 @@ export function activate(context: vscode.ExtensionContext) {
   const item = statusItem = vscode.window.createStatusBarItem("rax.translations.status", vscode.StatusBarAlignment.Left, 100);
   item.name = "Runic Artifex Translations"; item.command = commandId("showOutput");
   // The Runic Artifex SDK features; their views stay hidden in a workspace without a Runic Artifex SDK project.
-  const raxSdk = sdk = new RaxSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project) });
+  const raxSdk = sdk = new RaxSdk({ dotnetPath: folder => dotnetPath(folder.uri), translationsStatus: (folder, project) => projectStatusFor(folder, project), translationsTool: localToolName });
   context.subscriptions.push(raxSdk, { dispose: () => { if (sdk === raxSdk) sdk = undefined; } });
   noticeMovedSettings();
   void offerMigration(context);
@@ -603,7 +613,7 @@ export function activate(context: vscode.ExtensionContext) {
     const result = await runTool(folder, xliffImportDryRunArguments(project, source[0].fsPath));
     const summary = result.split("\n").find(line => line.startsWith("dry run: ")) ?? "Dry run finished.";
     output.show(true);
-    void vscode.window.showInformationMessage(`${summary} Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.`);
+    void vscode.window.showInformationMessage(`${summary} Nothing was written; run ${localToolName(folder)} xliff import or the Translations Editor to apply it.`);
   });
   // Library catalogs (T5d): "Go to Definition" in an override source opens the library's source as a read-only
   // rax-library: document, read through the language server of the application's folder. A Translations 0.16 server
@@ -645,7 +655,7 @@ export function activate(context: vscode.ExtensionContext) {
       if (unsaved.length) {
         const save = "Save and continue";
         const names = unsaved.map(entry => vscode.workspace.asRelativePath(entry.document.uri)).join(", ");
-        const answer = await vscode.window.showWarningMessage(`${names} has unsaved changes that rax-translations overrides add would overwrite. Save or revert it first.`, { modal: true }, save);
+        const answer = await vscode.window.showWarningMessage(`${names} has unsaved changes that ${localToolName(folder)} overrides add would overwrite. Save or revert it first.`, { modal: true }, save);
         if (answer !== save) return;
         for (const entry of unsaved) {
           if (!await entry.document.save()) throw new Error(`Could not save ${vscode.workspace.asRelativePath(entry.document.uri)}.`);
@@ -661,7 +671,8 @@ export function activate(context: vscode.ExtensionContext) {
   register("showStatus", async () => {
     const chosen = await interchangeFolder();
     if (!chosen) return;
-    const result = parseStatus(await runTool(chosen.folder, statusArguments(chosen.project)));
+    const tool = localToolName(chosen.folder);
+    const result = parseStatus(await runTool(chosen.folder, statusArguments(chosen.project)), tool);
     projectStatus.set(chosen.project, { result, stale: false });
     refreshStatus();
     if (!statusPanel) {
@@ -669,7 +680,7 @@ export function activate(context: vscode.ExtensionContext) {
       panel.onDidDispose(() => { if (statusPanel === panel) statusPanel = undefined; }, undefined, context.subscriptions);
     }
     statusPanel.title = `Translation Status · ${result.projects[0]?.catalog ?? ""}`;
-    statusPanel.webview.html = statusHtml(result);
+    statusPanel.webview.html = statusHtml(result, tool);
     statusPanel.reveal(undefined, true);
     return result;
   });

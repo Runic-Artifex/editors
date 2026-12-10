@@ -12,12 +12,17 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// <summary>How to run the workspace's local <c>rax-translations</c> tool (the language server's) with other arguments.</summary>
 public sealed class TranslationsToolLaunch
 {
-    internal TranslationsToolLaunch(string dotnet, IReadOnlyList<string> arguments, string directory)
+    internal TranslationsToolLaunch(string dotnet, IReadOnlyList<string> arguments, string directory, string command)
     {
-        Dotnet = dotnet; Arguments = arguments; Directory = directory;
+        Dotnet = dotnet; Arguments = arguments; Directory = directory; Command = command;
     }
 
     public string Dotnet { get; }
+    /// <summary>
+    /// The command that runs, as messages name it: the one the tool manifest declares (a 0.24 project's is the former
+    /// command), or <c>rax-translations</c> for a configured assembly (editors#95).
+    /// </summary>
+    public string Command { get; }
     /// <summary>The arguments of <see cref="Dotnet"/>, unquoted.</summary>
     public IReadOnlyList<string> Arguments { get; }
     /// <summary>The working directory: the tool manifest's, or the start directory for a configured assembly.</summary>
@@ -29,14 +34,16 @@ public sealed class TranslationsToolLaunch
 /// <summary>What a <c>rax-translations</c> run printed.</summary>
 public sealed class TranslationsToolResult
 {
-    internal TranslationsToolResult(int exitCode, string stdout, string stderr)
+    internal TranslationsToolResult(int exitCode, string stdout, string stderr, string? command = null)
     {
-        ExitCode = exitCode; Stdout = stdout; Stderr = stderr;
+        ExitCode = exitCode; Stdout = stdout; Stderr = stderr; Command = command ?? RaxTools.Translations.Command;
     }
 
     public int ExitCode { get; }
     public string Stdout { get; }
     public string Stderr { get; }
+    /// <summary>The command that ran (<see cref="TranslationsToolLaunch.Command"/>).</summary>
+    public string Command { get; }
 }
 
 /// <summary>
@@ -60,14 +67,14 @@ public static class TranslationsTool
         {
             if (!Path.IsPathRooted(assembly.Path) || !File.Exists(assembly.Path))
                 throw new InvalidOperationException($"{assembly.Source} must identify an existing absolute tool DLL; {assembly.Path} is not one.");
-            return new TranslationsToolLaunch(dotnet, new[] { assembly.Path }.Concat(toolArguments).ToList(), directory);
+            return new TranslationsToolLaunch(dotnet, new[] { assembly.Path }.Concat(toolArguments).ToList(), directory, RaxTools.Translations.Command);
         }
         foreach (var (manifest, text) in RaxTools.ManifestsAbove(directory))
         {
             try { Json.Parse(text); }
             catch (FormatException error) { throw new InvalidOperationException($"{manifest} is not valid JSON: {error.Message}"); }
             if (RaxTools.TranslationsCommand(text) is { } command)
-                return new TranslationsToolLaunch(dotnet, new[] { "tool", "run", command, "--" }.Concat(toolArguments).ToList(), RaxTools.ManifestDirectory(manifest));
+                return new TranslationsToolLaunch(dotnet, new[] { "tool", "run", command, "--" }.Concat(toolArguments).ToList(), RaxTools.ManifestDirectory(manifest), command);
         }
         throw new InvalidOperationException(ToolMissing);
     }
@@ -137,9 +144,9 @@ public static class TranslationsTool
     /// <summary>The message after Export XLIFF.</summary>
     public static string ExportedMessage(string stdout, string target) => $"Exported {WrittenFiles(stdout)} XLIFF document(s) to {target}.";
 
-    /// <summary>The message after Import XLIFF (Dry Run).</summary>
-    public static string XliffDryRunMessage(string stdout)
-        => $"{DryRunSummary(stdout)} Nothing was written; run rax-translations xliff import or the Translations Editor to apply it.";
+    /// <summary>The message after Import XLIFF (Dry Run); <paramref name="command"/> is the tool's (<see cref="TranslationsToolLaunch.Command"/>).</summary>
+    public static string XliffDryRunMessage(string stdout, string command)
+        => $"{DryRunSummary(stdout)} Nothing was written; run {command} xliff import or the Translations Editor to apply it.";
 
     /// <summary>The question after a catalog import's dry run.</summary>
     public static string ImportDryRunQuestion(string stdout) => $"{DryRunSummary(stdout)} Nothing was written yet; the Runic Artifex Translations output lists each message.";
@@ -149,13 +156,14 @@ public static class TranslationsTool
         => $"Imported {(from == CatalogFormat.Resx ? ".resx" : "i18next")}: wrote {WrittenFiles(stdout)} file(s). See the Runic Artifex Translations output for each message.";
 
     /// <summary>
-    /// The error of a failed run: <c>rax-translations xliff export failed (&lt;last line&gt;). See the Runic Artifex Translations output.</c>
+    /// The error of a failed run: <c>rax-translations xliff export failed (&lt;last line&gt;). See the Runic Artifex Translations output.</c>,
+    /// with the <paramref name="command"/> that ran.
     /// </summary>
-    public static string FailureMessage(IReadOnlyList<string> toolArguments, TranslationsToolResult result)
+    public static string FailureMessage(IReadOnlyList<string> toolArguments, TranslationsToolResult result, string command)
     {
         string text = (result.Stderr.Trim().Length > 0 ? result.Stderr : result.Stdout).Trim();
         string last = text.Length > 0 ? Lines(text).Last() : $"exit code {result.ExitCode}";
-        return $"rax-translations {string.Join(" ", toolArguments.Take(2))} failed ({last}). See the Runic Artifex Translations output.";
+        return $"{command} {string.Join(" ", toolArguments.Take(2))} failed ({last}). See the Runic Artifex Translations output.";
     }
 
     /// <summary>
@@ -164,7 +172,7 @@ public static class TranslationsTool
     /// </summary>
     public static async Task<TranslationsToolResult> RunAsync(TranslationsToolLaunch launch, IReadOnlyList<string> toolArguments, Action<string>? writeLine, CancellationToken cancellationToken)
     {
-        writeLine?.Invoke("> rax-translations " + string.Join(" ", toolArguments.Select(CommandLine.Quote)));
+        writeLine?.Invoke($"> {launch.Command} " + string.Join(" ", toolArguments.Select(CommandLine.Quote)));
         var start = new ProcessStartInfo
         {
             FileName = launch.Dotnet, Arguments = launch.CommandLineArguments, WorkingDirectory = launch.Directory,
@@ -183,13 +191,13 @@ public static class TranslationsTool
             await Task.WhenAll(stdout, stderr, exited.Task).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
         process.WaitForExit();
-        var result = new TranslationsToolResult(process.ExitCode, stdout.Result, stderr.Result);
+        var result = new TranslationsToolResult(process.ExitCode, stdout.Result, stderr.Result, launch.Command);
         if (writeLine != null)
         {
             if (result.Stdout.Trim().Length > 0) writeLine(result.Stdout.TrimEnd());
             if (result.Stderr.Trim().Length > 0) writeLine(result.Stderr.TrimEnd());
         }
-        if (result.ExitCode != 0) throw new InvalidOperationException(FailureMessage(toolArguments, result));
+        if (result.ExitCode != 0) throw new InvalidOperationException(FailureMessage(toolArguments, result, launch.Command));
         return result;
     }
 

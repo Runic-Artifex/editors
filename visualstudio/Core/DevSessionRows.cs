@@ -13,7 +13,11 @@ namespace RunicArtifex.DevKit.VisualStudio.Core;
 /// </summary>
 public static class DevSessionRows
 {
-    public const string Welcome = "dotnet rax dev serves the frontend and runs the Window with hot reload. Start it here, or press F5 to start it with --no-window.";
+    /// <summary>
+    /// The section's text without rows; <paramref name="verb"/> is the projects' core tool (<see cref="RaxTools.VerbFor(IEnumerable{string})"/>;
+    /// editors#95). Every row and message of the section names the <c>dev</c> DevKit runs for its project.
+    /// </summary>
+    public static string Welcome(string verb) => $"dotnet {verb} dev serves the frontend and runs the Window with hot reload. Start it here, or press F5 to start it with --no-window.";
 
     /// <summary>
     /// The section's rows for the Window projects only (<see cref="SdkProjectState.IsWindow"/>); with only libraries and
@@ -23,7 +27,7 @@ public static class DevSessionRows
     {
         var windows = projects.Where(state => state.IsWindow).ToList();
         if (windows.Count == 0 && projects.Count > 0)
-            return new[] { new TreeRow("No Window project", RowIcon.Info) { Description = string.Join(", ", projects.Select(state => Path.GetFileName(state.Project))), Tooltip = SdkSections.NoWindowProjectTooltip } };
+            return new[] { new TreeRow("No Window project", RowIcon.Info) { Description = string.Join(", ", projects.Select(state => Path.GetFileName(state.Project))), Tooltip = SdkSections.NoWindowProjectTooltip(RaxTools.VerbFor(projects.Select(state => state.Project))) } };
         return SdkSections.PerProject(windows, state =>
         {
             var snapshot = snapshotOf(state.Project);
@@ -37,8 +41,9 @@ public static class DevSessionRows
     /// </summary>
     public static IReadOnlyList<TreeRow> Details(string project, DevSnapshot snapshot, DependencyList? dependencies = null)
     {
-        var rows = SessionRows(project, snapshot);
-        if (DependencyRow(project, dependencies) is { } row) rows.Add(row);
+        string verb = RaxTools.VerbFor(project);
+        var rows = SessionRows(project, snapshot, verb);
+        if (DependencyRow(project, dependencies, verb) is { } row) rows.Add(row);
         return rows;
     }
 
@@ -47,11 +52,11 @@ public static class DevSessionRows
     /// and a failure's message below it. A row opens the package's package.json. Visual Studio's build (F5) builds them
     /// through MSBuild, so the section offers no build or install of its own.
     /// </summary>
-    public static TreeRow? DependencyRow(string project, DependencyList? list)
+    public static TreeRow? DependencyRow(string project, DependencyList? list, string? verb = null)
     {
         if (list == null || list.Dependencies.Count == 0) return null;
         int count = list.Dependencies.Count, unbuilt = list.Dependencies.Count(item => item.NeedsBuild);
-        string source = list.Source switch { DependencySource.Session => "from dotnet rax dev", DependencySource.Graph => "from the last build", _ => "from the last dev session" };
+        string source = list.Source switch { DependencySource.Session => $"from dotnet {verb ?? RaxTools.VerbFor(project)} dev", DependencySource.Graph => "from the last build", _ => "from the last dev session" };
         var row = new TreeRow("Frontend dependencies", RowIcon.Folder, project)
         {
             Description = $"{count} package{(count == 1 ? "" : "s")}{(unbuilt > 0 ? $", {unbuilt} not built" : "")}",
@@ -94,15 +99,15 @@ public static class DevSessionRows
         return string.Join("\n", lines);
     }
 
-    private static List<TreeRow> SessionRows(string project, DevSnapshot snapshot)
+    private static List<TreeRow> SessionRows(string project, DevSnapshot snapshot, string verb)
     {
         var session = snapshot.Session;
         var rows = new List<TreeRow>
         {
-            new($"dotnet rax dev: {snapshot.Label}", snapshot.State switch { DevState.Ready => RowIcon.DevReady, DevState.Starting => RowIcon.DevStarting, _ => RowIcon.DevStopped }, project)
+            new($"dotnet {verb} dev: {snapshot.Label}", snapshot.State switch { DevState.Ready => RowIcon.DevReady, DevState.Starting => RowIcon.DevStarting, _ => RowIcon.DevStopped }, project)
             {
                 Tooltip = snapshot.Exited
-                    ? $"The session file says \"{session?.State.ToString().ToLowerInvariant()}\", but process {session?.ProcessId} is no longer dotnet rax dev, so the session counts as stopped."
+                    ? $"The session file says \"{session?.State.ToString().ToLowerInvariant()}\", but process {session?.ProcessId} is no longer dotnet {verb} dev, so the session counts as stopped."
                     : DevSessions.PathFor(project),
                 Action = session != null ? RowAction.OpenFile : RowAction.None,
                 Target = session != null ? DevSessions.PathFor(project) : null,
@@ -116,7 +121,7 @@ public static class DevSessionRows
             rows.Add(new TreeRow("Frontend: watcher", RowIcon.Watcher, project) { Description = frontend.OutputDirectory });
         var window = session.Window;
         if (window?.OwnedByIde == true)
-            rows.Add(new TreeRow("Window: started by the IDE", RowIcon.IdeWindow, project) { Description = "F5", Tooltip = "dotnet rax dev --no-window: start debugging the project (F5) to start the Window." });
+            rows.Add(new TreeRow("Window: started by the IDE", RowIcon.IdeWindow, project) { Description = "F5", Tooltip = $"dotnet {verb} dev --no-window: start debugging the project (F5) to start the Window." });
         else if (window != null)
             rows.Add(new TreeRow(window.ProcessId is { } id ? $"Window: process {id}" : "Window: not running", RowIcon.Window, project)
             {

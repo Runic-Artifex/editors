@@ -389,15 +389,15 @@
       },
       {
         "view": "rax.viewModels",
-        "contents": "No development source map yet. Build the project, or start dotnet rax dev, to list its ViewModels and Bridge members.\n[Start dotnet rax dev](command:rax.dev.start)"
+        "contents": "No development source map yet. Build the project, or start its dev session, to list its ViewModels and Bridge members.\n[Start dotnet rax dev](command:rax.dev.start)"
       },
       {
         "view": "rax.doctor",
-        "contents": "dotnet rax doctor checks this machine and the project: the .NET SDK, the JavaScript runtime, lock files, the Window host's runtime and more.\n[Run dotnet rax doctor](command:rax.doctor.run)"
+        "contents": "Doctor checks this machine and the project: the .NET SDK, the JavaScript runtime, lock files, the Window host's runtime and more.\n[Run dotnet rax doctor](command:rax.doctor.run)"
       },
       {
         "view": "rax.translationsStatus",
-        "contents": "No translation status yet. Restore the project's rax-translations tool (dotnet tool restore).\n[Show Translation Status](command:rax.translations.showStatus)"
+        "contents": "No translation status yet. Restore the project's Translations tool (dotnet tool restore).\n[Show Translation Status](command:rax.translations.showStatus)"
       }
     ],
     "menus": {

@@ -26,7 +26,7 @@ internal sealed class OpenSessionFileCommand : RaxCommandHandler
         string project = await service.PickAsync(null, cancellationToken);
         string path = service.SessionPath(project);
         if (!File.Exists(path))
-            throw new InvalidOperationException($"{Path.GetFileName(project)} has no dev session file yet ({path}); start dotnet rax dev first.");
+            throw new InvalidOperationException($"{Path.GetFileName(project)} has no dev session file yet ({path}); start dotnet {RaxTools.VerbFor(project)} dev first.");
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         VsShellUtilities.OpenDocument(package, path);
     }

@@ -14,7 +14,7 @@ import { locationText, newestSourceMap, parseSourceMap, sourceMapTree, type Sour
 import { coverageLine, errorSummary, type StatusResult } from "./status.js";
 import { buildTasks, devExtraArguments, hasTask, parseRunProperties, requestedProfile, runPropertiesArguments, substitutePath, taskReference, taskLabelsOf, templateTaskLabels, templateWindowConfiguration, windowDebugConfigurations, windowLaunchConfiguration } from "./window-debug.js";
 import { launchSettingsPath, parseEnvFile, readLaunchProfiles, selectLaunchProfile, type LaunchProfile } from "./launch-settings.js";
-import { defaultCoreTool, detectWorkspace, projectCoreTool, projectRaxToolVersion, type WorkspaceKind } from "./workspace.js";
+import { detectWorkspace, projectCoreTool, projectRaxToolVersion, projectVerb, projectsVerb, type WorkspaceKind } from "./workspace.js";
 import { formerId } from "./identity.js";
 
 /** What the Runic Artifex SDK features need from the rest of the extension. */
@@ -22,6 +22,8 @@ export interface SdkHost {
   dotnetPath(folder: vscode.WorkspaceFolder): string;
   /** `rax-translations status` of a rax.json project, through the workspace's local tool. */
   translationsStatus(folder: vscode.WorkspaceFolder, project: string): Promise<StatusResult | undefined>;
+  /** The Translations command of the folder's local tool, which texts name: a 0.24 project's is the former one (editors#95). */
+  translationsTool(folder: vscode.WorkspaceFolder): string;
 }
 
 interface ProjectState {
@@ -255,7 +257,7 @@ export class RaxSdk implements vscode.Disposable {
   }
 
   private sessionChanged(state: ProjectState, snapshot: DevSnapshot) {
-    this.log.info(`${basename(state.project)}: dotnet rax dev ${devStateLabel(snapshot)}${snapshot.session ? ` (process ${snapshot.session.processId})` : ""}`);
+    this.log.info(`${basename(state.project)}: dotnet ${projectVerb(state.project)} dev ${devStateLabel(snapshot)}${snapshot.session ? ` (process ${snapshot.session.processId})` : ""}`);
     setContext("rax.devActive", [...this.projects.values()].some(item => isActive(item.follower.snapshot)));
     this.loadDependencies();
     // A stopped session's failure, or a new session without one.
@@ -332,7 +334,7 @@ export class RaxSdk implements vscode.Disposable {
     const single = states.length === 1 ? states[0].follower.snapshot : undefined;
     const icon = single ? (single.state === "ready" ? "$(debug-start)" : single.state === "starting" ? "$(sync~spin)" : "$(debug-stop)") : active.length ? "$(debug-start)" : "$(debug-stop)";
     this.statusItem.text = `${icon} Runic Artifex dev${single ? `: ${single.state === "none" ? "not started" : single.state}` : `: ${active.length} of ${states.length} running`}`;
-    this.statusItem.tooltip = states.map(state => `${vscode.workspace.asRelativePath(state.project)}: dotnet rax dev ${devStateLabel(state.follower.snapshot)}`).join("\n");
+    this.statusItem.tooltip = states.map(state => `${vscode.workspace.asRelativePath(state.project)}: dotnet ${projectVerb(state.project)} dev ${devStateLabel(state.follower.snapshot)}`).join("\n");
     this.statusItem.show();
   }
 
@@ -358,13 +360,13 @@ export class RaxSdk implements vscode.Disposable {
     }
     const states = [...this.projects.values()];
     if (!states.length) throw new Error(this.libraries.length
-      ? `This workspace has no Window project that dotnet rax dev can run; ${this.libraries.map(project => basename(project)).join(", ")} ${this.libraries.length === 1 ? "is a library or test project" : "are library or test projects"}.`
+      ? `This workspace has no Window project that dotnet ${projectsVerb(this.libraries)} dev can run; ${this.libraries.map(project => basename(project)).join(", ")} ${this.libraries.length === 1 ? "is a library or test project" : "are library or test projects"}.`
       : "This workspace has no Runic Artifex SDK project (a .csproj of a Runic Artifex Views Window).");
     if (states.length === 1) return states[0];
     const active = vscode.window.activeTextEditor?.document.uri.fsPath;
     const containing = active ? states.filter(state => !relative(dirname(state.project), active).startsWith("..")) : [];
     if (containing.length === 1) return containing[0];
-    return (await vscode.window.showQuickPick(states.map(state => ({ label: basename(state.project), description: vscode.workspace.asRelativePath(dirname(state.project)), detail: `dotnet rax dev ${devStateLabel(state.follower.snapshot)}`, state })), { placeHolder: "Runic Artifex SDK project" }))?.state;
+    return (await vscode.window.showQuickPick(states.map(state => ({ label: basename(state.project), description: vscode.workspace.asRelativePath(dirname(state.project)), detail: `dotnet ${projectVerb(state.project)} dev ${devStateLabel(state.follower.snapshot)}`, state })), { placeHolder: "Runic Artifex SDK project" }))?.state;
   }
 
   private workspaceRelative(state: ProjectState) { return relative(state.folder.uri.fsPath, state.project).replaceAll("\\", "/"); }
@@ -395,7 +397,7 @@ export class RaxSdk implements vscode.Disposable {
   private task(state: ProjectState, command: RaxTaskDefinition["command"], noWindow = false, definition?: RaxTaskDefinition, extra: readonly string[] = [], toolVersion = projectRaxToolVersion(state.project)): vscode.Task {
     const dotnet = this.host.dotnetPath(state.folder);
     // `dotnet runic` (`dotnet-runic`) or `dotnet rax` (`RunicArtifex.Tool`), by what the project's tool manifest lists.  // rax-rename: keep
-    const verb = (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb;
+    const verb = projectVerb(state.project);
     const several = [...this.projects.values()].filter(item => item.folder === state.folder).length > 1;
     const suffix = several ? ` (${basename(state.project)})` : "";
     const cwd = dirname(state.project);
@@ -416,7 +418,7 @@ export class RaxSdk implements vscode.Disposable {
             if (state.devTerminal !== ended) return;
             state.devTerminal = undefined; state.devExit = { code, lines };
             // A dev that the tool's launcher could not start (a fresh clone): offer the restore, unless F5 reports it.
-            if (code !== 0 && !state.f5Waiting && toolsMissing(lines)) this.offerToolRestore(state.project, devExitMessage(code, lines, true));
+            if (code !== 0 && !state.f5Waiting && toolsMissing(lines)) this.offerToolRestore(state.project, devExitMessage(code, lines, true, verb));
           },
             line => { if (problems.add(line) && state.devProblems === problems) this.publishDevProblems(); });
           state.devTerminal = terminal;
@@ -484,18 +486,20 @@ export class RaxSdk implements vscode.Disposable {
     const state = await this.pick(target);
     if (!state) return;
     const snapshot = await state.follower.refresh();
+    // The texts name the dev that runs: the project's core tool, the former one for a 0.24 project (editors#95).
+    const verb = projectVerb(state.project);
     if (isActive(snapshot)) {
       const owner = snapshot.session?.window?.owner;
       if ((owner === "ide") === noWindow) { void vscode.commands.executeCommand("rax.devSession.focus"); return state; }
       const restart = "Stop and restart";
-      const answer = await vscode.window.showWarningMessage(`dotnet rax dev already runs for ${basename(state.project)}${owner === "ide" ? " without the Window" : " with its Window"}.`, { modal: true }, restart);
+      const answer = await vscode.window.showWarningMessage(`dotnet ${verb} dev already runs for ${basename(state.project)}${owner === "ide" ? " without the Window" : " with its Window"}.`, { modal: true }, restart);
       if (answer !== restart) return;
       await this.stopDev(state.project, true);
       await this.waitFor(state, current => !isActive(current), 30000);
     }
     const task = (extra.length ? undefined : await this.workspaceTask(state, noWindow ? templateTaskLabels.devNoWindow : templateTaskLabels.dev))
-      ?? this.task(state, "dev", noWindow, undefined, extra, await detectToolVersion(this.host.dotnetPath(state.folder), dirname(state.project), projectRaxToolVersion(state.project), (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb));
-    this.log.info(`Starting ${task.source === "Workspace" ? `the workspace task "${task.name}"` : `dotnet rax dev${noWindow ? " --no-window" : ""}`} for ${state.project}`);
+      ?? this.task(state, "dev", noWindow, undefined, extra, await detectToolVersion(this.host.dotnetPath(state.folder), dirname(state.project), projectRaxToolVersion(state.project), verb));
+    this.log.info(`Starting ${task.source === "Workspace" ? `the workspace task "${task.name}"` : `dotnet ${verb} dev${noWindow ? " --no-window" : ""}`} for ${state.project}`);
     state.execution = await vscode.tasks.executeTask(task);
     return state;
   }
@@ -510,11 +514,12 @@ export class RaxSdk implements vscode.Disposable {
     else if (execution) { execution.terminate(); state.execution = undefined; }
     else {
       const snapshot = await state.follower.refresh();
-      if (!isActive(snapshot) || !snapshot.session) { if (!quiet) void vscode.window.showInformationMessage(`dotnet rax dev does not run for ${basename(state.project)}.`); return; }
+      const verb = projectVerb(state.project);
+      if (!isActive(snapshot) || !snapshot.session) { if (!quiet) void vscode.window.showInformationMessage(`dotnet ${verb} dev does not run for ${basename(state.project)}.`); return; }
       // A dev started outside VS Code (a terminal): Ctrl+C's signal stops it the same way, with its Window and server.
-      if (process.platform === "win32") { void vscode.window.showInformationMessage(`dotnet rax dev (process ${snapshot.session.processId}) was started outside VS Code; stop it with Ctrl+C in its terminal.`); return; }
+      if (process.platform === "win32") { void vscode.window.showInformationMessage(`dotnet ${verb} dev (process ${snapshot.session.processId}) was started outside VS Code; stop it with Ctrl+C in its terminal.`); return; }
       const stop = "Stop it";
-      if (!quiet && await vscode.window.showWarningMessage(`dotnet rax dev (process ${snapshot.session.processId}) was started outside VS Code. Stop it as Ctrl+C would?`, { modal: true }, stop) !== stop) return;
+      if (!quiet && await vscode.window.showWarningMessage(`dotnet ${verb} dev (process ${snapshot.session.processId}) was started outside VS Code. Stop it as Ctrl+C would?`, { modal: true }, stop) !== stop) return;
       try { process.kill(snapshot.session.processId, "SIGINT"); } catch (error) { throw new Error(`Could not stop process ${snapshot.session.processId}: ${errorSummary(error)}`); }
     }
     setTimeout(() => void state.follower.refresh(), 500);
@@ -536,7 +541,7 @@ export class RaxSdk implements vscode.Disposable {
       // A session that got ready just before dev exited still wins: the snapshot is read once more first.
       void abort?.then(async error => { const last = await state.follower.refresh(); if (!done) { if (predicate(last)) finish(() => resolveWait(last)); else finish(() => rejectWait(error)); } });
       const timer = setInterval(() => void state.follower.refresh(), 500);
-      const timeoutTimer = setTimeout(() => finish(() => rejectWait(new Error(`dotnet rax dev did not get ready within ${Math.round(timeout / 1000)} seconds; see its task terminal.`))), timeout);
+      const timeoutTimer = setTimeout(() => finish(() => rejectWait(new Error(`dotnet ${projectVerb(state.project)} dev did not get ready within ${Math.round(timeout / 1000)} seconds; see its task terminal.`))), timeout);
       check(state.follower.snapshot);
     });
   }
@@ -554,8 +559,9 @@ export class RaxSdk implements vscode.Disposable {
         for (const item of disposables) item.dispose();
         const exit: DevExit = state.devExit ?? { code: processCode, lines: [] };
         const dotnet = this.host.dotnetPath(state.folder);
-        const missing = toolsMissing(exit.lines) || (exit.code !== 0 && await probeToolsMissing(dotnet, dirname(state.project), (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb));
-        const message = devExitMessage(exit.code, exit.lines, missing);
+        const verb = projectVerb(state.project);
+        const missing = toolsMissing(exit.lines) || (exit.code !== 0 && await probeToolsMissing(dotnet, dirname(state.project), verb));
+        const message = devExitMessage(exit.code, exit.lines, missing, verb);
         for (const line of exit.lines) this.log.info(`  dev: ${line}`);
         resolveFailure(new DevExitError(message, state.project, missing));
       };
@@ -599,7 +605,7 @@ export class RaxSdk implements vscode.Disposable {
     if (!state) return;
     const snapshot = await state.follower.refresh();
     const url = snapshot.state === "ready" ? snapshot.session?.frontend?.url ?? snapshot.session?.pages?.find(page => page.url)?.url : undefined;
-    if (!url) throw new Error(`dotnet rax dev serves no development server for ${basename(state.project)} (${devStateLabel(snapshot)}).`);
+    if (!url) throw new Error(`dotnet ${projectVerb(state.project)} dev serves no development server for ${basename(state.project)} (${devStateLabel(snapshot)}).`);
     await vscode.env.openExternal(vscode.Uri.parse(url));
   }
 
@@ -608,18 +614,20 @@ export class RaxSdk implements vscode.Disposable {
     if (!state) return;
     const snapshot = await state.follower.refresh();
     const active = isActive(snapshot);
+    // The project's own actions name its tool: the former one for a 0.24 project (editors#95).
+    const verb = projectVerb(state.project);
     const items: (vscode.QuickPickItem & { command: string })[] = [
-      ...(active ? [{ label: "$(debug-stop) Stop dotnet rax dev", command: "rax.dev.stop" }] : [
-        { label: "$(play) Start dotnet rax dev", description: "the development server and the Window", command: "rax.dev.start" },
-        { label: "$(play) Start dotnet rax dev --no-window", description: "the frontend only", command: "rax.dev.startNoWindow" }]),
-      { label: "$(debug-alt) Debug the Window", description: "F5 with dotnet rax dev --no-window", command: "rax.dev.debugWindow" },
+      ...(active ? [{ label: `$(debug-stop) Stop dotnet ${verb} dev`, command: "rax.dev.stop" }] : [
+        { label: `$(play) Start dotnet ${verb} dev`, description: "the development server and the Window", command: "rax.dev.start" },
+        { label: `$(play) Start dotnet ${verb} dev --no-window`, description: "the frontend only", command: "rax.dev.startNoWindow" }]),
+      { label: "$(debug-alt) Debug the Window", description: `F5 with dotnet ${verb} dev --no-window`, command: "rax.dev.debugWindow" },
       ...(snapshot.state === "ready" && snapshot.session?.frontend?.url ? [{ label: "$(globe) Open the development server", description: snapshot.session.frontend.url, command: "rax.dev.openBrowser" }] : []),
       ...(state.install?.lockFile ? [{ label: "$(package) Install frontend dependencies", description: installCommand(state.install.packageManager).join(" "), command: "rax.dependencies.install" }] : []),
       ...(state.dependencies?.dependencies.length ? [{ label: "$(tools) Build frontend dependencies", description: `dotnet build ${basename(state.project)}`, command: "rax.dependencies.build" }] : []),
-      { label: "$(checklist) Run dotnet rax doctor", command: "rax.doctor.run" },
+      { label: `$(checklist) Run dotnet ${verb} doctor`, command: "rax.doctor.run" },
       { label: "$(output) Show the Runic Artifex SDK output", command: "rax.showOutput" },
     ];
-    const choice = await vscode.window.showQuickPick(items, { placeHolder: `${basename(state.project)}: dotnet rax dev ${devStateLabel(snapshot)}` });
+    const choice = await vscode.window.showQuickPick(items, { placeHolder: `${basename(state.project)}: dotnet ${verb} dev ${devStateLabel(snapshot)}` });
     if (choice) await vscode.commands.executeCommand(choice.command, state.project);
   }
 
@@ -659,11 +667,12 @@ export class RaxSdk implements vscode.Disposable {
         // 1. The frontend: dotnet rax dev --no-window, until [dev] Ready (the session file says ready, owner ide).
         let snapshot = await state.follower.refresh();
         let startedDev = false;
+        const verb = projectVerb(state.project);
         if (!(snapshot.state === "ready" && snapshot.session?.window?.owner === "ide")) {
-          progress.report({ message: "starting dotnet rax dev --no-window" });
+          progress.report({ message: `starting dotnet ${verb} dev --no-window` });
           if (isActive(snapshot) && snapshot.session?.window?.owner !== "ide") {
             const restart = "Restart with --no-window";
-            if (await vscode.window.showWarningMessage(`dotnet rax dev runs ${basename(state.project)}'s Window itself. Restart it with --no-window so the debugger starts the Window?`, { modal: true }, restart) !== restart) return undefined;
+            if (await vscode.window.showWarningMessage(`dotnet ${verb} dev runs ${basename(state.project)}'s Window itself. Restart it with --no-window so the debugger starts the Window?`, { modal: true }, restart) !== restart) return undefined;
             await this.stopDev(state.project, true);
             await this.waitFor(state, current => !isActive(current), 30000, cancel);
           }
@@ -677,7 +686,7 @@ export class RaxSdk implements vscode.Disposable {
             }
             const startedAt = Date.now();
             snapshot = await this.waitFor(state, current => current.state === "ready" && current.session?.window?.owner === "ide", 10 * 60 * 1000, cancel,
-              current => current.state === "stopped" && Date.parse(current.session?.startedAt ?? "") >= startedAt - 5000 ? "dotnet rax dev stopped; see its task terminal and the Problems panel." : undefined, ended?.failure);
+              current => current.state === "stopped" && Date.parse(current.session?.startedAt ?? "") >= startedAt - 5000 ? `dotnet ${verb} dev stopped; see its task terminal and the Problems panel.` : undefined, ended?.failure);
           } finally { ended?.dispose(); state.f5Waiting = false; }
         }
         // 2. The build, which keeps dev's development pages in www/ while dev serves the frontend. VS Code runs it as the
@@ -695,7 +704,7 @@ export class RaxSdk implements vscode.Disposable {
         progress.report({ message: "starting the debugger" });
         const configurationName = snapshot.session?.configuration ?? "Debug";
         const properties = parseRunProperties(await execText(this.host.dotnetPath(state.folder), runPropertiesArguments(state.project, configurationName), dirname(state.project)));
-        if (devExtra.length && !startedDev) this.log.info(`dotnet rax dev already runs, so ${devExtra.join(" ")} (devArgs) applies the next time DevKit starts it.`);
+        if (devExtra.length && !startedDev) this.log.info(`dotnet ${verb} dev already runs, so ${devExtra.join(" ")} (devArgs) applies the next time DevKit starts it.`);
         const launch: Record<string, unknown> = { ...windowLaunchConfiguration(state.project, properties, snapshot.session, { configuration, profile, envFile }), ...buildTasks(taskReference(build), configuration) };
         this.log.info(`Debugging ${launch.program} ${JSON.stringify(launch.args)} in ${launch.cwd}${profile ? ` with launch profile "${profile.name}"` : ""}; variables ${Object.keys(launch.env as Record<string, string>).join(", ")}; the task "${build.name}" builds it, also on Restart`);
         return launch as vscode.DebugConfiguration;
@@ -734,11 +743,12 @@ export class RaxSdk implements vscode.Disposable {
     if (!state) return;
     state.doctorRunning = true; this.doctorView.refresh();
     try {
-      const args = doctorArguments(state.project, (projectCoreTool(state.project)?.tool ?? defaultCoreTool).verb);
+      const verb = projectVerb(state.project);
+      const args = doctorArguments(state.project, verb);
       this.log.info(`> dotnet ${args.join(" ")}`);
-      const stdout = await vscode.window.withProgress({ location: { viewId: "rax.doctor" }, title: "dotnet rax doctor" }, () =>
+      const stdout = await vscode.window.withProgress({ location: { viewId: "rax.doctor" }, title: `dotnet ${verb} doctor` }, () =>
         execText(this.host.dotnetPath(state.folder), args, dirname(state.project), true));
-      const report = parseDoctor(stdout);
+      const report = parseDoctor(stdout, verb);
       state.doctor = report; state.doctorError = undefined;
       this.log.info(`doctor: ${doctorSummary(report)}`);
       for (const check of orderedChecks(report)) if (check.status !== "pass") this.log.info(`  ${check.status} ${check.id}: ${check.message}${check.remediation ? ` Fix: ${check.remediation}` : ""}`);
@@ -885,10 +895,13 @@ export class RaxSdk implements vscode.Disposable {
   private codeActions(document: vscode.TextDocument, context: vscode.CodeActionContext): vscode.CodeAction[] {
     const actions: vscode.CodeAction[] = [];
     let version: string | undefined | null = null;
+    // The doctor the actions run is the project's: the former tool's for a 0.24 project (editors#95).
+    let verb: string | undefined;
+    const doctor = () => `dotnet ${verb ??= projectVerb(document.uri.scheme === "file" ? document.uri.fsPath : undefined)} doctor`;
     for (const diagnostic of context.diagnostics) {
       const code = codeValue(diagnostic.code as string | number | { value: string | number } | undefined);
       if (diagnostic.source === doctorSource) {
-        const rerun = new vscode.CodeAction("Run dotnet rax doctor again", vscode.CodeActionKind.QuickFix);
+        const rerun = new vscode.CodeAction(`Run ${doctor()} again`, vscode.CodeActionKind.QuickFix);
         rerun.command = { title: rerun.title, command: "rax.doctor.run", arguments: [document.uri.fsPath] };
         rerun.diagnostics = [diagnostic];
         actions.push(rerun);
@@ -902,10 +915,10 @@ export class RaxSdk implements vscode.Disposable {
         help.diagnostics = [diagnostic];
         actions.push(help);
         if (code === "RAXTOOL1009" || code === "RAXDEV1008" || code === "RAXDEV1007") {
-          const doctor = new vscode.CodeAction("Run dotnet rax doctor", vscode.CodeActionKind.QuickFix);
-          doctor.command = { title: doctor.title, command: "rax.doctor.run" };
-          doctor.diagnostics = [diagnostic];
-          actions.push(doctor);
+          const run = new vscode.CodeAction(`Run ${doctor()}`, vscode.CodeActionKind.QuickFix);
+          run.command = { title: run.title, command: "rax.doctor.run" };
+          run.diagnostics = [diagnostic];
+          actions.push(run);
         }
       }
     }
@@ -923,7 +936,7 @@ export class RaxSdk implements vscode.Disposable {
   private devRoots(): Node[] {
     if (!this.projects.size && this.libraries.length)
       return [node("No Window project", { icon: "info", description: this.libraries.map(project => basename(project)).join(", "),
-        tooltip: "dotnet rax dev runs a Window project (RaxApplicationFrontendWindowProject, or an executable). The projects found here are libraries or tests; open the folder of the Window project that references them." })];
+        tooltip: `dotnet ${projectsVerb(this.libraries)} dev runs a Window project (RaxApplicationFrontendWindowProject, or an executable). The projects found here are libraries or tests; open the folder of the Window project that references them.` })];
     return this.perProject(state => this.devDetails(state), state => devStateLabel(state.follower.snapshot), state => isActive(state.follower.snapshot) ? "raxProject.active" : "raxProject.stopped");
   }
 
@@ -932,8 +945,10 @@ export class RaxSdk implements vscode.Disposable {
     const snapshot = state.follower.snapshot;
     const session = snapshot.session;
     const icon = snapshot.state === "ready" ? new vscode.ThemeIcon("pass-filled", new vscode.ThemeColor("testing.iconPassed")) : snapshot.state === "starting" ? new vscode.ThemeIcon("sync~spin") : new vscode.ThemeIcon("circle-outline");
-    const items: Node[] = [node(`dotnet rax dev: ${devStateLabel(snapshot)}`, { project, icon, contextValue: isActive(snapshot) ? "raxDev.active" : "raxDev.stopped",
-      tooltip: snapshot.exited ? `The session file says "${session?.state}", but process ${session?.processId} is no longer dotnet rax dev, so the session counts as stopped.` : state.follower.path,
+    // The dev DevKit runs for the project: the former tool's for a 0.24 project (editors#95).
+    const dev = `dotnet ${projectVerb(project)} dev`;
+    const items: Node[] = [node(`${dev}: ${devStateLabel(snapshot)}`, { project, icon, contextValue: isActive(snapshot) ? "raxDev.active" : "raxDev.stopped",
+      tooltip: snapshot.exited ? `The session file says "${session?.state}", but process ${session?.processId} is no longer ${dev}, so the session counts as stopped.` : state.follower.path,
       command: session ? { title: "Open the session file", command: "rax.dev.openSessionFile", arguments: [project] } : undefined })];
     if (!session || !isActive(snapshot)) return [...items, ...this.dependencyRows(state)];
     const frontend = session.frontend;
@@ -970,7 +985,7 @@ export class RaxSdk implements vscode.Disposable {
       description: workspace.root, tooltip: `The workspace at ${workspace.root} has no lock file, so its install would not be locked (RAXBRIDGE026).` }));
     if (!list?.dependencies.length) return rows;
     const unbuilt = list.dependencies.filter(needsBuild).length;
-    const source = list.source === "session" ? "from dotnet rax dev" : list.source === "graph" ? "from the last build" : "from the last dev session";
+    const source = list.source === "session" ? `from dotnet ${projectVerb(project)} dev` : list.source === "graph" ? "from the last build" : "from the last dev session";
     rows.push(node("Frontend dependencies", { project, icon: "references", contextValue: "raxDependencies", id: `${project}#dependencies`,
       description: `${list.dependencies.length} package${list.dependencies.length === 1 ? "" : "s"}${unbuilt ? `, ${unbuilt} not built` : ""}`,
       tooltip: `The frontend packages ${basename(project)}'s page imports, dependencies first, ${source}. dotnet build builds them.`,
@@ -997,7 +1012,7 @@ export class RaxSdk implements vscode.Disposable {
     const states = [...this.projects.values()];
     if (!states.some(state => state.doctor || state.doctorError || state.doctorRunning)) return [];
     return this.perProject(state => {
-      if (state.doctorRunning) return [node("Running dotnet rax doctor…", { project: state.project, icon: "sync~spin" })];
+      if (state.doctorRunning) return [node(`Running dotnet ${projectVerb(state.project)} doctor…`, { project: state.project, icon: "sync~spin" })];
       if (state.doctorError) return [node(`doctor failed: ${state.doctorError}`, { project: state.project, icon: "error" })];
       const report = state.doctor;
       if (!report) return [node("Not run yet", { project: state.project, icon: "circle-outline", command: { title: "Run", command: "rax.doctor.run", arguments: [state.project] } })];
@@ -1015,7 +1030,7 @@ export class RaxSdk implements vscode.Disposable {
       let result: StatusResult | undefined;
       try { result = await this.host.translationsStatus(workspaceFolder, project); }
       catch (error) { return [node(`Status unavailable: ${errorSummary(error)}`, { icon: "warning" })]; }
-      if (!result) return [node("Status unavailable until the catalog compiles and the rax-translations tool is restored", { icon: "warning", command: { title: "Show output", command: "rax.translations.showOutput" } })];
+      if (!result) return [node(`Status unavailable until the catalog compiles and the ${this.host.translationsTool(workspaceFolder)} tool is restored`, { icon: "warning", command: { title: "Show output", command: "rax.translations.showOutput" } })];
       return result.projects.flatMap(entry => entry.locales.map(locale => node(locale.locale, {
         description: `${Number.isInteger(locale.coverage) ? locale.coverage : locale.coverage.toFixed(1)}%${locale.locale === entry.baseLocale ? " (base)" : ""}`,
         tooltip: coverageLine(locale), icon: locale.belowThreshold ? new vscode.ThemeIcon("warning", new vscode.ThemeColor("problemsWarningIcon.foreground")) : locale.missing ? "circle-large-outline" : "pass",
@@ -1143,6 +1158,9 @@ class DevTerminal implements vscode.Pseudoterminal {
 
   get running(): boolean { return !!this.child && !this.ended; }
 
+  /** `dotnet <verb> dev`, as the texts name it: `args` starts with the project's core tool verb (`devArguments`; editors#95). */
+  private get dev(): string { return `dotnet ${this.args[0]} dev`; }
+
   open(): void {
     this.writeEmitter.fire(terminalText(`> ${this.dotnet} ${this.args.join(" ")}\n`));
     const child = spawnDev(this.dotnet, this.args, this.cwd, true);
@@ -1159,7 +1177,7 @@ class DevTerminal implements vscode.Pseudoterminal {
     child.stderr?.on("end", () => { for (const line of errors.flush()) keep(line); });
     child.on("error", error => { write(`\nCould not start ${this.dotnet}: ${error.message}\n`); this.lastLines.push(`Could not start ${this.dotnet}: ${error.message}`); this.end(1); });
     // dev has ended when its process has (its output read for a short while), not when its pipes close.
-    onDevEnd(child, (code, signal) => { write(`\ndotnet rax dev exited with ${code ?? signal}.\n`); this.end(code ?? 1); });
+    onDevEnd(child, (code, signal) => { write(`\n${this.dev} exited with ${code ?? signal}.\n`); this.end(code ?? 1); });
   }
 
   /** Ctrl+C in the terminal stops dev as the Stop command does. */
@@ -1176,8 +1194,8 @@ class DevTerminal implements vscode.Pseudoterminal {
     const child = this.child;
     if (!child || this.ended) return Promise.resolve("exited");
     this.stopping ??= stopDevProcess(child, { stopOnInput: true, force: forceStop }).then(how => {
-      if (how === "forced") this.log.warn(`dotnet rax dev (process ${child.pid}) did not stop on its input within 10 seconds; ended it by force.`);
-      else this.log.info(`dotnet rax dev (process ${child.pid}) stopped on its input.`);
+      if (how === "forced") this.log.warn(`${this.dev} (process ${child.pid}) did not stop on its input within 10 seconds; ended it by force.`);
+      else this.log.info(`${this.dev} (process ${child.pid}) stopped on its input.`);
       return how;
     });
     return this.stopping;

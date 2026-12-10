@@ -89,7 +89,7 @@ internal sealed class DebugWindowCommand : RaxCommandHandler
         var snapshot = service.Refresh(project);
         if (!snapshot.IsReadyForIde)
         {
-            await PageAttach.SetStatusAsync($"Runic Artifex: starting dotnet rax dev --no-window for {name}…");
+            await PageAttach.SetStatusAsync($"Runic Artifex: starting dotnet {RaxTools.VerbFor(project)} dev --no-window for {name}…");
             var run = await service.StartAsync(project, noWindow: true, StartDevCommand.ConfirmAsync, cancellationToken);
             var started = service.Refresh(project);
             if (started.IsActive && started.Session?.Window?.OwnedByIde != true) return; // the restart was declined
@@ -124,7 +124,7 @@ internal sealed class DebugWindowCommand : RaxCommandHandler
         // now, and wait only briefly instead of until the Window closes (the 0.24 VM run, profile "Mock data" in Staging).
         var host = plan.HostEnvironment;
         bool fromProfile = profile?.EnvironmentVariables.Any(pair => string.Equals(pair.Key, host.Variable, StringComparison.OrdinalIgnoreCase)) == true;
-        string? notDevelopment = host.IsDevelopment ? null : host.NotDevelopmentMessage(name, plan.EndpointUrl, fromProfile ? profile!.Name : null);
+        string? notDevelopment = host.IsDevelopment ? null : host.NotDevelopmentMessage(name, plan.EndpointUrl, fromProfile ? profile!.Name : null, RaxTools.VerbFor(project));
         if (notDevelopment != null) SdkOutput.WriteLine("Debug the Window: " + notDevelopment);
         if (plan.Host == PageHost.WebView2 && PageAttach.IsElevated())
             SdkOutput.WriteLine("Visual Studio runs as administrator: WebView2 ignores WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS in an elevated Window, so the page's debugger cannot attach.");

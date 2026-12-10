@@ -73,14 +73,15 @@ public static class ServerTrust
     /// <summary>
     /// The question before the first start in a folder outside the open solution. Without a solution file,
     /// <paramref name="openProject"/> is the project Visual Studio opened on its own (a <c>.csproj</c> opened directly,
-    /// as the single-project template has no <c>.sln</c>), or null for a folder or a lone document.
+    /// as the single-project template has no <c>.sln</c>), or null for a folder or a lone document. <paramref name="command"/>
+    /// is the Translations command the folder's tool manifest declares (default <c>rax-translations</c>; editors#95).
     /// </summary>
-    public static string Question(string manifestFolder, string? solutionFolder, string? openProject = null) =>
+    public static string Question(string manifestFolder, string? solutionFolder, string? openProject = null, string? command = null) =>
         $"Start the Runic Artifex Translations language server in {manifestFolder}?{Environment.NewLine}{Environment.NewLine}"
         + (solutionFolder != null ? $"The folder is outside the open solution's folder ({solutionFolder}). "
             : openProject != null ? $"Visual Studio opened the project {Path.GetFileName(openProject)} without a solution file, so DevKit has no solution folder to trust. "
             : "Visual Studio has a folder or a document open without a solution file, so DevKit has no solution folder to trust. ")
-        + "DevKit starts the server with dotnet tool run rax-translations, and dotnet uses that folder's tool manifest, global.json and NuGet configuration, which can run code from the folder. "
+        + $"DevKit starts the server with dotnet tool run {command ?? RaxTools.Translations.Command}, and dotnet uses that folder's tool manifest, global.json and NuGet configuration, which can run code from the folder. "
         + "Start it only if you trust the folder. DevKit remembers a Yes for this folder; after a No, Tools > Runic Artifex > Restart Language Server asks again.";
 
     /// <summary>The start failure's text after a No.</summary>

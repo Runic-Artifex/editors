@@ -99,7 +99,8 @@ public sealed class RaxLanguageClient : ILanguageClient, ILanguageClientCustomMe
             var assembly = RaxSettings.ServerAssembly(options.ServerAssembly, RaxSettings.Variable(RaxSettings.ServerAssemblyVariable), solutionDirectory);
             var launch = ServerLaunch.Find(Path.GetDirectoryName(file)!, assembly);
             attempt.Directory = launch.Directory;
-            if (launch.UsesToolManifest) await ServerTrustGate.RequireAsync(launch.Directory, solutionDirectory, token);
+            attempt.Command = launch.Command;
+            if (launch.UsesToolManifest) await ServerTrustGate.RequireAsync(launch.Directory, solutionDirectory, token, launch.Command);
             pane.OutputStringThreadSafe($"Starting {attempt.Dotnet} {launch.Arguments} in {launch.Directory}{Environment.NewLine}");
             var started = process = new Process { StartInfo = new ProcessStartInfo {
                 FileName = attempt.Dotnet, Arguments = launch.Arguments,
@@ -186,20 +187,22 @@ internal sealed class ServerLaunch
     internal string Arguments { get; }
     /// <summary>Whether it runs the folder's tool manifest (<c>dotnet tool run</c>), which the trust gate covers; not a configured server DLL.</summary>
     internal bool UsesToolManifest { get; }
-    private ServerLaunch(string directory, string arguments, bool usesToolManifest) { Directory = directory; Arguments = arguments; UsesToolManifest = usesToolManifest; }
+    /// <summary>The Translations command it runs, as messages name it; <c>rax-translations</c> for a configured server DLL.</summary>
+    internal string Command { get; }
+    private ServerLaunch(string directory, string arguments, bool usesToolManifest, string command) { Directory = directory; Arguments = arguments; UsesToolManifest = usesToolManifest; Command = command; }
     internal static ServerLaunch Find(string directory, ServerAssemblySetting? assembly)
     {
         if (assembly != null)
         {
             if (!Path.IsPathRooted(assembly.Path) || !File.Exists(assembly.Path))
                 throw new ServerLaunchException(ServerStartProblem.AssemblyMissing, $"{assembly.Source} must identify an existing absolute tool DLL; {assembly.Path} is not one.");
-            return new ServerLaunch(directory, Quote(assembly.Path) + " lsp", usesToolManifest: false);
+            return new ServerLaunch(directory, Quote(assembly.Path) + " lsp", usesToolManifest: false, RaxTools.Translations.Command);
         }
-        // rax-translations (RunicArtifex.Translations.Tool) or rax-translations, in .config/dotnet-tools.json or
-        // dotnet-tools.json (RaxTools; the rename, D080.7).
+        // The command of RunicArtifex.Translations.Tool or of the former ID (RaxTools.TranslationsTools), in
+        // .config/dotnet-tools.json or dotnet-tools.json (the rename, D080.7).
         foreach (var (manifest, text) in RaxTools.ManifestsAbove(directory))
             if (RaxTools.TranslationsCommand(text) is { } command)
-                return new ServerLaunch(RaxTools.ManifestDirectory(manifest), "tool run " + command + " -- lsp", usesToolManifest: true);
+                return new ServerLaunch(RaxTools.ManifestDirectory(manifest), "tool run " + command + " -- lsp", usesToolManifest: true, command);
         throw new ServerLaunchException(ServerStartProblem.ToolMissing, "No project-local rax-translations tool manifest found. Restore the local tool before opening MF2 resources.");
     }
     // Windows CommandLineToArgvW escaping; ProcessStartInfo on .NET Framework has no ArgumentList.
@@ -247,7 +250,7 @@ internal static class ServerTrustGate
         return null;
     }
 
-    public static async Task RequireAsync(string manifestFolder, string? solutionFolder, CancellationToken cancellationToken)
+    public static async Task RequireAsync(string manifestFolder, string? solutionFolder, CancellationToken cancellationToken, string? command = null)
     {
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         string key = ServerTrust.Key(manifestFolder);
@@ -255,7 +258,7 @@ internal static class ServerTrustGate
         lock (declined) decision = ServerTrust.Decide(manifestFolder, solutionFolder, IsTrusted, declined);
         if (decision == ServerTrustDecision.Ask)
         {
-            int answer = VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, ServerTrust.Question(key, solutionFolder, solutionFolder == null ? OpenProject() : null), "Runic Artifex DevKit",
+            int answer = VsShellUtilities.ShowMessageBox(ServiceProvider.GlobalProvider, ServerTrust.Question(key, solutionFolder, solutionFolder == null ? OpenProject() : null, command), "Runic Artifex DevKit",
                 OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_YESNO, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_SECOND);
             if (answer == 6 /* IDYES */) { Trust(key); return; }
             lock (declined) declined.Add(key);

@@ -72,17 +72,19 @@ internal sealed class DevLaunchGuard : IOleCommandTarget
         const int passOn = (int)OleConstants.OLECMDERR_E_NOTSUPPORTED;
         if (BreakAllCommand.Is(pguidCmdGroup, nCmdID)) return BreakWindowOnly() ? VSConstants.S_OK : passOn;
         if (DevGuard.LaunchKind(pguidCmdGroup, nCmdID) is not { } debug) return passOn;
+        string? verb = null;
         try
         {
             var dte = ServiceProvider.GlobalProvider.GetService(typeof(EnvDTE.DTE)) as EnvDTE.DTE;
             string? project = DevGuard.Target(DevSessionService.StartupProjects(dte).ToList(),
                 RaxSdkState.Instance.DevTargets, InDesignMode());
+            if (project != null) verb = RaxTools.VerbFor(project);
             if (project != null && Ask(project, debug)) return VSConstants.S_OK;
         }
         catch (Exception error) when (error is not OutOfMemoryException)
         {
             // Never skip the question silently: say that the check failed and let the user choose.
-            string message = DevGuard.CheckFailed(error.Message);
+            string message = DevGuard.CheckFailed(error.Message, verb);
             SdkOutput.WriteLine(message.Split('\n')[0]);
             int answer = VsShellUtilities.ShowMessageBox(package, message, RaxPackage.Title,
                 OLEMSGICON.OLEMSGICON_WARNING, OLEMSGBUTTON.OLEMSGBUTTON_OKCANCEL, OLEMSGDEFBUTTON.OLEMSGDEFBUTTON_FIRST);
@@ -148,12 +150,13 @@ internal sealed class DevLaunchGuard : IOleCommandTarget
         var service = DevSessionService.Instance;
         try
         {
-            await SetStatusAsync($"Runic Artifex: starting dotnet rax dev --no-window for {Path.GetFileName(project)}…");
+            string verb = RaxTools.VerbFor(project);
+            await SetStatusAsync($"Runic Artifex: starting dotnet {verb} dev --no-window for {Path.GetFileName(project)}…");
             // The user already chose to restart: no second question.
             var started = await service.StartAsync(project, noWindow: true, _ => Task.FromResult(true), cancellationToken);
             // Ends at once when that dev exits early, with its exit code and last lines (a fresh clone: Restore tools).
             await service.WaitForReadyAsync(project, started, ReadyTimeout, cancellationToken);
-            await SetStatusAsync($"Runic Artifex: dotnet rax dev --no-window is ready; starting {Path.GetFileName(project)}.");
+            await SetStatusAsync($"Runic Artifex: dotnet {verb} dev --no-window is ready; starting {Path.GetFileName(project)}.");
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
             if (ServiceProvider.GlobalProvider.GetService(typeof(EnvDTE.DTE)) is not EnvDTE.DTE dte) throw new InvalidOperationException("Visual Studio automation (DTE) is unavailable; start the launch again.");
             dte.ExecuteCommand(debug ? "Debug.Start" : "Debug.StartWithoutDebugging");

@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -65,7 +67,7 @@ internal sealed class TranslationsSection : RaxToolWindowSection
             if (rows.Count == 0)
             {
                 var panel = new StackPanel();
-                panel.Children.Add(Text(TranslationStatus.Welcome));
+                panel.Children.Add(Text(TranslationStatus.Welcome(RaxTools.TranslationsCommandFor(projects.Select(project => Path.GetDirectoryName(project.Manifest))))));
                 var button = new Button { Content = ShowTitle, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
                 button.Click += (_, _) => Run(ShowTitle, Show(null));
                 panel.Children.Add(button);
