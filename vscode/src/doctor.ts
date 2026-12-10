@@ -22,16 +22,16 @@ interface Envelope {
 /**
  * The doctor report of a `rax.commandline/1` envelope: its payload, or the payload of a failed envelope's
  * `fault.data` (`--fail-on fail|warn`). A fault without a report (a missing project, an unrestored tool) throws its
- * code and message.
+ * code and message, naming `dotnet <verb> doctor` (the project's core tool; editors#95).
  */
-export function parseDoctor(stdout: string): DoctorReport {
+export function parseDoctor(stdout: string, verb = "rax"): DoctorReport {
   let envelope: Envelope;
   try { envelope = JSON.parse(stdout) as Envelope; }
-  catch { throw new Error(`dotnet rax doctor did not write a JSON envelope: ${stdout.trim().split("\n").at(-1) ?? ""}`); }
+  catch { throw new Error(`dotnet ${verb} doctor did not write a JSON envelope: ${stdout.trim().split("\n").at(-1) ?? ""}`); }
   const report = isDoctorPayload(envelope.payloadType) ? envelope.payload : isDoctorPayload(envelope.fault?.data?.type) ? envelope.fault?.data?.payload : undefined;
   if (report && typeof report === "object" && Array.isArray((report as DoctorReport).checks)) return report as DoctorReport;
   const fault = envelope.fault;
-  throw new Error(fault ? `${fault.code ? `${fault.code}: ` : ""}${fault.message ?? "dotnet rax doctor failed."}` : "dotnet rax doctor returned no report.");
+  throw new Error(fault ? `${fault.code ? `${fault.code}: ` : ""}${fault.message ?? `dotnet ${verb} doctor failed.`}` : `dotnet ${verb} doctor returned no report.`);
 }
 
 /** Checks in the order the Doctor view lists them: failures, then warnings, then passing checks, each in the tool's order. */

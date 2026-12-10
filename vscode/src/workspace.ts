@@ -184,6 +184,25 @@ export function projectCoreTool(project: string): ManifestTool | undefined {
   return undefined;
 }
 
+/**
+ * The verb of the project's core tool, which DevKit runs and its texts name: `rax`, or the former tool's for a 0.24
+ * project (editors#95). Without a project, or when its manifests list none, the current tool's.
+ */
+export function projectVerb(project?: string): string {
+  return ((project ? projectCoreTool(project)?.tool : undefined) ?? defaultCoreTool).verb;
+}
+
+/** The verb that texts about several projects name: theirs when they all run the same core tool, else the current tool's. */
+export function projectsVerb(projects: readonly string[]): string {
+  return commonName(projects.map(project => projectVerb(project)), defaultCoreTool.verb);
+}
+
+/** The one name of `names`, or `fallback` when there is none or there are several. */
+function commonName(names: readonly string[], fallback: string): string {
+  const distinct = [...new Set(names)];
+  return distinct.length === 1 ? distinct[0] : fallback;
+}
+
 /** Finds the Runic Artifex SDK and Translations projects below `root` (at most `searchDepth` levels), sorted. */
 export function detectWorkspace(root: string, depth = searchDepth): WorkspaceKind {
   const sdkProjects: string[] = [];

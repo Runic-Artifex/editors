@@ -1,8 +1,12 @@
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { manifestDirectory, toolManifestsAbove, translationsProjectFiles, translationsTools } from "./workspace.js";
+import { manifestDirectory, toolManifestsAbove, translationsProjectFiles, translationsTool, translationsTools } from "./workspace.js";
 
-export interface ServerLaunch { command: string; args: string[]; cwd: string }
+/**
+ * How to run the Translations tool. `tool` is the command it runs, as texts name it: the one the tool manifest declares
+ * (a 0.24 project's is the former command), or `rax-translations` for a configured server assembly (editors#95).
+ */
+export interface ServerLaunch { command: string; args: string[]; cwd: string; tool?: string }
 /**
  * Return a canonical, containment-minimal RAMF2 watch plan. The opened workspace
  * is the security boundary: nested mounts share its recursive watcher, while
@@ -133,11 +137,11 @@ export function toolLaunch(root: string, dotnet: string, assembly: string, toolA
   if (assembly) {
     const path = resolve(root, assembly);
     if (!existsSync(path)) throw new Error(`Runic Artifex server assembly does not exist: ${path}`);
-    return { command: dotnet, args: [path, ...toolArguments], cwd: root };
+    return { command: dotnet, args: [path, ...toolArguments], cwd: root, tool: translationsTool.command };
   }
   for (const { path, text } of toolManifestsAbove(root)) {
     const command = translationsCommand(text);
-    if (command) return { command: dotnet, args: ["tool", "run", command, "--", ...toolArguments], cwd: manifestDirectory(path) };
+    if (command) return { command: dotnet, args: ["tool", "run", command, "--", ...toolArguments], cwd: manifestDirectory(path), tool: command };
   }
   throw new Error("No project-local rax-translations tool was found. Add it to .config/dotnet-tools.json (or dotnet-tools.json) and run dotnet tool restore, or configure rax.translations.serverAssembly for SDK development.");
 }

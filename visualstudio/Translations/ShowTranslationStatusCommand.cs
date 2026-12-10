@@ -24,7 +24,8 @@ internal sealed class ShowTranslationStatusCommand : RaxCommandHandler
     /// <summary>Reads the status of <paramref name="project"/> and opens its report.</summary>
     public static async Task ShowAsync(string project, CancellationToken cancellationToken)
     {
-        var result = TranslationStatus.Parse(await TranslationsWorkspace.RunToolAsync(project, TranslationsTool.StatusArguments(project), cancellationToken));
+        var run = await TranslationsWorkspace.RunToolResultAsync(project, TranslationsTool.StatusArguments(project), cancellationToken);
+        var result = TranslationStatus.Parse(run.Stdout, run.Command);
         TranslationStatusState.Instance.Store(project, result);
         string catalog = result.Projects.Count > 0 ? result.Projects[0].Catalog : "";
         string name = string.Concat((catalog.Length > 0 ? catalog : "project").Split(Path.GetInvalidFileNameChars()));

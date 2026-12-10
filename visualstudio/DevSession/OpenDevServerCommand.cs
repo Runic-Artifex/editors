@@ -30,7 +30,7 @@ internal sealed class OpenDevServerCommand : RaxCommandHandler
         var snapshot = service.Refresh(project);
         string? url = snapshot.State == DevState.Ready ? snapshot.Session?.ServerUrl : null;
         if (url == null || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            throw new InvalidOperationException($"dotnet rax dev serves no development server for {Path.GetFileName(project)} ({snapshot.Label}).");
+            throw new InvalidOperationException($"dotnet {RaxTools.VerbFor(project)} dev serves no development server for {Path.GetFileName(project)} ({snapshot.Label}).");
         await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync(cancellationToken);
         VsShellUtilities.OpenSystemBrowser(uri.AbsoluteUri);
     }

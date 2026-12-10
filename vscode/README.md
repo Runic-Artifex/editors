@@ -87,9 +87,12 @@ Runic Artifex renames its tools (SDK 0.25, Translations 0.17):
 DevKit runs whichever IDs the workspace's tool manifest lists
 (`.config/dotnet-tools.json` or, since .NET 10, `dotnet-tools.json` at the root).
 When a manifest lists both, the new one runs. The dev session file is
-`obj/rax/dev-session.json` with `RunicArtifex.Tool` and `obj/rax/` with
-`RunicArtifex.Tool`. A `rax dev` counts as running whether it runs under `dotnet` or
-as the native `rax` program.
+`obj/rax/dev-session.json` with `RunicArtifex.Tool` and `obj/runic/` with <!-- rax-rename: keep -->
+`dotnet-runic`. A `rax dev` counts as running whether it runs under `dotnet` or <!-- rax-rename: keep -->
+as the native `rax` program. Messages, views and output name the command that runs:
+`dotnet runic dev`, `dotnet runic doctor` and `runic-translations` for a project <!-- rax-rename: keep -->
+whose manifest lists the former IDs. Command titles, which are the same for every
+project, and texts where no project is known say `dotnet rax` and `rax-translations`.
 
 When a manifest still lists a former ID and `RunicArtifex.Tool` is available
 (a tool manifest lists it, or `dotnet rax --version` or `rax --version` runs),

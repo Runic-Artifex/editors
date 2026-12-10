@@ -174,14 +174,15 @@ public sealed class HostEnvironment
 
     /// <summary>
     /// Why the page's endpoint does not open outside Development: the variable and its value, where it comes from
-    /// (<paramref name="profile"/>, when the launch profile sets it), and the fix.
+    /// (<paramref name="profile"/>, when the launch profile sets it), and the fix. <paramref name="verb"/> is the project's
+    /// core tool (<see cref="RaxTools.VerbFor(string)"/>; default <c>rax</c>).
     /// </summary>
-    public string NotDevelopmentMessage(string windowName, string url, string? profile)
+    public string NotDevelopmentMessage(string windowName, string url, string? profile, string? verb = null)
     {
         string value = Value == null ? $"{Variable} unset (Production)" : $"{Variable}={Value}";
         string from = profile != null ? $" from the launch profile {profile}" : "";
         string fix = profile != null ? $"Set {Variable} to Development in the launch profile {profile}" : $"Set {Variable} to Development";
-        return $"{windowName} runs with {value}{from}, not in Development, so its page's debugging endpoint {url} does not open: a Runic Artifex Window opens it, and uses dotnet rax dev's development server, only in Development (rax-sdk: specs/desktop/development-host-profile.md). {fix} to debug the page, or press F5 to debug the .NET code alone.";
+        return $"{windowName} runs with {value}{from}, not in Development, so its page's debugging endpoint {url} does not open: a Runic Artifex Window opens it, and uses dotnet {verb ?? RaxTools.DefaultCore.Verb} dev's development server, only in Development (rax-sdk: specs/desktop/development-host-profile.md). {fix} to debug the page, or press F5 to debug the .NET code alone.";
     }
 }
 

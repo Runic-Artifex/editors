@@ -112,8 +112,33 @@ public static class RaxTools
         return null;
     }
 
-    /// <summary>The project's core tool verb: <c>rax</c> for <c>RunicArtifex.Tool</c>, else <c>rax</c>.</summary>
+    /// <summary>
+    /// The project's core tool verb, by its tool manifest: <c>rax</c>, or the former tool's for a 0.24 project;
+    /// <see cref="DefaultCore"/>'s when no manifest lists one. DevKit runs it, and its texts name it (editors#95).
+    /// </summary>
     public static string VerbFor(string project) => (ProjectCoreTool(project)?.Tool ?? DefaultCore).Verb;
+
+    /// <summary>
+    /// The verb that messages about several projects name: theirs when they all run the same core tool (a 0.24 solution:
+    /// the former one), else <see cref="DefaultCore"/>'s, also when no project is known (editors#95).
+    /// </summary>
+    public static string VerbFor(IEnumerable<string> projects) => Common(projects.Select(VerbFor), DefaultCore.Verb);
+
+    /// <summary>
+    /// The Translations command of the nearest tool manifest at or above <paramref name="directory"/> that declares one
+    /// (a 0.24 project's is the former command), else <see cref="Translations"/>'s: what messages name (editors#95).
+    /// </summary>
+    public static string TranslationsCommandFor(string? directory)
+        => ManifestsAbove(directory).Select(manifest => TranslationsCommand(manifest.Text)).FirstOrDefault(command => command != null) ?? Translations.Command;
+
+    /// <summary>The Translations command that messages about several directories name, as <see cref="VerbFor(IEnumerable{string})"/>.</summary>
+    public static string TranslationsCommandFor(IEnumerable<string?> directories) => Common(directories.Select(TranslationsCommandFor), Translations.Command);
+
+    private static string Common(IEnumerable<string> names, string fallback)
+    {
+        var distinct = names.Distinct(StringComparer.Ordinal).Take(2).ToList();
+        return distinct.Count == 1 ? distinct[0] : fallback;
+    }
 
     /// <summary>The Translations command a manifest's text declares in a tool's <c>commands</c>: <c>rax-translations</c> before <c>rax-translations</c>.</summary>
     public static string? TranslationsCommand(string manifestText)

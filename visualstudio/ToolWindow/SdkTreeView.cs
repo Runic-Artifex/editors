@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
@@ -32,16 +33,17 @@ internal sealed class SectionAction
 /// <summary>
 /// A section's content: the rows of Core's <see cref="SdkSections"/> in a themed <see cref="TreeView"/>, or, without
 /// rows, the welcome text and a button (VS Code's view welcome content). It rebuilds when <see cref="RaxSdkState"/> changes.
+/// The welcome text names the projects' core tool (<see cref="RaxTools.VerbFor(IEnumerable{string})"/>; editors#95).
 /// </summary>
 internal sealed class SdkTreeView : ContentControl
 {
     private readonly Func<IReadOnlyList<SdkProjectState>, IReadOnlyList<TreeRow>> rows;
-    private readonly string welcome;
+    private readonly Func<string, string> welcome;
     private readonly SectionAction emptyAction;
     private readonly IReadOnlyList<SectionAction> rowActions;
     private readonly Action<TreeRow> activate;
 
-    public SdkTreeView(string name, Func<IReadOnlyList<SdkProjectState>, IReadOnlyList<TreeRow>> rows, string welcome,
+    public SdkTreeView(string name, Func<IReadOnlyList<SdkProjectState>, IReadOnlyList<TreeRow>> rows, Func<string, string> welcome,
         SectionAction emptyAction, IReadOnlyList<SectionAction> rowActions, Action<TreeRow> activate)
     {
         this.rows = rows; this.welcome = welcome; this.emptyAction = emptyAction; this.rowActions = rowActions; this.activate = activate;
@@ -76,7 +78,7 @@ internal sealed class SdkTreeView : ContentControl
         if (items.Count == 0)
         {
             var panel = new StackPanel();
-            panel.Children.Add(Text(welcome));
+            panel.Children.Add(Text(welcome(RaxTools.VerbFor(projects.Select(project => project.Project)))));
             var button = new Button { Content = emptyAction.Title, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
             button.Click += (_, _) => { ThreadHelper.ThrowIfNotOnUIThread(); Run(emptyAction.Title, emptyAction.Run, null); };
             panel.Children.Add(button);

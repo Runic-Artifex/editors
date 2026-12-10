@@ -86,11 +86,13 @@ public sealed class SdkProjectState
 public static class SdkSections
 {
     public const string NoSdkProject = "This solution has no Runic Artifex SDK project (a .csproj of a Runic Artifex Views Window or one that references RunicArtifex.Application, RunicArtifex.Desktop or RunicArtifex.Platform).";
-    public const string ViewModelsWelcome = "No development source map yet. Build the project, or start dotnet rax dev, to list its ViewModels and Bridge members.";
-    public const string DoctorWelcome = "dotnet rax doctor checks this machine and the project: the .NET SDK, the JavaScript runtime, lock files, the Window host's runtime and more.";
+    // The texts name the command DevKit runs: verb is the projects' core tool, the former one for a 0.24 project
+    // (RaxTools.VerbFor; editors#95).
+    public static string ViewModelsWelcome(string verb) => $"No development source map yet. Build the project, or start dotnet {verb} dev, to list its ViewModels and Bridge members.";
+    public static string DoctorWelcome(string verb) => $"dotnet {verb} doctor checks this machine and the project: the .NET SDK, the JavaScript runtime, lock files, the Window host's runtime and more.";
 
     /// <summary>The tooltip of the Dev Session section's "No Window project" row (VS Code's Dev Session view).</summary>
-    public const string NoWindowProjectTooltip = "dotnet rax dev runs a Window project (RaxApplicationFrontendWindowProject, or an executable). The projects found here are libraries or tests; open the solution or folder of the Window project that references them.";
+    public static string NoWindowProjectTooltip(string verb) => $"dotnet {verb} dev runs a Window project (RaxApplicationFrontendWindowProject, or an executable). The projects found here are libraries or tests; open the solution or folder of the Window project that references them.";
 
     /// <summary>
     /// Why no dev command has a target: no Runic Artifex SDK project at all, or only libraries and test projects (VS Code's
@@ -100,7 +102,7 @@ public static class SdkSections
     {
         if (libraries.Count == 0) return NoSdkProject;
         string names = string.Join(", ", libraries.Select(Path.GetFileName));
-        return $"This solution has no Window project that dotnet rax dev can run; {names} {(libraries.Count == 1 ? "is a library or test project" : "are library or test projects")}.";
+        return $"This solution has no Window project that dotnet {RaxTools.VerbFor(libraries)} dev can run; {names} {(libraries.Count == 1 ? "is a library or test project" : "are library or test projects")}.";
     }
 
     /// <summary>The projects <c>dotnet rax dev</c>, F5's guard and Debug the Window act on: the Window projects.</summary>
@@ -122,10 +124,10 @@ public static class SdkSections
         if (!projects.Any(state => state.Doctor != null || state.DoctorError != null || state.DoctorRunning)) return Array.Empty<TreeRow>();
         return PerProject(projects, state =>
         {
-            if (state.DoctorRunning) return new[] { new TreeRow("Running dotnet rax doctor…", RowIcon.Running, state.Project) };
+            if (state.DoctorRunning) return new[] { new TreeRow($"Running dotnet {RaxTools.VerbFor(state.Project)} doctor…", RowIcon.Running, state.Project) };
             if (state.DoctorError != null) return new[] { new TreeRow("doctor failed: " + state.DoctorError, RowIcon.Error, state.Project) };
             var report = state.Doctor;
-            if (report == null) return new[] { new TreeRow("Not run yet", RowIcon.NotRun, state.Project) { Action = RowAction.RunDoctor, Tooltip = "Run dotnet rax doctor" } };
+            if (report == null) return new[] { new TreeRow("Not run yet", RowIcon.NotRun, state.Project) { Action = RowAction.RunDoctor, Tooltip = $"Run dotnet {RaxTools.VerbFor(state.Project)} doctor" } };
             var rows = new List<TreeRow> { new(report.Healthy ? "Healthy" : "Not healthy", report.Healthy ? RowIcon.Healthy : RowIcon.NotHealthy, state.Project) { Description = Core.Doctor.Summary(report) } };
             rows.AddRange(Core.Doctor.OrderedChecks(report).Select(check => CheckRow(state.Project, check)));
             return rows;

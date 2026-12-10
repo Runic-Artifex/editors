@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { readFile, stat, utimes, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { defaultCoreTool, type RaxToolId } from "./workspace.js";
+import { defaultCoreTool, projectVerb, type RaxToolId } from "./workspace.js";
 
 /** The session file schema this extension reads; later versions of the schema only add properties. */
 export const devSessionSchema = "runic.application.tool.dev-session/1";  // rax-rename: keep
@@ -241,12 +241,14 @@ export class DevSessionFollower {
     this.marked.add(pid);
     const stamp = this.stoppedStampPath;
     const name = basename(this.project);
+    // The dev that ran: the project's core tool, the former one for a 0.24 project (editors#95).
+    const dev = `dotnet ${projectVerb(this.project)} dev`;
     try {
       if (!needsStoppedStamp(snapshot, await source.modified(stamp), await source.modified(this.path))) return;
       await source.touch(stamp);
-      this.log?.(`${name}: dotnet rax dev (process ${pid}) exited without stopping; touched ${stamp} so that the next build restores www/.`);
+      this.log?.(`${name}: ${dev} (process ${pid}) exited without stopping; touched ${stamp} so that the next build restores www/.`);
     } catch (error) {
-      this.log?.(`${name}: dotnet rax dev (process ${pid}) exited without stopping, and ${stamp} could not be touched (${(error as Error).message}); rebuild before the next launch if www/ still has the development pages.`);
+      this.log?.(`${name}: ${dev} (process ${pid}) exited without stopping, and ${stamp} could not be touched (${(error as Error).message}); rebuild before the next launch if www/ still has the development pages.`);
     }
   }
 }

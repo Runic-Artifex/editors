@@ -172,7 +172,7 @@ internal sealed class DevSessionService
 
     private void OnSnapshot(Entry entry, DevSnapshot snapshot)
     {
-        SdkOutput.WriteLine($"{Path.GetFileName(entry.Follower.Project)}: dotnet rax dev {snapshot.Label}{(snapshot.Session != null ? $" (process {snapshot.Session.ProcessId})" : "")}");
+        SdkOutput.WriteLine($"{Path.GetFileName(entry.Follower.Project)}: dotnet {RaxTools.VerbFor(entry.Follower.Project)} dev {snapshot.Label}{(snapshot.Session != null ? $" (process {snapshot.Session.ProcessId})" : "")}");
         string status;
         lock (gate) status = DevSessionRows.StatusText(entries.Values.Select(item => item.Follower.Snapshot).ToList());
         _ = RaxSdkState.Background.RunAsync(() => ShowStatusAsync(status));
@@ -249,6 +249,8 @@ internal sealed class DevSessionService
     public async Task<DevProcess?> StartAsync(string project, bool noWindow, Func<string, Task<bool>> confirmRestart, CancellationToken cancellationToken)
     {
         await TaskScheduler.Default;
+        // The texts name the dev that runs: the project's core tool, the former one for a 0.24 project (editors#95).
+        string verb = RaxTools.VerbFor(project);
         var snapshot = Refresh(project);
         if (snapshot.IsActive)
         {
@@ -256,12 +258,12 @@ internal sealed class DevSessionService
             string name = Path.GetFileName(project);
             if (ideOwned == noWindow)
             {
-                SdkOutput.WriteLine(DevStartGate.AlreadyActive(name, snapshot.Session?.ProcessId, snapshot.Label));
+                SdkOutput.WriteLine(DevStartGate.AlreadyActive(name, snapshot.Session?.ProcessId, snapshot.Label, verb));
                 return null;
             }
             if (!StartedHere(project))
-                throw new InvalidOperationException($"dotnet rax dev (process {snapshot.Session?.ProcessId}) already runs for {name}{(ideOwned ? " without the Window" : " with its Window")} and was started outside Visual Studio; stop it with Ctrl+C in its terminal first.");
-            if (!await confirmRestart($"dotnet rax dev already runs for {name}{(ideOwned ? " without the Window" : " with its Window")}. Stop it and start dotnet rax dev{(noWindow ? " --no-window" : "")}?")) return null;
+                throw new InvalidOperationException($"dotnet {verb} dev (process {snapshot.Session?.ProcessId}) already runs for {name}{(ideOwned ? " without the Window" : " with its Window")} and was started outside Visual Studio; stop it with Ctrl+C in its terminal first.");
+            if (!await confirmRestart($"dotnet {verb} dev already runs for {name}{(ideOwned ? " without the Window" : " with its Window")}. Stop it and start dotnet {verb} dev{(noWindow ? " --no-window" : "")}?")) return null;
             await StopAsync(project, cancellationToken);
             await WaitForAsync(project, current => !current.IsActive, TimeSpan.FromSeconds(30), null, cancellationToken);
         }
@@ -274,15 +276,15 @@ internal sealed class DevSessionService
         switch (DevStartGate.Decide(previous != null, stopping))
         {
             case DevStartStep.WaitForStop:
-                SdkOutput.WriteLine(DevStartGate.Waiting(Path.GetFileName(project), previous!.ProcessId));
+                SdkOutput.WriteLine(DevStartGate.Waiting(Path.GetFileName(project), previous!.ProcessId, verb));
                 if (await Task.WhenAny(previous.Exited, Task.Delay(DevStartGate.StopWait, cancellationToken)) != previous.Exited)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    throw new InvalidOperationException(DevStartGate.StillStopping(Path.GetFileName(project), previous.ProcessId));
+                    throw new InvalidOperationException(DevStartGate.StillStopping(Path.GetFileName(project), previous.ProcessId, verb));
                 }
                 break;
             case DevStartStep.AlreadyRunning:
-                throw new InvalidOperationException(DevStartGate.AlreadyRunning(Path.GetFileName(project), previous!.ProcessId, Refresh(project).Label));
+                throw new InvalidOperationException(DevStartGate.AlreadyRunning(Path.GetFileName(project), previous!.ProcessId, Refresh(project).Label, verb));
         }
 
         string dotnet = await RaxSdkState.DotnetAsync(cancellationToken);
@@ -328,14 +330,14 @@ internal sealed class DevSessionService
         Raise();
         _ = run.Exited.ContinueWith(task =>
         {
-            SdkOutput.WriteLine($"dotnet rax dev exited with code {task.Result} ({Path.GetFileName(project)}).");
-            if (run.EndedLeftovers > 0) SdkOutput.WriteLine(DevStartGate.EndedLeftovers(run.EndedLeftovers));
+            SdkOutput.WriteLine($"dotnet {verb} dev exited with code {task.Result} ({Path.GetFileName(project)}).");
+            if (run.EndedLeftovers > 0) SdkOutput.WriteLine(DevStartGate.EndedLeftovers(run.EndedLeftovers, verb));
             DevExit exit;
             bool offer;
             lock (gate)
             {
                 // Recorded before Run is cleared, so a wait that sees no running dev finds its exit.
-                exit = new DevExit(task.Result, lastLines.Snapshot(), ReferenceEquals(entry.Problems, problems) ? problems.Entries.Count : 0);
+                exit = new DevExit(task.Result, lastLines.Snapshot(), ReferenceEquals(entry.Problems, problems) ? problems.Entries.Count : 0, verb);
                 offer = task.Result != 0 && entry.Waiting == 0 && !entry.Stopping && exit.ToolsMissing;
                 entry.LastExit = exit; entry.LastExitRun = run;
                 if (ReferenceEquals(entry.Run, run)) { entry.Run = null; entry.Stopping = false; }
@@ -352,7 +354,7 @@ internal sealed class DevSessionService
     /// Waits until the project's <c>dev</c> is ready for the IDE (owner <c>ide</c>), as F5 and Debug the Window do. When
     /// <paramref name="started"/> (the <c>dev</c> <see cref="StartAsync"/> just started) exits first, it throws
     /// <see cref="DevExitException"/> at once with its exit code and last lines (editors#81's VS Code fix); a
-    /// <c>dev</c> started elsewhere that stops throws <see cref="DevExits.StoppedElsewhere"/>.
+    /// <c>dev</c> started elsewhere that stops throws <see cref="DevExits.StoppedElsewhere(string)"/>.
     /// </summary>
     public async Task<DevSnapshot> WaitForReadyAsync(string project, DevProcess? started, TimeSpan timeout, CancellationToken cancellationToken)
     {
@@ -367,7 +369,7 @@ internal sealed class DevSessionService
                 lock (gate) if (entry != null && started != null && ReferenceEquals(entry.LastExitRun, started)) exit = entry.LastExit;
                 if (exit != null) throw new DevExitException(project, exit);
                 // The started dev's exit is recorded right after it exits: wait for the record.
-                return started != null ? null : DevExits.StoppedElsewhere;
+                return started != null ? null : DevExits.StoppedElsewhere(RaxTools.VerbFor(project));
             }, cancellationToken);
         }
         finally { lock (gate) if (entry != null) entry.Waiting--; }
@@ -383,20 +385,21 @@ internal sealed class DevSessionService
         DevProcess? run;
         Entry? entry;
         lock (gate) { entries.TryGetValue(project, out entry); run = entry?.Run; }
+        string verb = RaxTools.VerbFor(project);
         if (run is { HasExited: false })
         {
-            SdkOutput.WriteLine($"Stopping dotnet rax dev (process {run.ProcessId}) for {Path.GetFileName(project)}.");
+            SdkOutput.WriteLine($"Stopping dotnet {verb} dev (process {run.ProcessId}) for {Path.GetFileName(project)}.");
             lock (gate) if (ReferenceEquals(entry!.Run, run)) entry.Stopping = true;
             var how = await run.StopAsync(DevProcess.DefaultInputStopTimeout, StopTimeout, cancellationToken);
             if (run.StopOnInput && how == DevStop.Forced)
-                SdkOutput.WriteLine($"dotnet rax dev did not stop on its input within {DevProcess.DefaultInputStopTimeout.TotalSeconds:0} seconds; ended it by force.");
+                SdkOutput.WriteLine($"dotnet {verb} dev did not stop on its input within {DevProcess.DefaultInputStopTimeout.TotalSeconds:0} seconds; ended it by force.");
             Refresh(project);
             return;
         }
         var snapshot = Refresh(project);
         if (quiet) return;
-        if (!snapshot.IsActive || snapshot.Session == null) throw new InvalidOperationException($"dotnet rax dev does not run for {Path.GetFileName(project)}.");
-        throw new InvalidOperationException($"dotnet rax dev (process {snapshot.Session.ProcessId}) was started outside Visual Studio; stop it with Ctrl+C in its terminal.");
+        if (!snapshot.IsActive || snapshot.Session == null) throw new InvalidOperationException($"dotnet {verb} dev does not run for {Path.GetFileName(project)}.");
+        throw new InvalidOperationException($"dotnet {verb} dev (process {snapshot.Session.ProcessId}) was started outside Visual Studio; stop it with Ctrl+C in its terminal.");
     }
 
     /// <summary>Resolves with the snapshot once <paramref name="predicate"/> holds; throws after <paramref name="timeout"/>, on cancellation, or when <paramref name="failWhen"/> says why.</summary>
@@ -410,7 +413,7 @@ internal sealed class DevSessionService
             if (predicate(snapshot)) return snapshot;
             if (failWhen?.Invoke(snapshot) is { } failure) throw new InvalidOperationException(failure);
             if (DateTime.UtcNow >= deadline)
-                throw new TimeoutException($"dotnet rax dev did not get ready within {Math.Round(timeout.TotalSeconds)} seconds; see the Runic Artifex SDK Output pane.");
+                throw new TimeoutException($"dotnet {RaxTools.VerbFor(project)} dev did not get ready within {Math.Round(timeout.TotalSeconds)} seconds; see the Runic Artifex SDK Output pane.");
             await Task.Delay(500, cancellationToken);
         }
     }
